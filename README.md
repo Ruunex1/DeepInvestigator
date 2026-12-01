@@ -86,6 +86,16 @@ This writes the ignored restricted provenance file
 defect labels, so do not commit it or make it available to agent-facing tools.
 The source registry is [sources.json](data/manifests/sources.json).
 
+## M3 bounded-workflow demo
+
+`POST /v1/missions` now executes a bounded local workflow and stores an ignored
+JSON checkpoint under `data/processed/checkpoints/`. Inspect a mission with
+`GET /v1/missions/{id}`, retrieve its report with `GET /v1/missions/{id}/report`,
+and resume an explicitly interrupted mission with
+`POST /v1/missions/{id}/resume`. The default mock provider remains offline and
+deterministic. Limits cover workflow steps, tool calls, tokens, and elapsed time;
+budget exhaustion returns a partial report instead of silently continuing.
+
 ## Quality checks
 
 ```powershell

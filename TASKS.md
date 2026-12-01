@@ -60,13 +60,13 @@ continuously validated before adding product capabilities.
 
 ## M3 — Bounded investigation workflow
 
-- [ ] Define a persisted investigation state and mission status transitions.
-- [ ] Implement the explicit graph: validate → plan → select tool → execute → assess → finalize → validate citations → report.
-- [ ] Enforce configurable limits for steps, tool calls (initially 10), tokens, elapsed time, retries, and backoff.
-- [ ] Add cancellation, checkpointing, and resumption.
-- [ ] Treat retrieved content as untrusted data; test prompt-injection resistance.
-- [ ] Produce partial reports on budget exhaustion or recoverable failure.
-- [ ] Test interruption recovery, permanent validation failures, and provider outages.
+- [x] Define a persisted investigation state and mission status transitions.
+- [x] Implement the explicit graph: validate → plan → select tool → execute → assess → finalize → validate citations → report.
+- [x] Enforce configurable limits for steps, tool calls (initially 10), tokens, elapsed time, retries, and backoff.
+- [x] Add cancellation, checkpointing, and resumption.
+- [x] Treat retrieved content as untrusted data; test prompt-injection resistance.
+- [x] Produce partial reports on budget exhaustion or recoverable failure.
+- [x] Test interruption recovery, permanent validation failures, and provider outages.
 
 ## M4 — Multimodal evidence
 
@@ -124,6 +124,8 @@ continuously validated before adding product capabilities.
 | 2026-12-01 | Corrected the M2 benchmark's gold-evidence definition. | An unrelated-query regression now scores Recall@2 and MRR as 0.0 instead of raising `StopIteration`; focused tests, lint, typing, and the benchmark passed. |
 
 | 2026-12-01 | Merged M2 into local `main`. | Fast-forward merged `feat/m2-retrieval` at `4cc7a8c` after the M2 retrieval, real-data provenance, and documentation commits; no remote push was performed. |
+
+| 2026-12-01 | Completed M3 on `feat/m3-investigation-workflow`. | Manual API smoke test completed a mission through all eight stages; `ruff check .`, `mypy src`, and `pytest` passed (22 tests). |
 
 ## Repository handoff
 
