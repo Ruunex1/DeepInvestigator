@@ -1,0 +1,107 @@
+# DeepInvestigator AI — Task Tracker
+
+This is the living implementation checklist for the project. I will update task
+status, evidence, and next actions here whenever I work on the repository.
+
+## Status legend
+
+- `[ ]` Not started
+- `[-]` In progress
+- `[x]` Complete (with verification noted)
+- `[!]` Blocked (with the reason noted)
+
+## Current focus — M0: Bootstrap
+
+Goal: make a fresh clone installable, testable, linted, type-checked, and
+continuously validated before adding product capabilities.
+
+- [x] Inspect the existing repository and preserve any user-owned changes.
+- [x] Initialize Python 3.12 packaging with `uv` and commit the lockfile.
+- [x] Add the minimal runtime dependencies: FastAPI and an ASGI server.
+- [x] Add development dependencies: pytest, Ruff, and mypy.
+- [x] Implement `GET /health` with a typed, tested response.
+- [x] Configure Ruff formatting and lint rules in `pyproject.toml`.
+- [x] Configure mypy for the `src/` package.
+- [x] Add pytest configuration and a health-endpoint test.
+- [x] Add GitHub Actions CI to run install, lint, format check, type check, and tests.
+- [x] Write a local quickstart in `README.md`.
+- [x] Write an ADR for the modular-monolith and local-first architecture.
+- [x] Run every available M0 validation command and record actual outcomes here.
+
+## M1 — LLM baseline
+
+- [ ] Define typed domain contracts for missions, evidence, findings, tool results, and reports.
+- [ ] Create an LLM provider interface independent of Ollama and Bedrock.
+- [ ] Implement a mock provider for deterministic tests.
+- [ ] Implement a local Ollama adapter after confirming its current API.
+- [ ] Add minimal typed tool calling with bounded inputs and structured outputs.
+- [ ] Add initial mission API lifecycle endpoints.
+- [ ] Test provider errors, invalid tool arguments, and a mocked end-to-end mission.
+- [ ] Document and demonstrate one local live run.
+
+## M2 — Retrieval and cited answers
+
+- [ ] Design document and chunk metadata: stable IDs, hashes, page/section references, and chunking version.
+- [ ] Implement safe, idempotent text-PDF ingestion.
+- [ ] Implement dense retrieval with an explicitly versioned embedding model and index configuration.
+- [ ] Return evidence IDs and source attribution from retrieval.
+- [ ] Build a small, versioned labeled retrieval dataset with development and held-out queries.
+- [ ] Measure and report Recall@k and MRR using actual results.
+- [ ] Add citation-correctness and missing-evidence tests.
+
+## M3 — Bounded investigation workflow
+
+- [ ] Define a persisted investigation state and mission status transitions.
+- [ ] Implement the explicit graph: validate → plan → select tool → execute → assess → finalize → validate citations → report.
+- [ ] Enforce configurable limits for steps, tool calls (initially 10), tokens, elapsed time, retries, and backoff.
+- [ ] Add cancellation, checkpointing, and resumption.
+- [ ] Treat retrieved content as untrusted data; test prompt-injection resistance.
+- [ ] Produce partial reports on budget exhaustion or recoverable failure.
+- [ ] Test interruption recovery, permanent validation failures, and provider outages.
+
+## M4 — Multimodal evidence
+
+- [ ] Choose a public or synthetic industrial/technical dataset and document its license.
+- [ ] Implement an image-analysis tool with structured observations, confidence, model version, and spatial references where applicable.
+- [ ] Implement documented video frame/segment sampling with timestamps.
+- [ ] Store vision artifacts separately from prompts and evidence metadata.
+- [ ] Add task-appropriate vision evaluation metrics when labels are available.
+- [ ] Test that reports do not claim coverage beyond the analyzed image or video segments.
+
+## M5 — Evaluation and reproducibility
+
+- [ ] Create a versioned reference set of 20–30 missions, including ambiguity, missing evidence, failures, and injection attempts.
+- [ ] Define scoring rules and denominators for task success, citations, unsupported claims, tool success, latency, tokens, and estimated cost.
+- [ ] Compare LLM-only, retrieval, single-agent, and evidence-verification baselines under equivalent conditions.
+- [ ] Record models, prompts, seeds (where supported), dataset version, and configuration for every run.
+- [ ] Publish a reproducible evaluation report with real failures and limitations.
+
+## M6 — Cloud deployment (only with explicit approval)
+
+- [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
+- [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
+- [ ] Produce a cost estimate and IaC plan before provisioning.
+- [ ] Implement least-privilege IAM, resource tags, log retention, application limits, and teardown instructions.
+- [ ] Add GitHub OIDC-based deployment authentication.
+- [ ] Run an approved deployment smoke test and verify teardown.
+
+## M7 — Portfolio handoff
+
+- [ ] Complete concise project README, architecture diagram, and local reproducibility guide.
+- [ ] Record a demo video based on public or synthetic data.
+- [ ] Add a case study, threat model, cost discussion, and known limitations.
+- [ ] Verify that another engineer can reproduce the core demo from a fresh clone.
+
+## Change log
+
+| Date | Update | Evidence |
+| --- | --- | --- |
+| 2026-12-01 | Created the project task tracker from `AGENTS.md`; M0 is the active milestone. | Repository currently contains only `AGENTS.md` and an empty `README.md`. |
+| 2026-12-01 | Began M0. Confirmed the repository contains only the brief and empty README; installed `uv` after it was absent. | Local Python 3.10.4 is present; the project will declare and provision Python 3.12 through uv. |
+| 2026-12-01 | Completed M0: Python 3.12.16 uv environment, locked dependencies, FastAPI health endpoint, quality configuration, test, CI, quickstart, and ADR. | `uv sync --locked --all-groups` succeeded; `ruff check .`, `ruff format --check .`, and `mypy src` passed; `pytest` passed (1 test). Pytest emitted one third-party Starlette deprecation warning. |
+| 2026-12-01 | Started the requested Git handoff on `chore/m0-bootstrap`. | Bootstrap and application code are split into separate commits; documentation, CI, and merge remain pending. |
+
+## Repository handoff
+
+- [-] Finalize M0 documentation and CI in a separate commit.
+- [ ] Merge the reviewed M0 branch into `main`.
