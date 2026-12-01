@@ -128,6 +128,7 @@ what an initial local baseline or a sampled video can prove.
 | 2026-12-01 | Completed M3 on `feat/m3-investigation-workflow`. | Manual API smoke test completed a mission through all eight stages; `ruff check .`, `mypy src`, and `pytest` passed (22 tests). |
 | 2026-12-01 | Merged M3 into local `main`. | Fast-forward merged `feat/m3-investigation-workflow` at `7f73a91` after the tested workflow and documentation commits; no remote push was performed. |
 | 2026-12-01 | Completed M4 on `feat/m4-multimodal-evidence`. | A controlled opaque-ID image tool, timestamped video-sampling plan, artifact isolation, and coverage tests passed. The actual local MVTec bottle baseline achieved precision 0.8333 and recall 0.0794 (83 test images); its poor recall is documented as a limitation. |
+| 2026-12-01 | Merged M4 into local `main`. | Fast-forward merged `feat/m4-multimodal-evidence` at `54ea3c5` after the tested vision baseline and documentation commits; no remote push was performed. |
 
 ## Repository handoff
 
