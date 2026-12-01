@@ -94,8 +94,20 @@ def create_app(
 
     @application.post("/v1/missions/{mission_id}/cancel", response_model=Mission, tags=["missions"])
     def cancel_mission(mission_id: UUID) -> Mission:
-        """Request cancellation; only future asynchronous missions can remain pending."""
+        """Request cancellation at the next workflow transition."""
         return _mission_or_404(mission_service, mission_id, cancel=True)
+
+    @application.post("/v1/missions/{mission_id}/resume", response_model=Mission, tags=["missions"])
+    def resume_mission(mission_id: UUID) -> Mission:
+        """Resume a checkpointed mission after an explicit interruption."""
+        try:
+            return mission_service.resume(mission_id)
+        except MissionNotFoundError as error:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Mission not found"
+            ) from error
+        except ValueError as error:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error)) from error
 
     return application
 

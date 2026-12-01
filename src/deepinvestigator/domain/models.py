@@ -15,6 +15,36 @@ class MissionStatus(StrEnum):
     COMPLETED = "completed"
     FAILED = "failed"
     CANCELLED = "cancelled"
+    RUNNING = "running"
+    INTERRUPTED = "interrupted"
+    BUDGET_EXHAUSTED = "budget_exhausted"
+
+
+class InvestigationStage(StrEnum):
+    """Explicit bounded workflow stages."""
+
+    VALIDATE = "validate"
+    PLAN = "plan"
+    SELECT_TOOL = "select_tool"
+    EXECUTE_TOOL = "execute_tool"
+    ASSESS_EVIDENCE = "assess_evidence"
+    FINALIZE = "finalize"
+    VALIDATE_CITATIONS = "validate_citations"
+    REPORT = "report"
+    COMPLETE = "complete"
+
+
+class MissionBudget(BaseModel):
+    """Per-mission limits and measured consumption."""
+
+    max_steps: int = Field(default=10, ge=1, le=100)
+    max_tool_calls: int = Field(default=10, ge=0, le=100)
+    max_tokens: int = Field(default=1_000, ge=1)
+    max_elapsed_seconds: float = Field(default=30.0, gt=0)
+    max_retries: int = Field(default=1, ge=0, le=5)
+    steps_used: int = 0
+    tool_calls_used: int = 0
+    tokens_used: int = 0
 
 
 class ToolResultStatus(StrEnum):
@@ -66,7 +96,13 @@ class Mission(BaseModel):
     id: UUID = Field(default_factory=uuid4)
     objective: str = Field(min_length=1, max_length=4_000)
     status: MissionStatus = MissionStatus.PENDING
+    stage: InvestigationStage = InvestigationStage.VALIDATE
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     error: str | None = None
     tool_results: list[ToolResult] = Field(default_factory=list)
+    plan: list[str] = Field(default_factory=list)
+    evidence: list[Evidence] = Field(default_factory=list)
+    findings: list[Finding] = Field(default_factory=list)
+    errors: list[str] = Field(default_factory=list)
+    budget: MissionBudget = Field(default_factory=MissionBudget)
     report: InvestigationReport | None = None
