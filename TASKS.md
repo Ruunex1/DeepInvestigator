@@ -126,6 +126,7 @@ continuously validated before adding product capabilities.
 | 2026-12-01 | Merged M2 into local `main`. | Fast-forward merged `feat/m2-retrieval` at `4cc7a8c` after the M2 retrieval, real-data provenance, and documentation commits; no remote push was performed. |
 
 | 2026-12-01 | Completed M3 on `feat/m3-investigation-workflow`. | Manual API smoke test completed a mission through all eight stages; `ruff check .`, `mypy src`, and `pytest` passed (22 tests). |
+| 2026-12-01 | Merged M3 into local `main`. | Fast-forward merged `feat/m3-investigation-workflow` at `7f73a91` after the tested workflow and documentation commits; no remote push was performed. |
 
 ## Repository handoff
 
