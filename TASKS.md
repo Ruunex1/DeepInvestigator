@@ -41,13 +41,22 @@ continuously validated before adding product capabilities.
 
 ## M2 — Retrieval and cited answers
 
-- [ ] Design document and chunk metadata: stable IDs, hashes, page/section references, and chunking version.
-- [ ] Implement safe, idempotent text-PDF ingestion.
-- [ ] Implement dense retrieval with an explicitly versioned embedding model and index configuration.
-- [ ] Return evidence IDs and source attribution from retrieval.
-- [ ] Build a small, versioned labeled retrieval dataset with development and held-out queries.
-- [ ] Measure and report Recall@k and MRR using actual results.
-- [ ] Add citation-correctness and missing-evidence tests.
+- [x] Design document and chunk metadata: stable IDs, hashes, page/section references, and chunking version.
+- [x] Implement safe, idempotent text-PDF ingestion.
+- [x] Implement dense retrieval with an explicitly versioned embedding model and index configuration.
+- [x] Return evidence IDs and source attribution from retrieval.
+- [x] Build a small, versioned labeled retrieval dataset with development and held-out queries.
+- [x] Measure and report Recall@k and MRR using actual results.
+- [x] Define benchmark gold evidence independently from returned search results.
+- [x] Add citation-correctness and missing-evidence tests.
+
+## Dataset foundation (D0, bounded prerequisite for real visual evidence)
+
+- [x] Verify the official MVTec AD source, licence, access requirements, and split description.
+- [x] Add a versioned source registry, data card, and fictional factory-to-category mapping.
+- [x] Add an opt-in local manifest adapter that creates opaque IDs and hashes from a manually acquired dataset.
+- [x] Keep raw images, masks, original paths, and defect labels out of Git and agent-facing tools.
+- [x] Acquire the selected MVTec AD categories locally and generate a restricted provenance manifest.
 
 ## M3 — Bounded investigation workflow
 
@@ -103,7 +112,16 @@ continuously validated before adding product capabilities.
 | 2026-12-01 | Began M1 on `feat/m1-llm-baseline`. | Verified Ollama's current `/api/chat` contract from official documentation; implementation will default to a deterministic local mock. |
 | 2026-12-01 | Completed M1 on `feat/m1-llm-baseline`. | `ruff check .`, `ruff format --check .`, and `mypy src` passed; `pytest` passed (9 tests). `scripts/demo_m1.py` completed a mock mission with an allow-listed tool call. |
 | 2026-12-01 | Added Windows uv troubleshooting to the quickstart. | Verified the installed executable is under the current user's WinGet package directory; newly opened terminals receive the updated PATH. |
+| 2026-12-01 | Completed M2 on `feat/m2-retrieval`. | Retrieval tests passed; the synthetic `retrieval-v1` benchmark measured Recall@2 = 1.0 and MRR = 1.0. These results apply only to the small synthetic dataset. |
 | 2026-12-01 | Merged M1 into local `main`. | Fast-forward merged `feat/m1-llm-baseline` after commits `57ea4cc`, `ec2a74c`, and `0ad9d77`; no remote push was performed. |
+
+| 2026-12-01 | Began bounded D0 real-data preparation on `feat/m2-retrieval`. | Official MVTec AD source reviewed: CC BY-NC-SA 4.0, manual MVLogin download; no raw data was downloaded. |
+
+| 2026-12-01 | Completed D0 real-data integration foundation. | `ruff check .`, scoped format check, and `mypy src` passed; `pytest` passed (17 tests). The MVTec manifest adapter was verified with `--help`; no data download occurred. |
+
+| 2026-12-01 | Validated the local MVTec AD acquisition. | Generated ignored `mvtec_ad_assets.private.json`: 1,001 assets across bottle, cable, and metal_nut (653 train; 348 test). |
+
+| 2026-12-01 | Corrected the M2 benchmark's gold-evidence definition. | An unrelated-query regression now scores Recall@2 and MRR as 0.0 instead of raising `StopIteration`; focused tests, lint, typing, and the benchmark passed. |
 
 ## Repository handoff
 
