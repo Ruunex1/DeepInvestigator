@@ -103,6 +103,7 @@ continuously validated before adding product capabilities.
 | 2026-12-01 | Began M1 on `feat/m1-llm-baseline`. | Verified Ollama's current `/api/chat` contract from official documentation; implementation will default to a deterministic local mock. |
 | 2026-12-01 | Completed M1 on `feat/m1-llm-baseline`. | `ruff check .`, `ruff format --check .`, and `mypy src` passed; `pytest` passed (9 tests). `scripts/demo_m1.py` completed a mock mission with an allow-listed tool call. |
 | 2026-12-01 | Added Windows uv troubleshooting to the quickstart. | Verified the installed executable is under the current user's WinGet package directory; newly opened terminals receive the updated PATH. |
+| 2026-12-01 | Merged M1 into local `main`. | Fast-forward merged `feat/m1-llm-baseline` after commits `57ea4cc`, `ec2a74c`, and `0ad9d77`; no remote push was performed. |
 
 ## Repository handoff
 
