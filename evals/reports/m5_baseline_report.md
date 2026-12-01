@@ -36,10 +36,10 @@ The machine-readable result is [m5_baseline_report.json](m5_baseline_report.json
 
 | Baseline | Task success | Citation candidates | Unsupported claims | Tool success | p50 / p95 ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| No-evidence mock | 2/8 (25.0%) | n/a | n/a | n/a | 0.0015 / 0.0072 |
-| Retrieval only | 5/8 (62.5%) | n/a | n/a | 7/8 (87.5%) | 0.3357 / 0.5346 |
-| Retrieval agent | 5/8 (62.5%) | 5/6 (83.3%) | 1/6 (16.7%) | 7/8 (87.5%) | 0.3279 / 0.3611 |
-| Retrieval agent + verification | 5/8 (62.5%) | 5/6 (83.3%) | 0/5 (0.0%) | 7/8 (87.5%) | 0.2131 / 0.3393 |
+| No-evidence mock | 2/8 (25.0%) | n/a | n/a | n/a | 0.0006 / 0.0030 |
+| Retrieval only | 5/8 (62.5%) | n/a | n/a | 7/8 (87.5%) | 0.1894 / 0.2225 |
+| Retrieval agent | 5/8 (62.5%) | 5/6 (83.3%) | 1/6 (16.7%) | 7/8 (87.5%) | 0.1877 / 0.2417 |
+| Retrieval agent + verification | 5/8 (62.5%) | 5/6 (83.3%) | 0/5 (0.0%) | 7/8 (87.5%) | 0.1859 / 0.1892 |
 
 Retrieval improves this narrow evidence task over the no-evidence mock. Citation
 verification removes the observed unsupported claim, but does not improve task
