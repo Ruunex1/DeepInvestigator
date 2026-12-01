@@ -1,0 +1,139 @@
+{
+  "corpus_version": "m5-synthetic-manual-v1",
+  "dataset_version": "missions-v1",
+  "embedding_model": "hashing-dense-v1",
+  "evaluation_version": "m5-eval-v1",
+  "prompt_version": "none-deterministic-baselines",
+  "runs": [
+    {
+      "configuration": {
+        "citation_verification": false,
+        "corpus_access": false,
+        "max_tool_calls_per_mission": 1,
+        "top_k": 2
+      },
+      "limitations": [
+        "The mock baseline has no generative model; it abstains without evidence.",
+        "Task success measures evidence retrieval or safe abstention, not root-cause accuracy.",
+        "Latency is local wall-clock timing and is not comparable across machines."
+      ],
+      "metrics": {
+        "baseline": "llm_only_mock",
+        "citation_correctness": null,
+        "citations_checked": 0,
+        "correct_citations": 0,
+        "estimated_cost_usd": 0.0,
+        "factual_claims": 0,
+        "latency_p50_ms": 0.0015,
+        "latency_p95_ms": 0.0072,
+        "missions_evaluated": 8,
+        "successful_tool_calls": 0,
+        "task_success_rate": 0.25,
+        "task_successes": 2,
+        "tokens_used": 0,
+        "tool_calls": 0,
+        "tool_success_rate": null,
+        "unsupported_claim_rate": null,
+        "unsupported_claims": 0
+      }
+    },
+    {
+      "configuration": {
+        "citation_verification": false,
+        "corpus_access": true,
+        "max_tool_calls_per_mission": 1,
+        "top_k": 2
+      },
+      "limitations": [
+        "The mock baseline has no generative model; it abstains without evidence.",
+        "Task success measures evidence retrieval or safe abstention, not root-cause accuracy.",
+        "Latency is local wall-clock timing and is not comparable across machines."
+      ],
+      "metrics": {
+        "baseline": "retrieval_only",
+        "citation_correctness": null,
+        "citations_checked": 0,
+        "correct_citations": 0,
+        "estimated_cost_usd": 0.0,
+        "factual_claims": 0,
+        "latency_p50_ms": 0.3357,
+        "latency_p95_ms": 0.5346,
+        "missions_evaluated": 8,
+        "successful_tool_calls": 7,
+        "task_success_rate": 0.625,
+        "task_successes": 5,
+        "tokens_used": 0,
+        "tool_calls": 8,
+        "tool_success_rate": 0.875,
+        "unsupported_claim_rate": null,
+        "unsupported_claims": 0
+      }
+    },
+    {
+      "configuration": {
+        "citation_verification": false,
+        "corpus_access": true,
+        "max_tool_calls_per_mission": 1,
+        "top_k": 2
+      },
+      "limitations": [
+        "The mock baseline has no generative model; it abstains without evidence.",
+        "Task success measures evidence retrieval or safe abstention, not root-cause accuracy.",
+        "Latency is local wall-clock timing and is not comparable across machines."
+      ],
+      "metrics": {
+        "baseline": "single_agent_retrieval",
+        "citation_correctness": 0.8333333333333334,
+        "citations_checked": 6,
+        "correct_citations": 5,
+        "estimated_cost_usd": 0.0,
+        "factual_claims": 6,
+        "latency_p50_ms": 0.3279,
+        "latency_p95_ms": 0.3611,
+        "missions_evaluated": 8,
+        "successful_tool_calls": 7,
+        "task_success_rate": 0.625,
+        "task_successes": 5,
+        "tokens_used": 0,
+        "tool_calls": 8,
+        "tool_success_rate": 0.875,
+        "unsupported_claim_rate": 0.16666666666666666,
+        "unsupported_claims": 1
+      }
+    },
+    {
+      "configuration": {
+        "citation_verification": true,
+        "corpus_access": true,
+        "max_tool_calls_per_mission": 1,
+        "top_k": 2
+      },
+      "limitations": [
+        "The mock baseline has no generative model; it abstains without evidence.",
+        "Task success measures evidence retrieval or safe abstention, not root-cause accuracy.",
+        "Latency is local wall-clock timing and is not comparable across machines."
+      ],
+      "metrics": {
+        "baseline": "agent_with_citation_verification",
+        "citation_correctness": 0.8333333333333334,
+        "citations_checked": 6,
+        "correct_citations": 5,
+        "estimated_cost_usd": 0.0,
+        "factual_claims": 5,
+        "latency_p50_ms": 0.2131,
+        "latency_p95_ms": 0.3393,
+        "missions_evaluated": 8,
+        "successful_tool_calls": 7,
+        "task_success_rate": 0.625,
+        "task_successes": 5,
+        "tokens_used": 0,
+        "tool_calls": 8,
+        "tool_success_rate": 0.875,
+        "unsupported_claim_rate": 0.0,
+        "unsupported_claims": 0
+      }
+    }
+  ],
+  "seed": "not-applicable-deterministic",
+  "split": "heldout"
+}
