@@ -96,6 +96,31 @@ and resume an explicitly interrupted mission with
 deterministic. Limits cover workflow steps, tool calls, tokens, and elapsed time;
 budget exhaustion returns a partial report instead of silently continuing.
 
+## M4 multimodal evidence baseline
+
+M4 adds a controlled `analyze_image` tool. It accepts only an opaque MVTec asset
+ID from the restricted local manifest, returns structured image-level evidence,
+and writes its JSON artifact under ignored `data/processed/vision/`. It never
+returns original paths, MVTec labels, or image bytes. The initial model is a
+transparent luminance-distance baseline (`luminance-zscore-v1`): it records a
+whole-image spatial reference but does **not** localize or diagnose defects.
+
+Calibrate on the official `train/good` images and evaluate once on the official
+test split for one locally acquired category:
+
+```powershell
+uv run python scripts/run_vision_baseline.py `
+  --dataset-root data/raw/mvtec_ad `
+  --category bottle `
+  --accept-license
+```
+
+The command stores an ignored local report and artifacts. Its test labels remain
+evaluation-only. Video support currently produces a deterministic sampling plan
+with exact frame timestamps and an explicit warning that no claim covers
+unsampled intervals; decoding footage is deliberately deferred until licensed
+video data is in scope.
+
 ## Quality checks
 
 ```powershell

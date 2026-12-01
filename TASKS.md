@@ -10,10 +10,10 @@ status, evidence, and next actions here whenever I work on the repository.
 - `[x]` Complete (with verification noted)
 - `[!]` Blocked (with the reason noted)
 
-## Current focus — M0: Bootstrap
+## Current focus — M4: Multimodal evidence
 
-Goal: make a fresh clone installable, testable, linted, type-checked, and
-continuously validated before adding product capabilities.
+Goal: add controlled, source-attributed visual evidence without overstating
+what an initial local baseline or a sampled video can prove.
 
 - [x] Inspect the existing repository and preserve any user-owned changes.
 - [x] Initialize Python 3.12 packaging with `uv` and commit the lockfile.
@@ -70,12 +70,12 @@ continuously validated before adding product capabilities.
 
 ## M4 — Multimodal evidence
 
-- [ ] Choose a public or synthetic industrial/technical dataset and document its license.
-- [ ] Implement an image-analysis tool with structured observations, confidence, model version, and spatial references where applicable.
-- [ ] Implement documented video frame/segment sampling with timestamps.
-- [ ] Store vision artifacts separately from prompts and evidence metadata.
-- [ ] Add task-appropriate vision evaluation metrics when labels are available.
-- [ ] Test that reports do not claim coverage beyond the analyzed image or video segments.
+- [x] Choose a public or synthetic industrial/technical dataset and document its license.
+- [x] Implement an image-analysis tool with structured observations, confidence, model version, and spatial references where applicable.
+- [x] Implement documented video frame/segment sampling with timestamps.
+- [x] Store vision artifacts separately from prompts and evidence metadata.
+- [x] Add task-appropriate vision evaluation metrics when labels are available.
+- [x] Test that reports do not claim coverage beyond the analyzed image or video segments.
 
 ## M5 — Evaluation and reproducibility
 
@@ -127,6 +127,7 @@ continuously validated before adding product capabilities.
 
 | 2026-12-01 | Completed M3 on `feat/m3-investigation-workflow`. | Manual API smoke test completed a mission through all eight stages; `ruff check .`, `mypy src`, and `pytest` passed (22 tests). |
 | 2026-12-01 | Merged M3 into local `main`. | Fast-forward merged `feat/m3-investigation-workflow` at `7f73a91` after the tested workflow and documentation commits; no remote push was performed. |
+| 2026-12-01 | Completed M4 on `feat/m4-multimodal-evidence`. | A controlled opaque-ID image tool, timestamped video-sampling plan, artifact isolation, and coverage tests passed. The actual local MVTec bottle baseline achieved precision 0.8333 and recall 0.0794 (83 test images); its poor recall is documented as a limitation. |
 
 ## Repository handoff
 
