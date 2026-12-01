@@ -1,0 +1,8 @@
+{
+  "version": "retrieval-v1",
+  "cases": [
+    {"split": "development", "query": "hydraulic pressure limit", "expected_page": 1},
+    {"split": "development", "query": "conveyor belt alignment inspection", "expected_page": 2},
+    {"split": "heldout", "query": "maximum permitted pressure", "expected_page": 1}
+  ]
+}

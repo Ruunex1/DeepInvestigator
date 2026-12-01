@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, Query, UploadFile, status
 
 from deepinvestigator.api.schemas import (
     CreateMissionRequest,
@@ -11,16 +11,22 @@ from deepinvestigator.api.schemas import (
 )
 from deepinvestigator.domain.models import InvestigationReport, Mission
 from deepinvestigator.llm.providers import MockLLMProvider
+from deepinvestigator.retrieval.models import IngestedDocument, RetrievedPassage
+from deepinvestigator.retrieval.service import IngestionError, RetrievalService
 from deepinvestigator.services.missions import MissionNotFoundError, MissionService
 from deepinvestigator.tools.registry import EchoObjectiveTool, ToolRegistry
 
 
-def create_app(service: MissionService | None = None) -> FastAPI:
+def create_app(
+    service: MissionService | None = None,
+    retrieval_service: RetrievalService | None = None,
+) -> FastAPI:
     """Construct an API with an injected service or safe deterministic defaults."""
     mission_service = service or MissionService(
         provider=MockLLMProvider(),
         tools=ToolRegistry([EchoObjectiveTool()]),
     )
+    retrieval = retrieval_service or RetrievalService()
     application = FastAPI(
         title="DeepInvestigator AI",
         version="0.1.0",
@@ -31,6 +37,29 @@ def create_app(service: MissionService | None = None) -> FastAPI:
     def health_check() -> HealthResponse:
         """Return a liveness response without depending on external services."""
         return HealthResponse(status="ok")
+
+    @application.post("/v1/documents", response_model=IngestedDocument, tags=["documents"])
+    async def ingest_document(file: UploadFile) -> IngestedDocument:
+        """Ingest a bounded text-PDF asset into the local retrieval index."""
+        try:
+            return retrieval.ingest_pdf(file.filename or "upload.pdf", await file.read())
+        except IngestionError as error:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=str(error),
+            ) from error
+
+    @application.get(
+        "/v1/documents/search",
+        response_model=list[RetrievedPassage],
+        tags=["documents"],
+    )
+    def search_documents(
+        query: str = Query(min_length=1),
+        limit: int = Query(default=5, ge=1, le=20),
+    ) -> list[RetrievedPassage]:
+        """Retrieve source-attributed evidence passages."""
+        return retrieval.search(query, limit)
 
     @application.post(
         "/v1/missions",
