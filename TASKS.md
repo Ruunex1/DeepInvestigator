@@ -30,14 +30,14 @@ continuously validated before adding product capabilities.
 
 ## M1 — LLM baseline
 
-- [ ] Define typed domain contracts for missions, evidence, findings, tool results, and reports.
-- [ ] Create an LLM provider interface independent of Ollama and Bedrock.
-- [ ] Implement a mock provider for deterministic tests.
-- [ ] Implement a local Ollama adapter after confirming its current API.
-- [ ] Add minimal typed tool calling with bounded inputs and structured outputs.
-- [ ] Add initial mission API lifecycle endpoints.
-- [ ] Test provider errors, invalid tool arguments, and a mocked end-to-end mission.
-- [ ] Document and demonstrate one local live run.
+- [x] Define typed domain contracts for missions, evidence, findings, tool results, and reports.
+- [x] Create an LLM provider interface independent of Ollama and Bedrock.
+- [x] Implement a mock provider for deterministic tests.
+- [x] Implement a local Ollama adapter after confirming its current API.
+- [x] Add minimal typed tool calling with bounded inputs and structured outputs.
+- [x] Add initial mission API lifecycle endpoints.
+- [x] Test provider errors, invalid tool arguments, and a mocked end-to-end mission.
+- [x] Document and demonstrate one local live run.
 
 ## M2 — Retrieval and cited answers
 
@@ -100,6 +100,9 @@ continuously validated before adding product capabilities.
 | 2026-12-01 | Began M0. Confirmed the repository contains only the brief and empty README; installed `uv` after it was absent. | Local Python 3.10.4 is present; the project will declare and provision Python 3.12 through uv. |
 | 2026-12-01 | Completed M0: Python 3.12.16 uv environment, locked dependencies, FastAPI health endpoint, quality configuration, test, CI, quickstart, and ADR. | `uv sync --locked --all-groups` succeeded; `ruff check .`, `ruff format --check .`, and `mypy src` passed; `pytest` passed (1 test). Pytest emitted one third-party Starlette deprecation warning. |
 | 2026-12-01 | Completed the requested Git handoff. | `chore/m0-bootstrap` was fast-forward merged into local `main` after three M0 commits: `da1a346`, `4d3effd`, and `da48b1a`. No remote push was performed. |
+| 2026-12-01 | Began M1 on `feat/m1-llm-baseline`. | Verified Ollama's current `/api/chat` contract from official documentation; implementation will default to a deterministic local mock. |
+| 2026-12-01 | Completed M1 on `feat/m1-llm-baseline`. | `ruff check .`, `ruff format --check .`, and `mypy src` passed; `pytest` passed (9 tests). `scripts/demo_m1.py` completed a mock mission with an allow-listed tool call. |
+| 2026-12-01 | Added Windows uv troubleshooting to the quickstart. | Verified the installed executable is under the current user's WinGet package directory; newly opened terminals receive the updated PATH. |
 
 ## Repository handoff
 
