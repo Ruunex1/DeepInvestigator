@@ -99,9 +99,9 @@ continuously validated before adding product capabilities.
 | 2026-12-01 | Created the project task tracker from `AGENTS.md`; M0 is the active milestone. | Repository currently contains only `AGENTS.md` and an empty `README.md`. |
 | 2026-12-01 | Began M0. Confirmed the repository contains only the brief and empty README; installed `uv` after it was absent. | Local Python 3.10.4 is present; the project will declare and provision Python 3.12 through uv. |
 | 2026-12-01 | Completed M0: Python 3.12.16 uv environment, locked dependencies, FastAPI health endpoint, quality configuration, test, CI, quickstart, and ADR. | `uv sync --locked --all-groups` succeeded; `ruff check .`, `ruff format --check .`, and `mypy src` passed; `pytest` passed (1 test). Pytest emitted one third-party Starlette deprecation warning. |
-| 2026-12-01 | Started the requested Git handoff on `chore/m0-bootstrap`. | Bootstrap and application code are split into separate commits; documentation, CI, and merge remain pending. |
+| 2026-12-01 | Completed the requested Git handoff. | `chore/m0-bootstrap` was fast-forward merged into local `main` after three M0 commits: `da1a346`, `4d3effd`, and `da48b1a`. No remote push was performed. |
 
 ## Repository handoff
 
-- [-] Finalize M0 documentation and CI in a separate commit.
-- [ ] Merge the reviewed M0 branch into `main`.
+- [x] Finalize M0 documentation and CI in a separate commit.
+- [x] Merge the reviewed M0 branch into `main`.
