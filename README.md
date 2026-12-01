@@ -54,6 +54,38 @@ To use a locally running Ollama model, construct `MissionService` with
 endpoint with `stream: false`; it is intentionally not the default because it
 would make ordinary tests depend on a local service and installed model.
 
+## M2 retrieval demo
+
+Start the API, upload a text PDF at `POST /v1/documents`, then query
+`GET /v1/documents/search?query=pressure+limit`. Each result includes its
+evidence ID, source filename, page number, and similarity score.
+
+Run the synthetic, versioned retrieval benchmark with:
+
+```powershell
+uv run python scripts/run_retrieval_benchmark.py
+```
+
+## Real visual-data preparation (MVTec AD)
+
+Real industrial visual evidence is prepared locally and is never downloaded by
+tests. MVTec AD is licensed under CC BY-NC-SA 4.0; review the terms, attribution,
+and non-commercial restriction in the [data card](docs/data_card.md) before use.
+Obtain the archive manually through MVTec's official download route, extract it
+outside Git, then run the following command with `--dataset-root` pointing at the
+directory that directly contains `bottle/`, `cable/`, and `metal_nut/`:
+
+```powershell
+uv run python scripts/prepare_mvtec_manifest.py `
+  --dataset-root data/raw/mvtec_ad `
+  --accept-license
+```
+
+This writes the ignored restricted provenance file
+`data/manifests/mvtec_ad_assets.private.json`. It contains original paths and
+defect labels, so do not commit it or make it available to agent-facing tools.
+The source registry is [sources.json](data/manifests/sources.json).
+
 ## Quality checks
 
 ```powershell

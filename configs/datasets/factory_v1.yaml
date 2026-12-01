@@ -1,0 +1,26 @@
+# Fictional factory configuration. MVTec AD images remain external benchmark
+# assets; this mapping is not a claim about their real-world provenance.
+dataset_version: factory-v1
+simulation:
+  seed: 42
+  timezone: UTC
+  start_at: "2025-01-01T00:00:00Z"
+production_lines:
+  - line_id: L-A
+    name: Fictional bottle line
+    product_type: bottle
+    visual_source:
+      source_id: mvtec-ad
+      category: bottle
+  - line_id: L-B
+    name: Fictional cable line
+    product_type: cable
+    visual_source:
+      source_id: mvtec-ad
+      category: cable
+  - line_id: L-C
+    name: Fictional metal-nut line
+    product_type: metal_nut
+    visual_source:
+      source_id: mvtec-ad
+      category: metal_nut

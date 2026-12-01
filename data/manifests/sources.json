@@ -1,0 +1,20 @@
+{
+  "registry_version": "1.0",
+  "reviewed_at": "2026-12-01",
+  "sources": [
+    {
+      "source_id": "mvtec-ad",
+      "name": "MVTec AD",
+      "official_url": "https://www.mvtec.com/research-teaching/datasets/mvtec-ad",
+      "purpose": "Real industrial visual anomaly evidence",
+      "license": "CC BY-NC-SA 4.0",
+      "access": "Manual official download; MVTec download centre requires MVLogin.",
+      "version": "Original MVTec AD release (2019 publication)",
+      "categories": ["bottle", "cable", "metal_nut"],
+      "split_definition": "Official per-category train/good and test/{good,defect-type} layout; anomaly masks are evaluation-only.",
+      "checksum_availability": "No archive checksum recorded on the official landing page during review; calculate and retain local SHA-256 hashes after acquisition.",
+      "attribution": "Bergmann et al., MVTec AD -- A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection (CVPR 2019).",
+      "redistribution_policy": "Do not commit, redistribute, host, or upload raw images, masks, or derived visual artifacts until licence review approves the intended use."
+    }
+  ]
+}
