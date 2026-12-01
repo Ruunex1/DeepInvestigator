@@ -10,10 +10,10 @@ status, evidence, and next actions here whenever I work on the repository.
 - `[x]` Complete (with verification noted)
 - `[!]` Blocked (with the reason noted)
 
-## Current focus — M4: Multimodal evidence
+## Current focus — M5: Evaluation and reproducibility
 
-Goal: add controlled, source-attributed visual evidence without overstating
-what an initial local baseline or a sampled video can prove.
+Goal: measure the implemented baselines under a versioned, reproducible protocol
+and publish their limitations alongside actual results.
 
 - [x] Inspect the existing repository and preserve any user-owned changes.
 - [x] Initialize Python 3.12 packaging with `uv` and commit the lockfile.
@@ -79,11 +79,11 @@ what an initial local baseline or a sampled video can prove.
 
 ## M5 — Evaluation and reproducibility
 
-- [ ] Create a versioned reference set of 20–30 missions, including ambiguity, missing evidence, failures, and injection attempts.
-- [ ] Define scoring rules and denominators for task success, citations, unsupported claims, tool success, latency, tokens, and estimated cost.
-- [ ] Compare LLM-only, retrieval, single-agent, and evidence-verification baselines under equivalent conditions.
-- [ ] Record models, prompts, seeds (where supported), dataset version, and configuration for every run.
-- [ ] Publish a reproducible evaluation report with real failures and limitations.
+- [x] Create a versioned reference set of 20–30 missions, including ambiguity, missing evidence, failures, and injection attempts.
+- [x] Define scoring rules and denominators for task success, citations, unsupported claims, tool success, latency, tokens, and estimated cost.
+- [x] Compare LLM-only, retrieval, single-agent, and evidence-verification baselines under equivalent conditions.
+- [x] Record models, prompts, seeds (where supported), dataset version, and configuration for every run.
+- [x] Publish a reproducible evaluation report with real failures and limitations.
 
 ## M6 — Cloud deployment (only with explicit approval)
 
@@ -129,6 +129,7 @@ what an initial local baseline or a sampled video can prove.
 | 2026-12-01 | Merged M3 into local `main`. | Fast-forward merged `feat/m3-investigation-workflow` at `7f73a91` after the tested workflow and documentation commits; no remote push was performed. |
 | 2026-12-01 | Completed M4 on `feat/m4-multimodal-evidence`. | A controlled opaque-ID image tool, timestamped video-sampling plan, artifact isolation, and coverage tests passed. The actual local MVTec bottle baseline achieved precision 0.8333 and recall 0.0794 (83 test images); its poor recall is documented as a limitation. |
 | 2026-12-01 | Merged M4 into local `main`. | Fast-forward merged `feat/m4-multimodal-evidence` at `54ea3c5` after the tested vision baseline and documentation commits; no remote push was performed. |
+| 2026-12-01 | Completed M5 on `feat/m5-evaluation`. | A 24-mission versioned set and held-out baseline run recorded retrieval task success of 5/8 (62.5%) versus the no-evidence mock at 2/8 (25.0%); citation verification removed the observed unsupported retained claim. |
 
 ## Repository handoff
 

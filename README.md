@@ -121,6 +121,22 @@ with exact frame timestamps and an explicit warning that no claim covers
 unsampled intervals; decoding footage is deliberately deferred until licensed
 video data is in scope.
 
+## M5 reproducible evaluation
+
+Run the deterministic held-out baseline comparison:
+
+```powershell
+uv run python scripts/run_m5_evaluation.py
+```
+
+It evaluates four bounded baselines against eight held-out cases from the
+versioned 24-mission set: a no-evidence mock, retrieval only, retrieval with a
+claim, and retrieval with deterministic citation verification. The generated
+machine-readable report is [m5_baseline_report.json](evals/reports/m5_baseline_report.json);
+read the scoring rules and limitations in
+[m5_baseline_report.md](evals/reports/m5_baseline_report.md). No external model,
+network request, or paid inference is used.
+
 ## Quality checks
 
 ```powershell
