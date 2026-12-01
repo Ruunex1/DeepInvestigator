@@ -130,6 +130,7 @@ and publish their limitations alongside actual results.
 | 2026-12-01 | Completed M4 on `feat/m4-multimodal-evidence`. | A controlled opaque-ID image tool, timestamped video-sampling plan, artifact isolation, and coverage tests passed. The actual local MVTec bottle baseline achieved precision 0.8333 and recall 0.0794 (83 test images); its poor recall is documented as a limitation. |
 | 2026-12-01 | Merged M4 into local `main`. | Fast-forward merged `feat/m4-multimodal-evidence` at `54ea3c5` after the tested vision baseline and documentation commits; no remote push was performed. |
 | 2026-12-01 | Completed M5 on `feat/m5-evaluation`. | A 24-mission versioned set and held-out baseline run recorded retrieval task success of 5/8 (62.5%) versus the no-evidence mock at 2/8 (25.0%); citation verification removed the observed unsupported retained claim. |
+| 2026-12-01 | Merged M5 into local `main`. | Fast-forward merged `feat/m5-evaluation` at `55b537f`, including the local rerun's refreshed latency measurements; no remote push was performed. |
 
 ## Repository handoff
 
