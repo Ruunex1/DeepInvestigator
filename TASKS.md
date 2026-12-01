@@ -123,6 +123,8 @@ continuously validated before adding product capabilities.
 
 | 2026-12-01 | Corrected the M2 benchmark's gold-evidence definition. | An unrelated-query regression now scores Recall@2 and MRR as 0.0 instead of raising `StopIteration`; focused tests, lint, typing, and the benchmark passed. |
 
+| 2026-12-01 | Merged M2 into local `main`. | Fast-forward merged `feat/m2-retrieval` at `4cc7a8c` after the M2 retrieval, real-data provenance, and documentation commits; no remote push was performed. |
+
 ## Repository handoff
 
 - [x] Finalize M0 documentation and CI in a separate commit.
