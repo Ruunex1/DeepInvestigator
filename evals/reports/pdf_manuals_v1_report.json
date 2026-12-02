@@ -1,0 +1,357 @@
+{
+  "benchmark_version": "pdf-manuals-v1",
+  "corpus": {
+    "version": "pdf-manuals-v1",
+    "corpus_content_hash": "16680f9c34206c41cbda80c4a24cc612baa026992cfaaec6175e18096e384df8",
+    "documents": [
+      {
+        "filename": "manual_A_rev2.pdf",
+        "document_id": "714273f8d4cd661735b8ba47",
+        "content_hash": "714273f8d4cd661735b8ba4708669bad484fc55204584f1defd6ce6f439c2d24",
+        "page_count": 5,
+        "chunk_count": 14
+      },
+      {
+        "filename": "manual_B_rev2.pdf",
+        "document_id": "66d798e7f5bb9282a5f8e603",
+        "content_hash": "66d798e7f5bb9282a5f8e603bdf49fff2daa03772e44959ab7dffed72a4ee13e",
+        "page_count": 5,
+        "chunk_count": 14
+      },
+      {
+        "filename": "manual_C_rev2.pdf",
+        "document_id": "fa7fa105a2e093d25fd47751",
+        "content_hash": "fa7fa105a2e093d25fd477517c29d4e6c85411e77bce0bbf6d9d6caab7269bd7",
+        "page_count": 5,
+        "chunk_count": 13
+      }
+    ],
+    "embedding_model": "hashing-dense-v1",
+    "embedding_dimensions": 256,
+    "chunking_version": "word-window-v1",
+    "chunk_words": 80
+  },
+  "top_k": 5,
+  "metrics": {
+    "split": "heldout",
+    "cases_evaluated": 8,
+    "expected_passages": 8,
+    "expected_passages_retrieved": 7,
+    "evidence_recall_at_k": 0.875,
+    "cases_with_complete_evidence": 6,
+    "complete_evidence_rate": 0.75,
+    "safe_abstention_cases": 1,
+    "safe_abstention_successes": 0,
+    "safe_abstention_rate": 0.0
+  },
+  "cases": [
+    {
+      "id": "pdf_009",
+      "expected_passages": [
+        "manual_A_rev2.pdf:p5"
+      ],
+      "retrieved_passages": [
+        {
+          "evidence_id": "a27e411ce811d624683bcd4f",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 5,
+          "score": 0.25310879886733306
+        },
+        {
+          "evidence_id": "3f40539fdace16283749ad33",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 5,
+          "score": 0.2299101649050017
+        },
+        {
+          "evidence_id": "634a3c46c9c37b22551e2f93",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 5,
+          "score": 0.22663336788336164
+        },
+        {
+          "evidence_id": "1bb6a855b0f7b9f099f05f5f",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 5,
+          "score": 0.22147019900891643
+        },
+        {
+          "evidence_id": "cf0e78b2d103604a157dffb3",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 5,
+          "score": 0.21950153595617267
+        }
+      ]
+    },
+    {
+      "id": "pdf_010",
+      "expected_passages": [
+        "manual_B_rev2.pdf:p5"
+      ],
+      "retrieved_passages": [
+        {
+          "evidence_id": "a27e411ce811d624683bcd4f",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 5,
+          "score": 0.25310879886733306
+        },
+        {
+          "evidence_id": "1bb6a855b0f7b9f099f05f5f",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 5,
+          "score": 0.25310879886733306
+        },
+        {
+          "evidence_id": "3f40539fdace16283749ad33",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 5,
+          "score": 0.2299101649050017
+        },
+        {
+          "evidence_id": "cf0e78b2d103604a157dffb3",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 5,
+          "score": 0.21950153595617267
+        },
+        {
+          "evidence_id": "7638ea689bd2b2d72e6108e6",
+          "filename": "manual_C_rev2.pdf",
+          "page_number": 5,
+          "score": 0.1898315991504998
+        }
+      ]
+    },
+    {
+      "id": "pdf_011",
+      "expected_passages": [
+        "manual_C_rev2.pdf:p5"
+      ],
+      "retrieved_passages": [
+        {
+          "evidence_id": "a27e411ce811d624683bcd4f",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 5,
+          "score": 0.24012009007506568
+        },
+        {
+          "evidence_id": "1bb6a855b0f7b9f099f05f5f",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 5,
+          "score": 0.21010507881568247
+        },
+        {
+          "evidence_id": "cf0e78b2d103604a157dffb3",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 5,
+          "score": 0.20823744105805536
+        },
+        {
+          "evidence_id": "3f40539fdace16283749ad33",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 5,
+          "score": 0.18695308585492676
+        },
+        {
+          "evidence_id": "634a3c46c9c37b22551e2f93",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 5,
+          "score": 0.18428853505018536
+        }
+      ]
+    },
+    {
+      "id": "pdf_012",
+      "expected_passages": [
+        "manual_B_rev2.pdf:p1"
+      ],
+      "retrieved_passages": [
+        {
+          "evidence_id": "a1f7e3994ef94cae8065c186",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 1,
+          "score": 0.5324139056496683
+        },
+        {
+          "evidence_id": "5e2fc59467368a752e68946c",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 1,
+          "score": 0.4913623160636679
+        },
+        {
+          "evidence_id": "2048be96446ee42af6d16df2",
+          "filename": "manual_C_rev2.pdf",
+          "page_number": 1,
+          "score": 0.4607298269767254
+        },
+        {
+          "evidence_id": "ffc54a4b7fa11edfca3257e4",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 4,
+          "score": 0.35355339059327373
+        },
+        {
+          "evidence_id": "4e80dd8f41daa6b73a0ea3ab",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 2,
+          "score": 0.3438070820862644
+        }
+      ]
+    },
+    {
+      "id": "pdf_013",
+      "expected_passages": [
+        "manual_B_rev2.pdf:p2",
+        "manual_C_rev2.pdf:p2"
+      ],
+      "retrieved_passages": [
+        {
+          "evidence_id": "2048be96446ee42af6d16df2",
+          "filename": "manual_C_rev2.pdf",
+          "page_number": 1,
+          "score": 0.41903773709505615
+        },
+        {
+          "evidence_id": "a1f7e3994ef94cae8065c186",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 1,
+          "score": 0.365866461590203
+        },
+        {
+          "evidence_id": "34f24994fb6015fc9187f6b7",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 2,
+          "score": 0.3429971702850177
+        },
+        {
+          "evidence_id": "ea10cf65402b037076a62637",
+          "filename": "manual_C_rev2.pdf",
+          "page_number": 2,
+          "score": 0.32522979546727726
+        },
+        {
+          "evidence_id": "64a403b9f7e60d9fd9d6bdb7",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 2,
+          "score": 0.3208444739598739
+        }
+      ]
+    },
+    {
+      "id": "pdf_014",
+      "expected_passages": [
+        "manual_C_rev2.pdf:p1"
+      ],
+      "retrieved_passages": [
+        {
+          "evidence_id": "2048be96446ee42af6d16df2",
+          "filename": "manual_C_rev2.pdf",
+          "page_number": 1,
+          "score": 0.5183210553488161
+        },
+        {
+          "evidence_id": "5e2fc59467368a752e68946c",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 1,
+          "score": 0.40465131911125596
+        },
+        {
+          "evidence_id": "a1f7e3994ef94cae8065c186",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 1,
+          "score": 0.38452115408031595
+        },
+        {
+          "evidence_id": "493654b7ce6e5b4a25691a23",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 3,
+          "score": 0.21320071635561044
+        },
+        {
+          "evidence_id": "4ee4859d1e21d5f77787d15b",
+          "filename": "manual_C_rev2.pdf",
+          "page_number": 5,
+          "score": 0.14285714285714285
+        }
+      ]
+    },
+    {
+      "id": "pdf_015",
+      "expected_passages": [
+        "manual_B_rev2.pdf:p4"
+      ],
+      "retrieved_passages": [
+        {
+          "evidence_id": "61dc65f657f575d1048acd80",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 4,
+          "score": 0.31622776601683794
+        },
+        {
+          "evidence_id": "a27e411ce811d624683bcd4f",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 5,
+          "score": 0.3001501125938321
+        },
+        {
+          "evidence_id": "1bb6a855b0f7b9f099f05f5f",
+          "filename": "manual_B_rev2.pdf",
+          "page_number": 5,
+          "score": 0.3001501125938321
+        },
+        {
+          "evidence_id": "dbc2309bebe3de78f5b89ff6",
+          "filename": "manual_C_rev2.pdf",
+          "page_number": 4,
+          "score": 0.2948839123097943
+        },
+        {
+          "evidence_id": "1fc93d72e7b1800f1889ef08",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 1,
+          "score": 0.2860387767736777
+        }
+      ]
+    },
+    {
+      "id": "pdf_016",
+      "expected_passages": [],
+      "retrieved_passages": [
+        {
+          "evidence_id": "493654b7ce6e5b4a25691a23",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 3,
+          "score": 0.21320071635561041
+        },
+        {
+          "evidence_id": "4e80dd8f41daa6b73a0ea3ab",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 2,
+          "score": 0.20628424925175867
+        },
+        {
+          "evidence_id": "58d51cee09b23a30ce2c0090",
+          "filename": "manual_A_rev2.pdf",
+          "page_number": 2,
+          "score": 0.18077538151554678
+        },
+        {
+          "evidence_id": "ea10cf65402b037076a62637",
+          "filename": "manual_C_rev2.pdf",
+          "page_number": 2,
+          "score": 0.1596377142035252
+        },
+        {
+          "evidence_id": "1ff550ced37ea9c8fb01d96a",
+          "filename": "manual_C_rev2.pdf",
+          "page_number": 2,
+          "score": 0.14547859349066158
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "This benchmark measures retrieval evidence coverage, not answer quality or diagnosis.",
+    "The index is rebuilt in memory for each run; no cache or persistent vector store is used.",
+    "The hashing embedder is a deterministic baseline, not a semantic embedding model."
+  ]
+}

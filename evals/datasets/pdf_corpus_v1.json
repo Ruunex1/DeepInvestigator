@@ -1,0 +1,31 @@
+{
+  "version": "pdf-manuals-v1",
+  "corpus_content_hash": "16680f9c34206c41cbda80c4a24cc612baa026992cfaaec6175e18096e384df8",
+  "documents": [
+    {
+      "filename": "manual_A_rev2.pdf",
+      "document_id": "714273f8d4cd661735b8ba47",
+      "content_hash": "714273f8d4cd661735b8ba4708669bad484fc55204584f1defd6ce6f439c2d24",
+      "page_count": 5,
+      "chunk_count": 14
+    },
+    {
+      "filename": "manual_B_rev2.pdf",
+      "document_id": "66d798e7f5bb9282a5f8e603",
+      "content_hash": "66d798e7f5bb9282a5f8e603bdf49fff2daa03772e44959ab7dffed72a4ee13e",
+      "page_count": 5,
+      "chunk_count": 14
+    },
+    {
+      "filename": "manual_C_rev2.pdf",
+      "document_id": "fa7fa105a2e093d25fd47751",
+      "content_hash": "fa7fa105a2e093d25fd477517c29d4e6c85411e77bce0bbf6d9d6caab7269bd7",
+      "page_count": 5,
+      "chunk_count": 13
+    }
+  ],
+  "embedding_model": "hashing-dense-v1",
+  "embedding_dimensions": 256,
+  "chunking_version": "word-window-v1",
+  "chunk_words": 80
+}
