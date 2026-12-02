@@ -129,6 +129,14 @@ Run the deterministic held-out baseline comparison:
 uv run python scripts/run_m5_evaluation.py
 ```
 
+The default command refreshes the tracked baseline report. For exploratory or
+regression reruns, preserve it by writing to an ignored output path instead:
+
+```powershell
+uv run python scripts/run_m5_evaluation.py `
+  --output data/processed/m5_baseline_local.json
+```
+
 It evaluates four bounded baselines against eight held-out cases from the
 versioned 24-mission set: a no-evidence mock, retrieval only, retrieval with a
 claim, and retrieval with deterministic citation verification. The generated
@@ -201,6 +209,41 @@ uv run python scripts/smoke_s3_documents.py `
 
 It lists the prefix, checks one object, and reads its bytes without printing its
 content. It creates, uploads, deletes, or changes nothing in AWS.
+
+### M6.3a Bedrock provider (offline validated)
+
+The API remains offline by default with `DEEPINVESTIGATOR_LLM_PROVIDER=mock`.
+Setting `DEEPINVESTIGATOR_LLM_PROVIDER=bedrock` selects the Amazon Bedrock
+Converse adapter, using the non-secret region, model, and generation settings
+in [.env.example](.env.example). Boto3 resolves credentials through its
+standard provider chain; never add access keys or session tokens to `.env`.
+
+The adapter converts the existing typed messages and allow-listed tool schemas
+to Converse messages and `toolConfig`. It preserves assistant tool-use IDs and
+returns matching tool-result IDs, including multiple calls in one response.
+`MissionService` remains responsible for budgets, controlled tool execution,
+and retries. Botocore makes one HTTP attempt per provider call; only the
+mission's configured retry budget retries explicitly classified transient
+provider failures. Authorization and validation failures are not retried.
+
+Mission state records the provider name, model ID, token usage, stop reason,
+retry count, provider-reported inference latency, and measured request and
+mission elapsed time. Incomplete, filtered, malformed, or token-truncated
+responses become partial failed missions rather than successful reports.
+
+M6.3a tests are offline and do not make an AWS request. M6.3b requires separate
+approval. Once Bedrock access is available, run exactly one guarded smoke test:
+
+```powershell
+uv run python scripts/smoke_bedrock.py `
+  --region eu-north-1 `
+  --model-id openai.gpt-oss-120b-1:0 `
+  --confirm-live-aws
+```
+
+The command may consume model tokens. Do not run it until authorization and
+model availability have been confirmed and live validation is explicitly
+approved.
 
 ## Quality checks
 

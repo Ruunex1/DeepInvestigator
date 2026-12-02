@@ -12,7 +12,7 @@ from deepinvestigator.api.schemas import (
     MissionAcceptedResponse,
 )
 from deepinvestigator.domain.models import InvestigationReport, Mission
-from deepinvestigator.llm.providers import MockLLMProvider
+from deepinvestigator.llm.config import LLMSettings, create_llm_provider
 from deepinvestigator.retrieval.ingestion import ingest_stored_document
 from deepinvestigator.retrieval.models import IngestedDocument, RetrievedPassage
 from deepinvestigator.retrieval.service import IngestionError, RetrievalService
@@ -35,9 +35,11 @@ def create_app(
     document_storage: DocumentStorage | None = None,
 ) -> FastAPI:
     """Construct an API with an injected service or safe deterministic defaults."""
+    settings = LLMSettings.from_environment()
     mission_service = service or MissionService(
-        provider=MockLLMProvider(),
+        provider=create_llm_provider(settings),
         tools=ToolRegistry([EchoObjectiveTool()]),
+        model=settings.model_id,
     )
     retrieval = retrieval_service or RetrievalService()
     storage = document_storage or create_document_storage()

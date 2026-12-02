@@ -1,5 +1,7 @@
 """Provider-neutral chat and tool-call contracts."""
 
+from __future__ import annotations
+
 from enum import StrEnum
 from typing import Any
 
@@ -19,8 +21,9 @@ class ChatMessage(BaseModel):
     """A bounded chat message."""
 
     role: MessageRole
-    content: str
+    content: str = ""
     tool_call_id: str | None = None
+    tool_calls: list[ToolCall] = Field(default_factory=list, max_length=8)
 
 
 class ToolDefinition(BaseModel):
@@ -54,3 +57,8 @@ class CompletionResponse(BaseModel):
     tool_calls: list[ToolCall] = Field(default_factory=list)
     input_tokens: int | None = Field(default=None, ge=0)
     output_tokens: int | None = Field(default=None, ge=0)
+    provider_name: str = Field(default="unknown", min_length=1, max_length=64)
+    model_id: str | None = Field(default=None, min_length=1, max_length=256)
+    stop_reason: str | None = Field(default=None, min_length=1, max_length=64)
+    inference_latency_ms: int | None = Field(default=None, ge=0)
+    request_latency_ms: int | None = Field(default=None, ge=0)

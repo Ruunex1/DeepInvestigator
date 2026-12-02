@@ -98,6 +98,8 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] Implement M6.2 local/S3 document-storage selection, storage ingestion, and offline tests.
 - [x] Add an explicitly invoked, read-only S3 smoke-test command that requires explicit approval.
 - [x] Run the user-approved, read-only M6.2 S3 validation against the existing manual prefix.
+- [x] Implement M6.3a Bedrock Converse provider and validate it offline with mocked responses.
+- [ ] Run the separately approved M6.3b live Bedrock inference smoke test after AWS authorization is resolved.
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
@@ -149,6 +151,9 @@ provisioning infrastructure or requiring permanent AWS credentials.
 | 2026-12-02 | Completed the user-approved M6.2 live S3 validation. | The private prefix listed all three manuals; `manual_A_rev2.pdf` matched its local SHA-256 and produced the same document/evidence IDs and page references through the S3-backed API. Added `boto3[crt]` because AWS CLI `aws login` credentials require CRT support. No S3 writes, IAM changes, or infrastructure changes occurred. |
 | 2026-12-02 | Recorded M6.2 verification technical debt. | The passing test suite emitted an upstream Starlette/httpx deprecation warning and a managed-workspace pytest-cache permission warning; both are documented in the M6.2 report for later maintenance. |
 | 2026-12-02 | Merged M6.2 S3 storage into local `main`. | Fast-forward merged `feat/m6-s3-storage` at `1e36335`; no remote push was performed. |
+| 2026-12-02 | Ran one user-approved Bedrock invocation smoke test. | The `Converse` request reached Bedrock in `eu-north-1` but returned `ValidationException: Operation not allowed` for `openai.gpt-oss-120b-1:0`. No output or token usage was returned; no AWS resource was modified. |
+| 2026-12-02 | Completed M6.3a Bedrock provider implementation offline on `feat/m6-3a-bedrock-provider`. | Added typed Converse conversion, tool-use/tool-result integrity, explicit retry ownership, provider observability, configuration, and mocked no-network tests. M6.3b live validation remains blocked pending AWS authorization and explicit approval. |
+| 2026-12-02 | Documented an M5 evaluation-output workflow incident. | A local timing update was overwritten by the runner's tracked default output during M6.3a validation; future exploratory runs must use an ignored `data/processed/` output path. |
 
 ## Repository handoff
 
