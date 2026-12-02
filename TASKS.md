@@ -139,6 +139,7 @@ and publish their limitations alongside actual results.
 | 2026-12-01 | Completed M5 on `feat/m5-evaluation`. | A 24-mission versioned set and held-out baseline run recorded retrieval task success of 5/8 (62.5%) versus the no-evidence mock at 2/8 (25.0%); citation verification removed the observed unsupported retained claim. |
 | 2026-12-01 | Merged M5 into local `main`. | Fast-forward merged `feat/m5-evaluation` at `55b537f`, including the local rerun's refreshed latency measurements; no remote push was performed. |
 | 2026-12-02 | Completed the separate PDF-backed evaluation on `feat/pdf-backed-evaluation`. | Fresh indexing of the three local manuals measured held-out evidence Recall@5 = 7/8 (87.5%), complete-evidence rate = 6/8 (75.0%), and safe abstention = 0/1. The synthetic M5 benchmark was not modified. |
+| 2026-12-02 | Merged the PDF-backed benchmark into local `main`. | Fast-forward merged `feat/pdf-backed-evaluation` at `f8ebd06`; no remote push was performed. The local technical PDFs remain untracked. |
 
 ## Repository handoff
 
