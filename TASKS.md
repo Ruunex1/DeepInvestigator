@@ -148,6 +148,7 @@ provisioning infrastructure or requiring permanent AWS credentials.
 | 2026-12-02 | Implemented M6.2 S3 storage integration on `feat/m6-s3-storage`. | Local storage remains default; the S3 adapter lists, checks, and reads only PDFs under a configured prefix. Fake-client tests cover pagination, missing objects, access denial, connection failures, and local/S3 identifier equivalence. The live smoke test was added but not executed. |
 | 2026-12-02 | Completed the user-approved M6.2 live S3 validation. | The private prefix listed all three manuals; `manual_A_rev2.pdf` matched its local SHA-256 and produced the same document/evidence IDs and page references through the S3-backed API. Added `boto3[crt]` because AWS CLI `aws login` credentials require CRT support. No S3 writes, IAM changes, or infrastructure changes occurred. |
 | 2026-12-02 | Recorded M6.2 verification technical debt. | The passing test suite emitted an upstream Starlette/httpx deprecation warning and a managed-workspace pytest-cache permission warning; both are documented in the M6.2 report for later maintenance. |
+| 2026-12-02 | Merged M6.2 S3 storage into local `main`. | Fast-forward merged `feat/m6-s3-storage` at `1e36335`; no remote push was performed. |
 
 ## Repository handoff
 
