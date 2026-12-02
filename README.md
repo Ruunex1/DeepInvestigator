@@ -137,6 +137,23 @@ read the scoring rules and limitations in
 [m5_baseline_report.md](evals/reports/m5_baseline_report.md). No external model,
 network request, or paid inference is used.
 
+## PDF-backed manual benchmark
+
+The synthetic M5 benchmark remains a regression suite. A separate benchmark
+uses the local PDFs in ignored `data/corpus/` and validates their filenames,
+hashes, page counts, and chunk counts against a reviewed manifest before each
+run. Place `manual_A_rev2.pdf`, `manual_B_rev2.pdf`, and `manual_C_rev2.pdf` in
+that folder, then run:
+
+```powershell
+uv run python scripts/run_pdf_benchmark.py
+```
+
+The runner rebuilds a fresh in-memory index on every execution; it does not
+reuse an API index or cache. See
+[pdf_manuals_v1_report.md](evals/reports/pdf_manuals_v1_report.md) for the
+actual held-out result and limitations.
+
 ## Quality checks
 
 ```powershell
