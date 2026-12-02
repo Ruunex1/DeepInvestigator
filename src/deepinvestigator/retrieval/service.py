@@ -59,7 +59,9 @@ class RetrievalService:
         self._chunks: list[DocumentChunk] = []
         self._vectors: dict[str, list[float]] = {}
 
-    def ingest_pdf(self, filename: str, content: bytes) -> IngestedDocument:
+    def ingest_pdf(
+        self, filename: str, content: bytes, *, source_reference: str | None = None
+    ) -> IngestedDocument:
         """Validate, hash, extract, and idempotently index one PDF byte payload."""
         if not filename.lower().endswith(".pdf"):
             raise IngestionError("Only PDF uploads are supported")
@@ -78,6 +80,7 @@ class RetrievalService:
             content_hash=content_hash,
             chunk_count=0,
             ingestion_status="indexed",
+            source_reference=source_reference,
         )
         chunks = _chunk_pages(document, pages, self._chunk_words)
         for chunk in chunks:
@@ -111,6 +114,7 @@ class RetrievalService:
                 page_number=chunk.page_number,
                 content=chunk.content,
                 score=score,
+                source_reference=documents[chunk.document_id].source_reference,
             )
             for chunk, score in ranked
         ]

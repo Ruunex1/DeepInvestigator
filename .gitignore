@@ -11,6 +11,7 @@ htmlcov/
 # Downloaded or generated dataset artifacts are local-only. Small source metadata
 # and example manifests under data/manifests/ are intentionally versioned.
 data/raw/
+data/corpus/
 data/synthetic/
 data/processed/
 data/manifests/*.private.json

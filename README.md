@@ -154,6 +154,54 @@ reuse an API index or cache. See
 [pdf_manuals_v1_report.md](evals/reports/pdf_manuals_v1_report.md) for the
 actual held-out result and limitations.
 
+### Local and optional S3 document storage
+
+The document API uses local storage by default: PDF uploads continue to work as
+before, and `GET /v1/documents/storage` lists PDFs under `data/corpus/`. To
+ingest a listed stored PDF through the normal parser, use
+`POST /v1/documents/storage/{document_key}`. The same content hash still creates
+the document ID and evidence IDs, and retrieved passages now include a logical
+source reference (`local://...` or `s3://...`) alongside filename and page number.
+
+Set `DEEPINVESTIGATOR_DOCUMENT_STORAGE=s3` plus the non-secret S3 location
+settings shown in [.env.example](.env.example) to select S3 when starting the
+API. Boto3 receives temporary credentials from its standard provider chain, so
+an authenticated AWS CLI profile is sufficient; do not create permanent keys or
+put credentials in `.env`.
+
+The S3 adapter is read-only. It lists PDFs with pagination, checks object
+existence, and reads one selected object only under the configured prefix. It
+maps missing documents, access denial, and connection failures to explicit API
+errors. It has no S3 upload, delete, bucket-policy, or bucket-creation code.
+
+The PDF benchmark can also synchronize those PDFs into ignored `data/corpus/`
+before rebuilding its fresh local index:
+
+```powershell
+uv run python scripts/run_pdf_benchmark.py `
+  --s3-bucket deepinvestigator-dev-83921 `
+  --s3-prefix documents/manuals/ `
+  --s3-region eu-north-1
+```
+
+The AWS identity needs only `s3:ListBucket` scoped to the prefix and `s3:GetObject`
+scoped to the matching objects. The bucket name is a command-line setting, not a
+hard-coded production configuration.
+
+An intentionally guarded read-only smoke test is available but is **not** part
+of normal tests and must be invoked manually after you approve live AWS access:
+
+```powershell
+uv run python scripts/smoke_s3_documents.py `
+  --bucket deepinvestigator-dev-83921 `
+  --prefix documents/manuals/ `
+  --region eu-north-1 `
+  --confirm-live-aws
+```
+
+It lists the prefix, checks one object, and reads its bytes without printing its
+content. It creates, uploads, deletes, or changes nothing in AWS.
+
 ## Quality checks
 
 ```powershell

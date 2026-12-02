@@ -1,5 +1,7 @@
 """FastAPI application entry point."""
 
+from collections.abc import Callable
+from typing import NoReturn
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Query, UploadFile, status
@@ -11,15 +13,26 @@ from deepinvestigator.api.schemas import (
 )
 from deepinvestigator.domain.models import InvestigationReport, Mission
 from deepinvestigator.llm.providers import MockLLMProvider
+from deepinvestigator.retrieval.ingestion import ingest_stored_document
 from deepinvestigator.retrieval.models import IngestedDocument, RetrievedPassage
 from deepinvestigator.retrieval.service import IngestionError, RetrievalService
 from deepinvestigator.services.missions import MissionNotFoundError, MissionService
+from deepinvestigator.storage.config import create_document_storage
+from deepinvestigator.storage.models import (
+    DocumentConnectionError,
+    DocumentNotFoundError,
+    DocumentPermissionError,
+    DocumentStorage,
+    DocumentStorageError,
+    StoredDocument,
+)
 from deepinvestigator.tools.registry import EchoObjectiveTool, ToolRegistry
 
 
 def create_app(
     service: MissionService | None = None,
     retrieval_service: RetrievalService | None = None,
+    document_storage: DocumentStorage | None = None,
 ) -> FastAPI:
     """Construct an API with an injected service or safe deterministic defaults."""
     mission_service = service or MissionService(
@@ -27,6 +40,7 @@ def create_app(
         tools=ToolRegistry([EchoObjectiveTool()]),
     )
     retrieval = retrieval_service or RetrievalService()
+    storage = document_storage or create_document_storage()
     application = FastAPI(
         title="DeepInvestigator AI",
         version="0.1.0",
@@ -48,6 +62,32 @@ def create_app(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=str(error),
             ) from error
+
+    @application.get(
+        "/v1/documents/storage",
+        response_model=list[StoredDocument],
+        tags=["documents"],
+    )
+    def list_stored_documents() -> list[StoredDocument]:
+        """List PDFs visible through the configured, read-only document storage."""
+        return _storage_or_http(storage.list_documents)
+
+    @application.post(
+        "/v1/documents/storage/{document_key:path}",
+        response_model=IngestedDocument,
+        tags=["documents"],
+    )
+    def ingest_stored_pdf(document_key: str) -> IngestedDocument:
+        """Ingest one configured storage document through the normal PDF pipeline."""
+        try:
+            return ingest_stored_document(retrieval, storage, document_key)
+        except IngestionError as error:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=str(error),
+            ) from error
+        except DocumentStorageError as error:
+            _raise_storage_http_error(error)
 
     @application.get(
         "/v1/documents/search",
@@ -120,6 +160,32 @@ def _mission_or_404(service: MissionService, mission_id: UUID, *, cancel: bool =
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Mission not found",
         ) from error
+
+
+def _storage_or_http[StorageResult](operation: Callable[[], StorageResult]) -> StorageResult:
+    try:
+        return operation()
+    except DocumentStorageError as error:
+        _raise_storage_http_error(error)
+
+
+def _raise_storage_http_error(error: DocumentStorageError) -> NoReturn:
+    if isinstance(error, DocumentNotFoundError):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="document not found"
+        ) from error
+    if isinstance(error, DocumentPermissionError):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="document access denied"
+        ) from error
+    if isinstance(error, DocumentConnectionError):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="document storage is unavailable",
+        ) from error
+    raise HTTPException(
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(error)
+    ) from error
 
 
 app = create_app()

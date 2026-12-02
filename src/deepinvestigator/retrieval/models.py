@@ -19,6 +19,7 @@ class IngestedDocument(BaseModel):
     content_hash: str
     chunk_count: int = Field(ge=0)
     ingestion_status: str
+    source_reference: str | None = None
 
 
 class RetrievedPassage(BaseModel):
@@ -28,3 +29,4 @@ class RetrievedPassage(BaseModel):
     page_number: int
     content: str
     score: float = Field(ge=-1, le=1)
+    source_reference: str | None = None

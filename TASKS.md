@@ -10,10 +10,10 @@ status, evidence, and next actions here whenever I work on the repository.
 - `[x]` Complete (with verification noted)
 - `[!]` Blocked (with the reason noted)
 
-## Current focus — M5: Evaluation and reproducibility
+## Current focus — M6 groundwork: controlled S3 document access
 
-Goal: measure the implemented baselines under a versioned, reproducible protocol
-and publish their limitations alongside actual results.
+Goal: add a controlled, local-first S3 document-storage alternative without
+provisioning infrastructure or requiring permanent AWS credentials.
 
 - [x] Inspect the existing repository and preserve any user-owned changes.
 - [x] Initialize Python 3.12 packaging with `uv` and commit the lockfile.
@@ -94,6 +94,10 @@ and publish their limitations alongside actual results.
 
 ## M6 — Cloud deployment (only with explicit approval)
 
+- [x] Add a no-provision, read-only S3 PDF source that feeds the existing local indexing pipeline.
+- [x] Implement M6.2 local/S3 document-storage selection, storage ingestion, and offline tests.
+- [x] Add an explicitly invoked, read-only S3 smoke-test command that requires explicit approval.
+- [x] Run the user-approved, read-only M6.2 S3 validation against the existing manual prefix.
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
@@ -140,6 +144,10 @@ and publish their limitations alongside actual results.
 | 2026-12-01 | Merged M5 into local `main`. | Fast-forward merged `feat/m5-evaluation` at `55b537f`, including the local rerun's refreshed latency measurements; no remote push was performed. |
 | 2026-12-02 | Completed the separate PDF-backed evaluation on `feat/pdf-backed-evaluation`. | Fresh indexing of the three local manuals measured held-out evidence Recall@5 = 7/8 (87.5%), complete-evidence rate = 6/8 (75.0%), and safe abstention = 0/1. The synthetic M5 benchmark was not modified. |
 | 2026-12-02 | Merged the PDF-backed benchmark into local `main`. | Fast-forward merged `feat/pdf-backed-evaluation` at `f8ebd06`; no remote push was performed. The local technical PDFs remain untracked. |
+| 2026-12-02 | Added limited M6 S3 document-source groundwork. | The PDF benchmark can list and download PDFs from a configured bucket/prefix using read-only boto3 calls before its existing local indexing. Unit tests used a fake client; no live AWS or S3 call was made. |
+| 2026-12-02 | Implemented M6.2 S3 storage integration on `feat/m6-s3-storage`. | Local storage remains default; the S3 adapter lists, checks, and reads only PDFs under a configured prefix. Fake-client tests cover pagination, missing objects, access denial, connection failures, and local/S3 identifier equivalence. The live smoke test was added but not executed. |
+| 2026-12-02 | Completed the user-approved M6.2 live S3 validation. | The private prefix listed all three manuals; `manual_A_rev2.pdf` matched its local SHA-256 and produced the same document/evidence IDs and page references through the S3-backed API. Added `boto3[crt]` because AWS CLI `aws login` credentials require CRT support. No S3 writes, IAM changes, or infrastructure changes occurred. |
+| 2026-12-02 | Recorded M6.2 verification technical debt. | The passing test suite emitted an upstream Starlette/httpx deprecation warning and a managed-workspace pytest-cache permission warning; both are documented in the M6.2 report for later maintenance. |
 
 ## Repository handoff
 
