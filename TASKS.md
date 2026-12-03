@@ -99,9 +99,11 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] Add an explicitly invoked, read-only S3 smoke-test command that requires explicit approval.
 - [x] Run the user-approved, read-only M6.2 S3 validation against the existing manual prefix.
 - [x] Implement M6.3a Bedrock Converse provider and validate it offline with mocked responses.
-- [ ] Run the separately approved M6.3b live Bedrock inference smoke test after AWS authorization is resolved.
+- [ ] M6.3b: live Bedrock inference is blocked pending AWS Support and separate validation approval.
 - [x] Complete M6.4a local Docker packaging and validate build, health, Mock mission, mounted PDF retrieval, checkpoint volume, and graceful shutdown.
-- [ ] M6.4b: create an ECR repository and publish an image only after separate approval.
+- [x] M6.4b: publish the locally built image to the private ECR repository and verify its remote digest.
+- [ ] Verify image provenance and perform a clean, reproducible build tied to a known source commit.
+- [ ] M6.5: pending; not started.
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
@@ -159,6 +161,7 @@ provisioning infrastructure or requiring permanent AWS credentials.
 | 2026-12-03 | Added M6.4a Docker packaging on `feat/m6-4a-docker-packaging`. | The local offline pytest suite passed (51 tests). Container validation is pending: the Docker client could not connect to `//./pipe/docker_engine`. M6.4b and M6.3b remain unverified. |
 | 2026-12-03 | Validated M6.4a locally after Docker Desktop started. | The image built; health, Mock mission, read-only PDF retrieval, checkpoint recovery in a replacement container, and clean shutdown passed. Image size: 210,750,205 bytes; cached rebuild: 2.99 s. M6.3b and M6.4b remain pending. |
 | 2026-12-03 | Documented targeted M6.4a validation cleanup. | The branch report names only the two stopped test containers and their dedicated checkpoint volume; volume removal deletes the stored mission data. |
+| 2026-12-03 | Closed M6.4b using the user-provided manual ECR publication results. | Private `deepinvestigator` repository in `eu-north-1`; tag `ff74327`, digest `sha256:e1a7b0bcd5df2d48b46020bce6d3967595692c53949bd36afeb072d31b7d53e3`. Source provenance remains unverified; see the ECR report. |
 
 ## Repository handoff
 

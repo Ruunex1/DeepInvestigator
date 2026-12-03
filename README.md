@@ -290,6 +290,10 @@ solution. The local image build and container smoke tests were validated with
 Docker Desktop; see the [M6.4a report](docs/branch-reports/m6-4a-docker.md)
 for observed results and deployment limitations.
 
+The manually published private ECR image and Windows credential-helper
+workaround are documented in the [M6.4b ECR report](docs/branch-reports/m6-4b-ecr.md).
+The published tag is a label, not proof of a reproducible build from that commit.
+
 ## Quality checks
 
 ```powershell
