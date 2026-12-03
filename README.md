@@ -245,6 +245,51 @@ The command may consume model tokens. Do not run it until authorization and
 model availability have been confirmed and live validation is explicitly
 approved.
 
+## M6.4a local container
+
+With a running Linux-container Docker daemon, build and run the local image:
+
+```powershell
+docker build -t deepinvestigator:local .
+docker run --name deepinvestigator-local -p 127.0.0.1:8000:8000 `
+  --mount "type=bind,source=${PWD}/data/corpus,target=/app/data/corpus,readonly" `
+  --mount "type=volume,source=deepinvestigator-checkpoints,target=/app/data/processed/checkpoints" `
+  deepinvestigator:local
+```
+
+Create the local corpus directory first and place only permitted PDFs there.
+The named volume must be writable by container UID 10001. A newly created
+Docker volume is populated from the image directory; existing volumes or bind
+mounts may need their permissions adjusted. Do not put credentials in the
+build context or image. Runtime environment variables may select S3 or Bedrock,
+and the AWS SDK uses its normal credential chain; the default run above uses
+Mock and local storage and requires no AWS credentials.
+
+In a second PowerShell terminal, check liveness and run a Mock mission:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+$mission = Invoke-RestMethod -Method Post http://127.0.0.1:8000/v1/missions `
+  -ContentType 'application/json' `
+  -Body (@{ objective = 'Inspect the conveyor belt.' } | ConvertTo-Json)
+Invoke-RestMethod "http://127.0.0.1:8000/v1/missions/$($mission.mission_id)/report"
+Invoke-RestMethod http://127.0.0.1:8000/v1/documents/storage
+```
+
+To ingest a listed PDF, use `POST /v1/documents/storage/{document_key}`; then
+query `/v1/documents/search?query=temperature%20limit`. To inspect logs and
+request graceful shutdown, run `docker logs deepinvestigator-local` and
+`docker stop deepinvestigator-local`. Remove the stopped container only when
+you no longer need it; the named checkpoint volume persists separately.
+
+The image uses one worker because the retrieval index and application state
+are process-local. Index contents disappear when the process restarts and are
+not shared across ECS tasks. The checkpoint volume persists checkpoint files,
+not the retrieval index. Local Docker volumes are not a distributed ECS storage
+solution. The local image build and container smoke tests were validated with
+Docker Desktop; see the [M6.4a report](docs/branch-reports/m6-4a-docker.md)
+for observed results and deployment limitations.
+
 ## Quality checks
 
 ```powershell

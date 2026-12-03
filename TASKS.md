@@ -100,6 +100,8 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] Run the user-approved, read-only M6.2 S3 validation against the existing manual prefix.
 - [x] Implement M6.3a Bedrock Converse provider and validate it offline with mocked responses.
 - [ ] Run the separately approved M6.3b live Bedrock inference smoke test after AWS authorization is resolved.
+- [x] Complete M6.4a local Docker packaging and validate build, health, Mock mission, mounted PDF retrieval, checkpoint volume, and graceful shutdown.
+- [ ] M6.4b: create an ECR repository and publish an image only after separate approval.
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
@@ -154,6 +156,9 @@ provisioning infrastructure or requiring permanent AWS credentials.
 | 2026-12-02 | Ran one user-approved Bedrock invocation smoke test. | The `Converse` request reached Bedrock in `eu-north-1` but returned `ValidationException: Operation not allowed` for `openai.gpt-oss-120b-1:0`. No output or token usage was returned; no AWS resource was modified. |
 | 2026-12-02 | Completed M6.3a Bedrock provider implementation offline on `feat/m6-3a-bedrock-provider`. | Added typed Converse conversion, tool-use/tool-result integrity, explicit retry ownership, provider observability, configuration, and mocked no-network tests. M6.3b live validation remains blocked pending AWS authorization and explicit approval. |
 | 2026-12-02 | Documented an M5 evaluation-output workflow incident. | A local timing update was overwritten by the runner's tracked default output during M6.3a validation; future exploratory runs must use an ignored `data/processed/` output path. |
+| 2026-12-03 | Added M6.4a Docker packaging on `feat/m6-4a-docker-packaging`. | The local offline pytest suite passed (51 tests). Container validation is pending: the Docker client could not connect to `//./pipe/docker_engine`. M6.4b and M6.3b remain unverified. |
+| 2026-12-03 | Validated M6.4a locally after Docker Desktop started. | The image built; health, Mock mission, read-only PDF retrieval, checkpoint recovery in a replacement container, and clean shutdown passed. Image size: 210,750,205 bytes; cached rebuild: 2.99 s. M6.3b and M6.4b remain pending. |
+| 2026-12-03 | Documented targeted M6.4a validation cleanup. | The branch report names only the two stopped test containers and their dedicated checkpoint volume; volume removal deletes the stored mission data. |
 
 ## Repository handoff
 

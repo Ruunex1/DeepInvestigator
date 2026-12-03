@@ -1,0 +1,18 @@
+# Allow only the files required to install the application. This also excludes
+# .git, .env*, credentials, local datasets, PDFs, reports, tests and caches.
+**
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!src/deepinvestigator/
+!src/deepinvestigator/**
+src/**/__pycache__/
+src/**/*.py[cod]
+src/**/.env*
+src/**/.aws/
+src/**/*.pdf
+src/**/*.pem
+src/**/*.key
+src/**/credentials
+src/**/config.json
