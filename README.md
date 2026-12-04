@@ -302,6 +302,17 @@ user-reported results, limitations, and shutdown procedure.
 
 ## Quality checks
 
+### Local structured application events
+
+The API emits JSON application events to stdout after its normal lifespan
+startup. `DEEPINVESTIGATOR_LOG_LEVEL` defaults to `INFO`, and
+`DEEPINVESTIGATOR_ENVIRONMENT` defaults to `local`. Supply non-sensitive
+request IDs only. For the offline production-app smoke test, run
+`uv run pytest tests/unit/test_observability_runtime.py -q -p no:cacheprovider`.
+See the [M6.6c report](docs/branch-reports/m6-6c-structured-logging.md) for
+event semantics, tested privacy boundaries, and proposed CloudWatch queries.
+New JSON events have not yet been validated on Fargate.
+
 ```powershell
 uv run ruff check .
 uv run ruff format --check .

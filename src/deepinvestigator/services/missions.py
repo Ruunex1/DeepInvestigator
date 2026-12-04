@@ -19,6 +19,8 @@ from deepinvestigator.llm.models import (
     MessageRole,
 )
 from deepinvestigator.llm.providers import LLMProvider, ProviderError
+from deepinvestigator.observability import emit
+from deepinvestigator.observability import mission_id as current_mission_id
 from deepinvestigator.tools.registry import ToolRegistry
 
 SYSTEM_POLICY = (
@@ -96,6 +98,8 @@ class MissionService:
             return mission
         mission.status = MissionStatus.RUNNING
         started = monotonic()
+        correlation_token = current_mission_id.set(str(mission.id))
+        unexpected = False
         messages = [
             ChatMessage(role=MessageRole.SYSTEM, content=SYSTEM_POLICY),
             ChatMessage(role=MessageRole.USER, content=mission.objective),
@@ -121,7 +125,25 @@ class MissionService:
                 if mission.budget.tool_calls_used >= mission.budget.max_tool_calls:
                     return self._exhaust(mission, "Tool-call budget exhausted")
                 self._advance(mission, InvestigationStage.EXECUTE_TOOL, started)
-                result = self._tools.execute(call)
+                tool_started = monotonic()
+                try:
+                    result = self._tools.execute(call)
+                except Exception:
+                    emit(
+                        "tool.completed",
+                        tool_name=call.name,
+                        status="failure",
+                        duration_ms=round((monotonic() - tool_started) * 1000, 3),
+                        error_type="tool_error",
+                    )
+                    raise
+                emit(
+                    "tool.completed",
+                    tool_name=call.name,
+                    status=result.status.value,
+                    duration_ms=round((monotonic() - tool_started) * 1000, 3),
+                    error_type="tool_error" if result.error else None,
+                )
                 mission.tool_results.append(result)
                 mission.budget.tool_calls_used += 1
                 messages.append(
@@ -134,10 +156,20 @@ class MissionService:
             self._advance(mission, InvestigationStage.ASSESS_EVIDENCE, started)
             final = self._complete(messages, mission, tools=False) if first.tool_calls else first
             self._advance(mission, InvestigationStage.FINALIZE, started)
+            citation_started = monotonic()
+            checked = len(mission.findings)
             valid_ids = {evidence.id for evidence in mission.evidence}
             mission.findings = [
                 finding for finding in mission.findings if set(finding.evidence_ids) <= valid_ids
             ]
+            emit(
+                "citation.verification.completed",
+                status="success",
+                duration_ms=round((monotonic() - citation_started) * 1000, 3),
+                findings_checked=checked,
+                findings_retained=len(mission.findings),
+                findings_removed=checked - len(mission.findings),
+            )
             self._advance(mission, InvestigationStage.VALIDATE_CITATIONS, started)
             mission.report = InvestigationReport(
                 mission_id=mission.id,
@@ -160,9 +192,31 @@ class MissionService:
             return self._exhaust(mission, str(error))
         except MissionCancelled:
             mission.report = self._partial(mission, "Mission cancellation requested.")
+        except Exception:
+            unexpected = True
+            raise
         finally:
             mission.budget.application_elapsed_ms = round((monotonic() - started) * 1_000)
-            self._save(mission)
+            try:
+                self._save(mission)
+            finally:
+                emit(
+                    "mission.completed",
+                    status="failure" if unexpected else mission.status.value,
+                    duration_ms=mission.budget.application_elapsed_ms,
+                    provider=mission.provider_name,
+                    model_id=mission.model_id,
+                    steps_used=mission.budget.steps_used,
+                    tool_calls=mission.budget.tool_calls_used,
+                    retry_count=mission.budget.provider_retry_attempts,
+                    token_usage=None
+                    if mission.provider_name == "mock"
+                    else mission.budget.tokens_used,
+                    evidence_count=len(mission.evidence),
+                    findings_count=len(mission.findings),
+                    error_type="mission_error" if mission.error or unexpected else None,
+                )
+                current_mission_id.reset(correlation_token)
         return mission
 
     def resume(self, mission_id: UUID) -> Mission:
@@ -201,7 +255,9 @@ class MissionService:
         self, messages: list[ChatMessage], mission: Mission, *, tools: bool
     ) -> CompletionResponse:
         for attempt in range(mission.budget.max_retries + 1):
+            response = None
             try:
+                provider_started = monotonic()
                 response = self._provider.complete(
                     CompletionRequest(
                         model=self._model,
@@ -213,6 +269,24 @@ class MissionService:
                     response.output_tokens or 0
                 )
                 self._record_provider_response(mission, response)
+                is_mock = response.provider_name == "mock"
+                emit(
+                    "llm.completed",
+                    provider=response.provider_name,
+                    model_id=response.model_id or self._model,
+                    status="success",
+                    request_duration_ms=round((monotonic() - provider_started) * 1000, 3),
+                    inference_duration_ms=None if is_mock else response.inference_latency_ms,
+                    input_tokens=None if is_mock else response.input_tokens,
+                    output_tokens=None if is_mock else response.output_tokens,
+                    total_tokens=(response.input_tokens + response.output_tokens)
+                    if not is_mock
+                    and response.input_tokens is not None
+                    and response.output_tokens is not None
+                    else None,
+                    stop_reason=response.stop_reason,
+                    attempt=attempt + 1,
+                )
                 if mission.budget.tokens_used > mission.budget.max_tokens:
                     raise TimeoutError("Token budget exhausted")
                 if response.stop_reason in UNSAFE_STOP_REASONS:
@@ -227,6 +301,16 @@ class MissionService:
                     )
                 return response
             except ProviderError as error:
+                if response is None:
+                    emit(
+                        "llm.completed",
+                        provider=type(self._provider).__name__,
+                        model_id=self._model,
+                        status="failure",
+                        request_duration_ms=round((monotonic() - provider_started) * 1000, 3),
+                        attempt=attempt + 1,
+                        error_type="provider_error",
+                    )
                 if not error.retryable or attempt == mission.budget.max_retries:
                     raise
                 mission.budget.provider_retry_attempts += 1

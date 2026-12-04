@@ -104,7 +104,10 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] M6.4b: publish the locally built image to the private ECR repository and verify its remote digest.
 - [ ] Verify image provenance and perform a clean, reproducible build tied to a known source commit.
 - [x] M6.5: document the manually deployed ECS Fargate architecture and two user-reported successful smoke tests.
-- [ ] M6.6: pending; not started.
+- [x] M6.6a–b: audit and user-reported CloudWatch Logs Insights validation.
+- [x] M6.6c.1–c.7: local structured logging implementation, tests, privacy review, smoke test and documentation (see limitations in branch report).
+- [ ] M6.6d: application and AI metrics; not started.
+- [ ] M6.6f: controlled Fargate validation of structured events; not started.
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
@@ -164,6 +167,7 @@ provisioning infrastructure or requiring permanent AWS credentials.
 | 2026-12-03 | Documented targeted M6.4a validation cleanup. | The branch report names only the two stopped test containers and their dedicated checkpoint volume; volume removal deletes the stored mission data. |
 | 2026-12-03 | Closed M6.4b using the user-provided manual ECR publication results. | Private `deepinvestigator` repository in `eu-north-1`; tag `ff74327`, digest `sha256:e1a7b0bcd5df2d48b46020bce6d3967595692c53949bd36afeb072d31b7d53e3`. Source provenance remains unverified; see the ECR report. |
 | 2026-12-04 | Closed M6.5 manual ECS Fargate smoke-test milestone based on user-supplied results. | Two tasks stopped cleanly after infrastructure and application checks; no AWS calls were made during documentation. M6.3b remains blocked; M6.6 is pending. |
+| 2026-12-04 | Documented M6.6b user-reported Logs Insights exercises and M6.6c local structured logging. | Local Mock/PDF smoke test emitted 13 JSON events; new events remain unverified on Fargate. M6.6d and M6.6f remain pending. |
 
 ## Repository handoff
 

@@ -1,10 +1,13 @@
 """FastAPI application entry point."""
 
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from time import monotonic
 from typing import NoReturn
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, Query, UploadFile, status
+from fastapi import FastAPI, HTTPException, Query, Request, UploadFile, status
+from starlette.responses import Response
 
 from deepinvestigator.api.schemas import (
     CreateMissionRequest,
@@ -13,6 +16,7 @@ from deepinvestigator.api.schemas import (
 )
 from deepinvestigator.domain.models import InvestigationReport, Mission
 from deepinvestigator.llm.config import LLMSettings, create_llm_provider
+from deepinvestigator.observability import configure_logging, emit, request_id, safe_request_id
 from deepinvestigator.retrieval.ingestion import ingest_stored_document
 from deepinvestigator.retrieval.models import IngestedDocument, RetrievedPassage
 from deepinvestigator.retrieval.service import IngestionError, RetrievalService
@@ -43,11 +47,43 @@ def create_app(
     )
     retrieval = retrieval_service or RetrievalService()
     storage = document_storage or create_document_storage()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        configure_logging()
+        yield
+
     application = FastAPI(
         title="DeepInvestigator AI",
         version="0.1.0",
         description="Evidence-backed multimodal investigation platform.",
+        lifespan=lifespan,
     )
+
+    @application.middleware("http")
+    async def observe_request(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        token = request_id.set(safe_request_id(request.headers.get("X-Request-ID")))
+        started = monotonic()
+        response = None
+        try:
+            response = await call_next(request)
+            response.headers["X-Request-ID"] = request_id.get() or ""
+            return response
+        except Exception:
+            emit("http.request.error", error_type="unhandled_exception")
+            raise
+        finally:
+            route = request.scope.get("route")
+            emit(
+                "http.request.completed",
+                method=request.method,
+                route=getattr(route, "path", "<unmatched>"),
+                status_code=response.status_code if response else None,
+                duration_ms=round((monotonic() - started) * 1000, 3),
+            )
+            request_id.reset(token)
 
     @application.get("/health", response_model=HealthResponse, tags=["system"])
     def health_check() -> HealthResponse:
@@ -57,9 +93,25 @@ def create_app(
     @application.post("/v1/documents", response_model=IngestedDocument, tags=["documents"])
     async def ingest_document(file: UploadFile) -> IngestedDocument:
         """Ingest a bounded text-PDF asset into the local retrieval index."""
+        started = monotonic()
         try:
-            return retrieval.ingest_pdf(file.filename or "upload.pdf", await file.read())
+            result = retrieval.ingest_pdf(file.filename or "upload.pdf", await file.read())
+            emit(
+                "document.ingestion.completed",
+                storage_backend="upload",
+                status="success",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                chunk_count=result.chunk_count,
+            )
+            return result
         except IngestionError as error:
+            emit(
+                "document.ingestion.completed",
+                storage_backend="upload",
+                status="failure",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                error_type="ingestion_error",
+            )
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=str(error),
@@ -81,14 +133,37 @@ def create_app(
     )
     def ingest_stored_pdf(document_key: str) -> IngestedDocument:
         """Ingest one configured storage document through the normal PDF pipeline."""
+        started = monotonic()
         try:
-            return ingest_stored_document(retrieval, storage, document_key)
+            result = ingest_stored_document(retrieval, storage, document_key)
+            emit(
+                "document.ingestion.completed",
+                storage_backend=type(storage).__name__,
+                status="success",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                chunk_count=result.chunk_count,
+            )
+            return result
         except IngestionError as error:
+            emit(
+                "document.ingestion.completed",
+                storage_backend=type(storage).__name__,
+                status="failure",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                error_type="ingestion_error",
+            )
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=str(error),
             ) from error
         except DocumentStorageError as error:
+            emit(
+                "document.ingestion.completed",
+                storage_backend=type(storage).__name__,
+                status="failure",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                error_type="storage_error",
+            )
             _raise_storage_http_error(error)
 
     @application.get(
@@ -101,7 +176,27 @@ def create_app(
         limit: int = Query(default=5, ge=1, le=20),
     ) -> list[RetrievedPassage]:
         """Retrieve source-attributed evidence passages."""
-        return retrieval.search(query, limit)
+        started = monotonic()
+        try:
+            results = retrieval.search(query, limit)
+            emit(
+                "retrieval.completed",
+                status="success",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                requested_top_k=limit,
+                retrieved_count=len(results),
+                strategy="hashing-dense-v1",
+            )
+            return results
+        except Exception:
+            emit(
+                "retrieval.completed",
+                status="failure",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                requested_top_k=limit,
+                error_type="retrieval_error",
+            )
+            raise
 
     @application.post(
         "/v1/missions",
