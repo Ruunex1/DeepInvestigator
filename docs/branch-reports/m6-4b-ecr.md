@@ -101,5 +101,6 @@ built before the packaging commit, while unrelated working-tree changes
 existed. The tag and digest identify the published artifact; neither proves it
 was reproducibly built from that commit. Follow-up work should verify provenance
 and perform a clean build from a known commit, pin base-image digests, and
-record build inputs and resulting digest. M6.3b remains blocked pending AWS
-Support; M6.5 has not started.
+record build inputs and resulting digest. At the time of this ECR report,
+M6.3b was blocked pending AWS Support and M6.5 had not started; see the
+[M6.5 report](m6-5-ecs-fargate.md) for subsequent user-reported smoke tests.

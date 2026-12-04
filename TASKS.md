@@ -103,7 +103,8 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] Complete M6.4a local Docker packaging and validate build, health, Mock mission, mounted PDF retrieval, checkpoint volume, and graceful shutdown.
 - [x] M6.4b: publish the locally built image to the private ECR repository and verify its remote digest.
 - [ ] Verify image provenance and perform a clean, reproducible build tied to a known source commit.
-- [ ] M6.5: pending; not started.
+- [x] M6.5: document the manually deployed ECS Fargate architecture and two user-reported successful smoke tests.
+- [ ] M6.6: pending; not started.
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
@@ -162,6 +163,7 @@ provisioning infrastructure or requiring permanent AWS credentials.
 | 2026-12-03 | Validated M6.4a locally after Docker Desktop started. | The image built; health, Mock mission, read-only PDF retrieval, checkpoint recovery in a replacement container, and clean shutdown passed. Image size: 210,750,205 bytes; cached rebuild: 2.99 s. M6.3b and M6.4b remain pending. |
 | 2026-12-03 | Documented targeted M6.4a validation cleanup. | The branch report names only the two stopped test containers and their dedicated checkpoint volume; volume removal deletes the stored mission data. |
 | 2026-12-03 | Closed M6.4b using the user-provided manual ECR publication results. | Private `deepinvestigator` repository in `eu-north-1`; tag `ff74327`, digest `sha256:e1a7b0bcd5df2d48b46020bce6d3967595692c53949bd36afeb072d31b7d53e3`. Source provenance remains unverified; see the ECR report. |
+| 2026-12-04 | Closed M6.5 manual ECS Fargate smoke-test milestone based on user-supplied results. | Two tasks stopped cleanly after infrastructure and application checks; no AWS calls were made during documentation. M6.3b remains blocked; M6.6 is pending. |
 
 ## Repository handoff
 

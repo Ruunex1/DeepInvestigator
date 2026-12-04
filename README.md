@@ -294,6 +294,12 @@ The manually published private ECR image and Windows credential-helper
 workaround are documented in the [M6.4b ECR report](docs/branch-reports/m6-4b-ecr.md).
 The published tag is a label, not proof of a reproducible build from that commit.
 
+Two manually run ECS Fargate smoke tests passed, including S3 ingestion and a
+separate Mock mission. This is a development deployment, not a production-ready
+service; Bedrock remains blocked and image source provenance is unverified. See
+the [M6.5 Fargate report](docs/branch-reports/m6-5-ecs-fargate.md) for the
+user-reported results, limitations, and shutdown procedure.
+
 ## Quality checks
 
 ```powershell
