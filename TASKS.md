@@ -106,7 +106,10 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] M6.5: document the manually deployed ECS Fargate architecture and two user-reported successful smoke tests.
 - [x] M6.6a–b: audit and user-reported CloudWatch Logs Insights validation.
 - [x] M6.6c.1–c.7: local structured logging implementation, tests, privacy review, smoke test and documentation (see limitations in branch report).
-- [ ] M6.6d: application and AI metrics; not started.
+- [ ] M6.6d: application and AI metrics; in progress.
+- [x] M6.6d.2: validate observability reliability corrections locally.
+- [x] M6.6d.3: offline synthetic metrics aggregation, accepted with selected-field oracle limitations.
+- [ ] M6.6d.4: pending.
 - [ ] M6.6f: controlled Fargate validation of structured events; not started.
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
@@ -168,6 +171,8 @@ provisioning infrastructure or requiring permanent AWS credentials.
 | 2026-12-03 | Closed M6.4b using the user-provided manual ECR publication results. | Private `deepinvestigator` repository in `eu-north-1`; tag `ff74327`, digest `sha256:e1a7b0bcd5df2d48b46020bce6d3967595692c53949bd36afeb072d31b7d53e3`. Source provenance remains unverified; see the ECR report. |
 | 2026-12-04 | Closed M6.5 manual ECS Fargate smoke-test milestone based on user-supplied results. | Two tasks stopped cleanly after infrastructure and application checks; no AWS calls were made during documentation. M6.3b remains blocked; M6.6 is pending. |
 | 2026-12-04 | Documented M6.6b user-reported Logs Insights exercises and M6.6c local structured logging. | Local Mock/PDF smoke test emitted 13 JSON events; new events remain unverified on Fargate. M6.6d and M6.6f remain pending. |
+| 2026-12-04 | Corrected M6.6d.2 telemetry failure coverage and provider grouping. | Offline regressions cover unexpected provider and ingestion failures, final checkpoint failure and normalized provider labels; no AWS requests or metrics aggregation. |
+| 2026-12-07 | Closed M6.6d.3 offline metrics with user-accepted validation limits. | A 50-record synthetic fixture covers seven metric families; 178 of 707 aggregate leaf paths were independently verified, with 529 unverified paths retained as a known limitation. |
 
 ## Repository handoff
 

@@ -116,6 +116,15 @@ def create_app(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=str(error),
             ) from error
+        except Exception:
+            emit(
+                "document.ingestion.completed",
+                storage_backend="upload",
+                status="failure",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                error_type="ingestion_error",
+            )
+            raise
 
     @application.get(
         "/v1/documents/storage",
@@ -165,6 +174,15 @@ def create_app(
                 error_type="storage_error",
             )
             _raise_storage_http_error(error)
+        except Exception:
+            emit(
+                "document.ingestion.completed",
+                storage_backend=type(storage).__name__,
+                status="failure",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                error_type="ingestion_error",
+            )
+            raise
 
     @application.get(
         "/v1/documents/search",

@@ -1,0 +1,55 @@
+{
+  "records": 50,
+  "malformed_records": 0,
+  "unknown_events": 0,
+  "duplicate_policy": "count all supplied records",
+  "http": {
+    "requests": 10,
+    "statuses": {"200": 1, "202": 1, "404": 1, "500": 1, "invalid": 1, "missing": 1},
+    "status_classes": {"2xx": 2, "4xx": 1, "5xx": 1},
+    "numeric_error_count": 2,
+    "missing_status_count": 1,
+    "invalid_status_count": 1,
+    "error_rate": {"numerator": 2, "denominator": 4, "value": 0.5},
+    "null_statuses": 4,
+    "null_status_rate": {"numerator": 4, "denominator": 10, "value": 0.4},
+    "confirmed_null_exceptions": 1,
+    "unmatched_null_statuses": 1,
+    "ambiguous_null_statuses": 2,
+    "observed_failure_rate": {"numerator": 3, "denominator": 10, "value": 0.3},
+    "duration_ms": {"eligible_samples": 10, "valid_samples": 5, "missing_samples": 5, "invalid_samples": 0, "sum": 100, "mean": 20, "p50": 20, "p95": 38, "coverage": {"numerator": 5, "denominator": 10, "value": 0.5}}
+  },
+  "mission": {
+    "count": 8,
+    "statuses": {"completed": 3, "failed": 2, "budget_exhausted": 2, "unrecognized": 1},
+    "investigation_success_rate": {"numerator": 3, "denominator": 7, "value": 0.42857142857142855},
+    "failure_rate": {"numerator": 2, "denominator": 7, "value": 0.2857142857142857},
+    "budget_exhaustion_rate": {"numerator": 2, "denominator": 7, "value": 0.2857142857142857},
+    "persistence": {"success": 3, "failure": 2, "missing": 3},
+    "persistence_success_rate": {"numerator": 3, "denominator": 5, "value": 0.6},
+    "persistence_coverage": {"numerator": 5, "denominator": 8, "value": 0.625},
+    "end_to_end_success_rate": {"numerator": 1, "denominator": 5, "value": 0.2},
+    "excluded_domain": 1,
+    "excluded_end_to_end": 3,
+    "duration_ms": {"eligible_samples": 8, "valid_samples": 2, "missing_samples": 6, "invalid_samples": 0, "sum": 300, "mean": 150, "p50": 150, "p95": 195}
+  },
+  "llm": {
+    "count": 7,
+    "success_count": 5,
+    "failure_count": 2,
+    "success_rate": {"numerator": 5, "denominator": 7, "value": 0.7142857142857143},
+    "retry_attempts": 1,
+    "provider_categories": {"mock": 1, "bedrock": 3, "ollama": 1, "other": 1, "unrecognized": 1},
+    "token_total_consistency": {"eligible": 4, "complete_samples": 3, "inconsistent": 1, "incomplete_or_invalid": 1},
+    "nonmock": {
+      "input_tokens": {"eligible_samples": 4, "valid_samples": 3, "missing_samples": 1, "invalid_samples": 0, "sum": 2},
+      "output_tokens": {"eligible_samples": 4, "valid_samples": 3, "missing_samples": 1, "invalid_samples": 0, "sum": 7},
+      "total_tokens": {"eligible_samples": 4, "valid_samples": 3, "missing_samples": 1, "invalid_samples": 0, "sum": 10},
+      "inference_duration_ms": {"eligible_samples": 4, "valid_samples": 2, "missing_samples": 2, "invalid_samples": 0, "sum": 0, "mean": 0}
+    }
+  },
+  "tool": {"count": 5, "success_count": 2, "failure_count": 3, "failure_rate": {"numerator": 3, "denominator": 5, "value": 0.6}, "duration_ms": {"eligible_samples": 5, "valid_samples": 3, "missing_samples": 1, "invalid_samples": 1, "sum": 6, "mean": 2, "p50": 2, "p95": 3.8}},
+  "ingestion": {"count": 5, "success_count": 4, "failure_count": 1, "failure_rate": {"numerator": 1, "denominator": 5, "value": 0.2}, "reported_chunks": {"eligible_samples": 4, "valid_samples": 3, "missing_samples": 1, "invalid_samples": 0, "sum": 6}},
+  "retrieval": {"count": 5, "success_count": 4, "failure_count": 1, "zero_results": 1, "zero_result_rate": {"numerator": 1, "denominator": 3, "value": 0.3333333333333333}, "returned_exceeds_top_k": 1, "requested_top_k": {"eligible_samples": 5, "valid_samples": 5, "sum": 13, "mean": 2.6, "p50": 2, "p95": 4.6}, "returned_count": {"eligible_samples": 4, "valid_samples": 3, "missing_samples": 1, "sum": 3}},
+  "citation": {"count": 8, "success_count": 8, "paired_samples": 3, "missing_or_invalid_pairs": 3, "inconsistent_pairs": 2, "paired_coverage": {"numerator": 3, "denominator": 8, "value": 0.375}, "checked": 5, "removed": 2, "removal_ratio": {"numerator": 2, "denominator": 5, "value": 0.4}, "observed_checked": {"eligible_samples": 8, "valid_samples": 7, "missing_samples": 1, "sum": 33}, "observed_removed": {"eligible_samples": 8, "valid_samples": 7, "missing_samples": 1, "sum": 9}}
+}

@@ -191,6 +191,16 @@ filter request_id = "<REQUEST_ID>" or mission_id = "<MISSION_ID>"
 
 ## Remaining work
 
+M6.6d.2 adds `persistence_status` (`success` or `failure`) to terminal mission
+events: it describes the final checkpoint save only, independently of the
+mission's domain `status`. A `checkpoint_error` category reports failure without
+changing exception propagation or mission state. Provider attempt labels are
+normalized to `mock`, `bedrock`, `ollama`, or `other`. Unexpected provider and
+ingestion exceptions now emit sanitized failure events before propagating.
+Logical LLM operation IDs, legacy aggregate-token semantics, page counts and
+remote validation remain deferred. Offline aggregation is documented in the
+[M6.6d report](m6-6d-offline-metrics.md).
+
 M6.3b live Bedrock inference is blocked; new structured events have not been
 validated on Fargate. Retrieval remains in-memory and checkpoints ephemeral on
 Fargate. Page count is unavailable in ingestion results. No distributed tracing,

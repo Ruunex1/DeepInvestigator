@@ -18,7 +18,13 @@ from deepinvestigator.llm.models import (
     CompletionResponse,
     MessageRole,
 )
-from deepinvestigator.llm.providers import LLMProvider, ProviderError
+from deepinvestigator.llm.providers import (
+    BedrockProvider,
+    LLMProvider,
+    MockLLMProvider,
+    OllamaProvider,
+    ProviderError,
+)
 from deepinvestigator.observability import emit
 from deepinvestigator.observability import mission_id as current_mission_id
 from deepinvestigator.tools.registry import ToolRegistry
@@ -197,8 +203,12 @@ class MissionService:
             raise
         finally:
             mission.budget.application_elapsed_ms = round((monotonic() - started) * 1_000)
+            persistence_status = "success"
             try:
                 self._save(mission)
+            except Exception:
+                persistence_status = "failure"
+                raise
             finally:
                 emit(
                     "mission.completed",
@@ -214,7 +224,12 @@ class MissionService:
                     else mission.budget.tokens_used,
                     evidence_count=len(mission.evidence),
                     findings_count=len(mission.findings),
-                    error_type="mission_error" if mission.error or unexpected else None,
+                    error_type="checkpoint_error"
+                    if persistence_status == "failure"
+                    else "mission_error"
+                    if mission.error or unexpected
+                    else None,
+                    persistence_status=persistence_status,
                 )
                 current_mission_id.reset(correlation_token)
         return mission
@@ -272,7 +287,7 @@ class MissionService:
                 is_mock = response.provider_name == "mock"
                 emit(
                     "llm.completed",
-                    provider=response.provider_name,
+                    provider=_provider_name(self._provider),
                     model_id=response.model_id or self._model,
                     status="success",
                     request_duration_ms=round((monotonic() - provider_started) * 1000, 3),
@@ -304,7 +319,7 @@ class MissionService:
                 if response is None:
                     emit(
                         "llm.completed",
-                        provider=type(self._provider).__name__,
+                        provider=_provider_name(self._provider),
                         model_id=self._model,
                         status="failure",
                         request_duration_ms=round((monotonic() - provider_started) * 1000, 3),
@@ -314,6 +329,18 @@ class MissionService:
                 if not error.retryable or attempt == mission.budget.max_retries:
                     raise
                 mission.budget.provider_retry_attempts += 1
+            except Exception:
+                if response is None:
+                    emit(
+                        "llm.completed",
+                        provider=_provider_name(self._provider),
+                        model_id=self._model,
+                        status="failure",
+                        request_duration_ms=round((monotonic() - provider_started) * 1000, 3),
+                        attempt=attempt + 1,
+                        error_type="provider_error",
+                    )
+                raise
         raise AssertionError("unreachable")
 
     def _record_provider_response(self, mission: Mission, response: CompletionResponse) -> None:
@@ -357,3 +384,13 @@ class MissionService:
     def _save(self, mission: Mission) -> None:
         self._missions[mission.id] = mission
         self._store.save(mission)
+
+
+def _provider_name(provider: LLMProvider) -> str:
+    if isinstance(provider, MockLLMProvider):
+        return "mock"
+    if isinstance(provider, BedrockProvider):
+        return "bedrock"
+    if isinstance(provider, OllamaProvider):
+        return "ollama"
+    return "other"

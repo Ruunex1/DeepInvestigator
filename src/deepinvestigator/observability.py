@@ -44,6 +44,7 @@ _FIELDS = frozenset(
         "findings_checked",
         "findings_retained",
         "findings_removed",
+        "persistence_status",
     }
 )
 _logger = logging.getLogger("deepinvestigator.events")
@@ -56,6 +57,7 @@ _CATEGORIES = {
         "BedrockProvider",
         "OllamaProvider",
         "unknown",
+        "other",
     },
     "model_id": {"mock-model", "openai.gpt-oss-120b-1:0"},
     "tool_name": {"echo_objective", "analyze_image"},
@@ -78,6 +80,7 @@ _CATEGORIES = {
         "ingestion_error",
         "storage_error",
         "retrieval_error",
+        "checkpoint_error",
     },
     "storage_backend": {"upload", "LocalDocumentStorage", "S3DocumentStorage"},
     "strategy": {"hashing-dense-v1"},
@@ -93,6 +96,7 @@ _CATEGORIES = {
         "pending",
     },
     "method": {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"},
+    "persistence_status": {"success", "failure"},
 }
 
 

@@ -302,6 +302,14 @@ user-reported results, limitations, and shutdown procedure.
 
 ## Quality checks
 
+### Offline application metrics
+
+The standard-library offline aggregator summarizes structured event records;
+it is not a CloudWatch exporter. Its 50-record synthetic fixture, usage,
+denominator rules, and validation limitations are documented in the
+[M6.6d report](docs/branch-reports/m6-6d-offline-metrics.md). The independently
+checked oracle covers 178 of 707 output leaf paths, not the complete output.
+
 ### Local structured application events
 
 The API emits JSON application events to stdout after its normal lifespan
