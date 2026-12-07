@@ -309,7 +309,7 @@ it is not a CloudWatch exporter. Its 50-record synthetic fixture, usage,
 denominator rules, and validation limitations are documented in the
 [M6.6d report](docs/branch-reports/m6-6d-offline-metrics.md). The independently
 checked oracle covers 178 of 707 output leaf paths, not the complete output.
-Proposed, remotely unvalidated CloudWatch queries are in the
+The CloudWatch query catalog, whose individual queries remain unverified, is in the
 [Logs Insights catalog](docs/branch-reports/m6-6d-logs-insights-catalog.md).
 
 ### Local structured application events
@@ -321,7 +321,9 @@ request IDs only. For the offline production-app smoke test, run
 `uv run pytest tests/unit/test_observability_runtime.py -q -p no:cacheprovider`.
 See the [M6.6c report](docs/branch-reports/m6-6c-structured-logging.md) for
 event semantics, tested privacy boundaries, and proposed CloudWatch queries.
-New JSON events have not yet been validated on Fargate.
+The developer subsequently validated representative JSON events on Fargate;
+see the [M6.6 closure report](docs/branch-reports/m6-6-cloudwatch-observability.md)
+for the tested scope, blank-field discrepancy and remaining limitations.
 
 ```powershell
 uv run ruff check .

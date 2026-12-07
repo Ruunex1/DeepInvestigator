@@ -6,9 +6,10 @@ These are **proposed, unexecuted** Logs Insights QL queries for M6.6c JSON
 events. The syntax was checked against the official [QL reference](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html),
 [functions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax-operations-functions.html)
 and [`stats` functions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax-Stats.html),
-but AWS execution and numeric parity have not been verified. New structured
-events have not yet been deployed to Fargate. Historical M6.5 logs are plain
-text and will not produce these fields.
+but individual catalog-query execution and numeric parity have not been
+verified. The developer later reported a structured-event Fargate smoke test
+and four representative query exercises; see the [M6.6 closure report](m6-6-cloudwatch-observability.md).
+Historical M6.5 logs are plain text and will not produce these fields.
 
 In the CloudWatch console, select the existing `/ecs/deepinvestigator` log
 group and a narrow time range, such as the exact 10–15 minute smoke-test
