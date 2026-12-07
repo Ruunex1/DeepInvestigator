@@ -187,7 +187,7 @@ before rebuilding its fresh local index:
 
 ```powershell
 uv run python scripts/run_pdf_benchmark.py `
-  --s3-bucket deepinvestigator-dev-83921 `
+  --s3-bucket "<existing-bucket-name>" `
   --s3-prefix documents/manuals/ `
   --s3-region eu-north-1
 ```
@@ -201,7 +201,7 @@ of normal tests and must be invoked manually after you approve live AWS access:
 
 ```powershell
 uv run python scripts/smoke_s3_documents.py `
-  --bucket deepinvestigator-dev-83921 `
+  --bucket "<existing-bucket-name>" `
   --prefix documents/manuals/ `
   --region eu-north-1 `
   --confirm-live-aws
@@ -244,6 +244,14 @@ uv run python scripts/smoke_bedrock.py `
 The command may consume model tokens. Do not run it until authorization and
 model availability have been confirmed and live validation is explicitly
 approved.
+
+## Terraform infrastructure
+
+The local [Terraform configuration](infra/terraform/README.md) mirrors the
+inventoried development infrastructure. It has not been imported or checked
+with a live plan; adoption requires separate approval. See the
+[M6.7b report](docs/branch-reports/m6-7b-terraform-implementation.md) for
+scope and limitations.
 
 ## M6.4a local container
 

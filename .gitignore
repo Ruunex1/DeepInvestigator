@@ -16,3 +16,19 @@ data/synthetic/
 data/processed/
 data/manifests/*.private.json
 
+# Terraform local working data and sensitive inventory (lock file is tracked).
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+*.plan
+*.plan.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+crash.*.log
+infra/terraform/inventory/
+infra/terraform/*.private.*
+

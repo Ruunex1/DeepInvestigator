@@ -113,7 +113,7 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] M6.6d.4: prepare a documentation-only Logs Insights query catalog; remote validation remains pending.
 - [x] M6.6f: user-reported controlled Fargate validation of structured events; failure paths remain unvalidated.
 - [x] M6.7a: complete the read-only Terraform infrastructure audit and migration strategy.
-- [ ] M6.7b: prepare local Terraform configuration and import documentation; no import or apply without separate approval.
+- [x] M6.7b: prepare local Terraform configuration and import documentation; no import or apply without separate approval. See [M6.7b report](docs/branch-reports/m6-7b-terraform-implementation.md).
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
