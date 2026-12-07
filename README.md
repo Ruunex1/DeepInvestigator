@@ -309,6 +309,8 @@ it is not a CloudWatch exporter. Its 50-record synthetic fixture, usage,
 denominator rules, and validation limitations are documented in the
 [M6.6d report](docs/branch-reports/m6-6d-offline-metrics.md). The independently
 checked oracle covers 178 of 707 output leaf paths, not the complete output.
+Proposed, remotely unvalidated CloudWatch queries are in the
+[Logs Insights catalog](docs/branch-reports/m6-6d-logs-insights-catalog.md).
 
 ### Local structured application events
 

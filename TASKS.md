@@ -109,7 +109,7 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [ ] M6.6d: application and AI metrics; in progress.
 - [x] M6.6d.2: validate observability reliability corrections locally.
 - [x] M6.6d.3: offline synthetic metrics aggregation, accepted with selected-field oracle limitations.
-- [ ] M6.6d.4: pending.
+- [x] M6.6d.4: prepare a documentation-only Logs Insights query catalog; remote validation remains pending.
 - [ ] M6.6f: controlled Fargate validation of structured events; not started.
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
@@ -173,6 +173,7 @@ provisioning infrastructure or requiring permanent AWS credentials.
 | 2026-12-04 | Documented M6.6b user-reported Logs Insights exercises and M6.6c local structured logging. | Local Mock/PDF smoke test emitted 13 JSON events; new events remain unverified on Fargate. M6.6d and M6.6f remain pending. |
 | 2026-12-04 | Corrected M6.6d.2 telemetry failure coverage and provider grouping. | Offline regressions cover unexpected provider and ingestion failures, final checkpoint failure and normalized provider labels; no AWS requests or metrics aggregation. |
 | 2026-12-07 | Closed M6.6d.3 offline metrics with user-accepted validation limits. | A 50-record synthetic fixture covers seven metric families; 178 of 707 aggregate leaf paths were independently verified, with 529 unverified paths retained as a known limitation. |
+| 2026-12-07 | Prepared the M6.6d.4 Logs Insights query catalog. | Syntax was checked against official AWS documentation; queries have not been run against the new structured events in CloudWatch. |
 
 ## Repository handoff
 
