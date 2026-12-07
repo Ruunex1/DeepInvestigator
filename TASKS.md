@@ -112,7 +112,8 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] M6.6d.3: offline synthetic metrics aggregation, accepted with selected-field oracle limitations.
 - [x] M6.6d.4: prepare a documentation-only Logs Insights query catalog; remote validation remains pending.
 - [x] M6.6f: user-reported controlled Fargate validation of structured events; failure paths remain unvalidated.
-- [ ] M6.7: Terraform Infrastructure as Code; not started.
+- [x] M6.7a: complete the read-only Terraform infrastructure audit and migration strategy.
+- [ ] M6.7b: prepare local Terraform configuration and import documentation; no import or apply without separate approval.
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
@@ -177,6 +178,7 @@ provisioning infrastructure or requiring permanent AWS credentials.
 | 2026-12-07 | Closed M6.6d.3 offline metrics with user-accepted validation limits. | A 50-record synthetic fixture covers seven metric families; 178 of 707 aggregate leaf paths were independently verified, with 529 unverified paths retained as a known limitation. |
 | 2026-12-07 | Prepared the M6.6d.4 Logs Insights query catalog. | Syntax was checked against official AWS documentation; queries have not been run against the new structured events in CloudWatch. |
 | 2026-12-07 | Closed M6.6 within the user-reported AWS runtime and CloudWatch validation scope. | One Mock/S3 Fargate smoke test and four representative query exercises succeeded; blank aggregate fields and all remaining limitations are documented in the consolidated report. M6.3b remains blocked; M6.7 has not started. |
+| 2026-12-07 | Completed M6.7a Terraform infrastructure audit and migration strategy. | Read-only audit; Terraform 1.17.2 windows_amd64 installation and local lifecycle exercise success were reported by the developer. M6.7b is the next step; no AWS or Terraform operations were run during this documentation. |
 
 ## Repository handoff
 
