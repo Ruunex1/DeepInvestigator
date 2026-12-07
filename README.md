@@ -247,11 +247,11 @@ approved.
 
 ## Terraform infrastructure
 
-The local [Terraform configuration](infra/terraform/README.md) mirrors the
-inventoried development infrastructure. It has not been imported or checked
-with a live plan; adoption requires separate approval. See the
-[M6.7b report](docs/branch-reports/m6-7b-terraform-implementation.md) for
-scope and limitations.
+The [Terraform configuration](infra/terraform/README.md) manages the adopted
+development infrastructure in protected local state. M6.7c produced a
+zero-change refreshed plan; see the [adoption report](docs/branch-reports/m6-7c-terraform-adoption.md)
+for scope and limitations. State-aware commands must use the explicit private
+state path described in the Terraform guide.
 
 ## M6.4a local container
 

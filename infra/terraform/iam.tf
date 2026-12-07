@@ -1,5 +1,5 @@
 locals {
-  role_trust = jsonencode({
+  role_trust = nonsensitive(jsonencode({
     Version = "2012-10-17"
     Statement = [{
       Sid       = "AllowECSTasksAssumeRole"
@@ -11,7 +11,7 @@ locals {
         ArnLike      = { "aws:SourceArn" = "arn:aws:ecs:${var.aws_region}:${var.aws_account_id}:*" }
       }
     }]
-  })
+  }))
   role_tags = {
     Project     = "DeepInvestigator"
     Environment = "dev"

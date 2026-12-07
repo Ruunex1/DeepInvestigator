@@ -1,4 +1,10 @@
-# M6.7c import guide — not yet authorized
+# Import guide — M6.7c completed
+
+M6.7c imported all 16 resources below into the restricted local state. Do not
+repeat these imports. Future adoption or state operations require separate
+authorization. The mandatory state and private variable paths are documented
+in the [Terraform README](./README.md); omitting the state path risks using an
+empty default state.
 
 Before any state operation, separately obtain approval; re-inventory settings,
 confirm account and region, test temporary provider authentication, secure and

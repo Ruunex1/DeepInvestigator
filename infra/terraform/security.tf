@@ -14,7 +14,7 @@ resource "aws_security_group" "ecs" {
 
 resource "aws_vpc_security_group_ingress_rule" "api" {
   security_group_id = aws_security_group.ecs.id
-  cidr_ipv4         = var.developer_ipv4_cidr
+  cidr_ipv4         = nonsensitive(var.developer_ipv4_cidr)
   from_port         = 8000
   to_port           = 8000
   ip_protocol       = "tcp"

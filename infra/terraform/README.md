@@ -1,14 +1,16 @@
 # Terraform: existing development infrastructure
 
-This root describes the manually provisioned environment; it has **not** been
-imported or checked against a live Terraform plan. It uses local state and
+This root describes the manually provisioned environment imported into local
+state during M6.7c. The refreshed plan then reported no changes; this is a
+point-in-time result. It uses local state and
 temporary credentials from the AWS provider's standard chain. Never put
 credentials in configuration or variable files. Before using the provider,
 verify the active account independently and set the intended account ID:
 `allowed_account_ids` is an additional guard, not a substitute for review.
 
-Copy `terraform.tfvars.example` to ignored `terraform.tfvars` and replace all
-examples with verified current values, including the *existing* ingress CIDR.
+Use `terraform.tfvars.example` as a guide to create the ignored JSON file
+`inventory/private.tfvars.json`, with verified current values, including the
+*existing* ingress CIDR.
 The example addresses are placeholders, not approved infrastructure settings.
 Do not print or commit private variables, account IDs, CIDRs, plans or state.
 Local state and plans can contain sensitive data; store them on encrypted
@@ -21,9 +23,33 @@ terraform validate
 ```
 
 Initialization downloads the pinned provider; validation does not establish
-provider authentication or prove parity with AWS. Do not run a live plan,
-import, apply, destroy or state modification without the separately required
-approval. See [IMPORT.md](./IMPORT.md) for the adoption procedure.
+provider authentication or prove parity with AWS. The M6.7c provider
+authentication and refreshed plan did succeed with the temporary login.
+See [IMPORT.md](./IMPORT.md) for state and approval requirements.
+
+## Mandatory local state path
+
+The adopted state is **not** the default `terraform.tfstate` in this root.
+It is `inventory/terraform.tfstate`; private variables are in
+`inventory/private.tfvars.json`. Both are ignored. The inventory directory
+is ACL-restricted and resides on the user-confirmed BitLocker-protected drive.
+Losing this directory or running a state-aware command without the explicit
+path can make Terraform see an empty state and propose creating existing
+resources. The following commands assume the working directory is this
+Terraform root:
+
+```powershell
+terraform state list '-state=inventory/terraform.tfstate'
+terraform plan '-state=inventory/terraform.tfstate' '-var-file=inventory/private.tfvars.json' '-input=false' '-detailed-exitcode'
+```
+
+For any separately approved import, also supply
+`-state=inventory/terraform.tfstate`, `-backup=inventory/terraform.tfstate.backup`,
+and `-var-file=inventory/private.tfvars.json`. Preserve the directory ACL and
+encrypted backups. The CLI currently warns that `-state` is deprecated; a
+future backend-path migration needs its own review. Never silently fall back
+to the default state. Do not apply, destroy or modify remote resources without
+separate approval.
 
 S3 objects, images, tasks and ENIs remain outside Terraform. The default VPC,
 default subnets and exact task definition revision are data sources, not managed
@@ -37,6 +63,13 @@ block also removes its protection; it cannot protect against console/API
 changes or all provider-level side effects. S3 force destruction and ECR force
 deletion are disabled. Review every proposed action; never use destroy as an
 exercise against imported infrastructure. Save any subsequently approved plan
-as `*.tfplan` (ignored), protect it like state and do not apply without approval.
+under `inventory/` as `*.tfplan`, protect it like state and do not apply
+without approval.
+
+The account ID and developer CIDR variables remain sensitive, but their values
+are explicitly declassified in the IAM trust-policy and ingress-rule resource
+expressions to avoid sensitivity-only changes after import. Terraform plan
+output and state can consequently contain those values: keep both in the
+restricted, ignored directory and never paste unredacted output into reports.
 
 Provider reference: [AWS provider 6.66.0 documentation](https://registry.terraform.io/providers/hashicorp/aws/6.66.0/docs).
