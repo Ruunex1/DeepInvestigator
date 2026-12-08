@@ -45,6 +45,10 @@ class MissionBudget(BaseModel):
     steps_used: int = 0
     tool_calls_used: int = 0
     tokens_used: int = 0
+    provider_retry_attempts: int = 0
+    provider_inference_latency_ms: int = 0
+    provider_request_latency_ms: int = 0
+    application_elapsed_ms: int = 0
 
 
 class ToolResultStatus(StrEnum):
@@ -104,5 +108,8 @@ class Mission(BaseModel):
     evidence: list[Evidence] = Field(default_factory=list)
     findings: list[Finding] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
+    provider_name: str | None = None
+    model_id: str | None = None
+    last_stop_reason: str | None = None
     budget: MissionBudget = Field(default_factory=MissionBudget)
     report: InvestigationReport | None = None

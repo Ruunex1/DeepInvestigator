@@ -1,0 +1,1017 @@
+{
+  "citation": {
+    "checked": 5,
+    "count": 8,
+    "duration_ms": {
+      "coverage": {
+        "denominator": 8,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "eligible_samples": 8,
+      "invalid_samples": 0,
+      "mean": null,
+      "missing_or_invalid": 8,
+      "missing_samples": 8,
+      "p50": null,
+      "p95": null,
+      "samples": 0,
+      "sum": null,
+      "sum_overflow": false,
+      "valid_samples": 0
+    },
+    "excluded_outcomes": 0,
+    "excluded_pairs": 5,
+    "failure_count": 0,
+    "failure_rate": {
+      "denominator": 8,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "inconsistent_pairs": 2,
+    "missing_or_invalid_pairs": 3,
+    "observed_checked": {
+      "coverage": {
+        "denominator": 8,
+        "numerator": 7,
+        "value": 0.875
+      },
+      "eligible_samples": 8,
+      "invalid_samples": 0,
+      "mean": 4.714285714285714,
+      "missing_or_invalid": 1,
+      "missing_samples": 1,
+      "p50": 2.0,
+      "p95": 15.49999999999999,
+      "samples": 7,
+      "sum": 33,
+      "sum_overflow": false,
+      "valid_samples": 7
+    },
+    "observed_removed": {
+      "coverage": {
+        "denominator": 8,
+        "numerator": 7,
+        "value": 0.875
+      },
+      "eligible_samples": 8,
+      "invalid_samples": 0,
+      "mean": 1.2857142857142856,
+      "missing_or_invalid": 1,
+      "missing_samples": 1,
+      "p50": 1.0,
+      "p95": 2.6999999999999993,
+      "samples": 7,
+      "sum": 9,
+      "sum_overflow": false,
+      "valid_samples": 7
+    },
+    "observed_retained": {
+      "coverage": {
+        "denominator": 8,
+        "numerator": 3,
+        "value": 0.375
+      },
+      "eligible_samples": 8,
+      "invalid_samples": 1,
+      "mean": 1.0,
+      "missing_or_invalid": 5,
+      "missing_samples": 4,
+      "p50": 1.0,
+      "p95": 1.9,
+      "samples": 3,
+      "sum": 3,
+      "sum_overflow": false,
+      "valid_samples": 3
+    },
+    "paired_coverage": {
+      "denominator": 8,
+      "numerator": 3,
+      "value": 0.375
+    },
+    "paired_samples": 3,
+    "removal_ratio": {
+      "denominator": 5,
+      "numerator": 2,
+      "value": 0.4
+    },
+    "removed": 2,
+    "retained": {
+      "coverage": {
+        "denominator": 8,
+        "numerator": 3,
+        "value": 0.375
+      },
+      "eligible_samples": 8,
+      "invalid_samples": 1,
+      "mean": 1.0,
+      "missing_or_invalid": 5,
+      "missing_samples": 4,
+      "p50": 1.0,
+      "p95": 1.9,
+      "samples": 3,
+      "sum": 3,
+      "sum_overflow": false,
+      "valid_samples": 3
+    },
+    "statuses": {
+      "success": 8
+    },
+    "success_count": 8,
+    "success_rate": {
+      "denominator": 8,
+      "numerator": 8,
+      "value": 1.0
+    }
+  },
+  "duplicate_policy": "count all supplied records",
+  "http": {
+    "ambiguous_null_statuses": 2,
+    "confirmed_null_exceptions": 1,
+    "duration_ms": {
+      "coverage": {
+        "denominator": 10,
+        "numerator": 5,
+        "value": 0.5
+      },
+      "eligible_samples": 10,
+      "invalid_samples": 0,
+      "mean": 20.0,
+      "missing_or_invalid": 5,
+      "missing_samples": 5,
+      "p50": 20.0,
+      "p95": 38.0,
+      "samples": 5,
+      "sum": 100,
+      "sum_overflow": false,
+      "valid_samples": 5
+    },
+    "error_rate": {
+      "denominator": 4,
+      "numerator": 2,
+      "value": 0.5
+    },
+    "invalid_correlation_context": 0,
+    "invalid_status_count": 1,
+    "missing_correlation_context": 0,
+    "missing_status_count": 1,
+    "null_status_rate": {
+      "denominator": 10,
+      "numerator": 4,
+      "value": 0.4
+    },
+    "null_statuses": 4,
+    "numeric_error_count": 2,
+    "observed_failure_rate": {
+      "denominator": 10,
+      "numerator": 3,
+      "value": 0.3
+    },
+    "requests": 10,
+    "status_classes": {
+      "2xx": 2,
+      "4xx": 1,
+      "5xx": 1
+    },
+    "statuses": {
+      "200": 1,
+      "202": 1,
+      "404": 1,
+      "500": 1,
+      "invalid": 1,
+      "missing": 1
+    },
+    "unmatched_null_statuses": 1
+  },
+  "ingestion": {
+    "by_backend": {
+      "missing": {
+        "count": 2,
+        "duration_ms": {
+          "coverage": {
+            "denominator": 2,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "eligible_samples": 2,
+          "invalid_samples": 0,
+          "mean": null,
+          "missing_or_invalid": 2,
+          "missing_samples": 2,
+          "p50": null,
+          "p95": null,
+          "samples": 0,
+          "sum": null,
+          "sum_overflow": false,
+          "valid_samples": 0
+        },
+        "excluded_outcomes": 0,
+        "failure_count": 1,
+        "failure_rate": {
+          "denominator": 2,
+          "numerator": 1,
+          "value": 0.5
+        },
+        "statuses": {
+          "failure": 1,
+          "success": 1
+        },
+        "success_count": 1,
+        "success_rate": {
+          "denominator": 2,
+          "numerator": 1,
+          "value": 0.5
+        }
+      },
+      "upload": {
+        "count": 3,
+        "duration_ms": {
+          "coverage": {
+            "denominator": 3,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "eligible_samples": 3,
+          "invalid_samples": 0,
+          "mean": null,
+          "missing_or_invalid": 3,
+          "missing_samples": 3,
+          "p50": null,
+          "p95": null,
+          "samples": 0,
+          "sum": null,
+          "sum_overflow": false,
+          "valid_samples": 0
+        },
+        "excluded_outcomes": 0,
+        "failure_count": 0,
+        "failure_rate": {
+          "denominator": 3,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "statuses": {
+          "success": 3
+        },
+        "success_count": 3,
+        "success_rate": {
+          "denominator": 3,
+          "numerator": 3,
+          "value": 1.0
+        }
+      }
+    },
+    "count": 5,
+    "duration_ms": {
+      "coverage": {
+        "denominator": 5,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "eligible_samples": 5,
+      "invalid_samples": 0,
+      "mean": null,
+      "missing_or_invalid": 5,
+      "missing_samples": 5,
+      "p50": null,
+      "p95": null,
+      "samples": 0,
+      "sum": null,
+      "sum_overflow": false,
+      "valid_samples": 0
+    },
+    "excluded_outcomes": 0,
+    "failure_count": 1,
+    "failure_rate": {
+      "denominator": 5,
+      "numerator": 1,
+      "value": 0.2
+    },
+    "reported_chunks": {
+      "coverage": {
+        "denominator": 4,
+        "numerator": 3,
+        "value": 0.75
+      },
+      "eligible_samples": 4,
+      "invalid_samples": 0,
+      "mean": 2.0,
+      "missing_or_invalid": 1,
+      "missing_samples": 1,
+      "p50": 3.0,
+      "p95": 3.0,
+      "samples": 3,
+      "sum": 6,
+      "sum_overflow": false,
+      "valid_samples": 3
+    },
+    "statuses": {
+      "failure": 1,
+      "success": 4
+    },
+    "storage_backends": {
+      "missing": 2,
+      "upload": 3
+    },
+    "success_count": 4,
+    "success_rate": {
+      "denominator": 5,
+      "numerator": 4,
+      "value": 0.8
+    }
+  },
+  "llm": {
+    "attempt_number": {
+      "coverage": {
+        "denominator": 7,
+        "numerator": 7,
+        "value": 1.0
+      },
+      "eligible_samples": 7,
+      "invalid_samples": 0,
+      "mean": 1.1428571428571428,
+      "missing_or_invalid": 0,
+      "missing_samples": 0,
+      "p50": 1.0,
+      "p95": 1.6999999999999993,
+      "samples": 7,
+      "sum": 8,
+      "sum_overflow": false,
+      "valid_samples": 7
+    },
+    "by_provider": {
+      "bedrock": {
+        "count": 3,
+        "duration_ms": {
+          "coverage": {
+            "denominator": 3,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "eligible_samples": 3,
+          "invalid_samples": 0,
+          "mean": null,
+          "missing_or_invalid": 3,
+          "missing_samples": 3,
+          "p50": null,
+          "p95": null,
+          "samples": 0,
+          "sum": null,
+          "sum_overflow": false,
+          "valid_samples": 0
+        },
+        "excluded_outcomes": 0,
+        "failure_count": 1,
+        "failure_rate": {
+          "denominator": 3,
+          "numerator": 1,
+          "value": 0.3333333333333333
+        },
+        "statuses": {
+          "failure": 1,
+          "success": 2
+        },
+        "success_count": 2,
+        "success_rate": {
+          "denominator": 3,
+          "numerator": 2,
+          "value": 0.6666666666666666
+        }
+      },
+      "mock": {
+        "count": 1,
+        "duration_ms": {
+          "coverage": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "eligible_samples": 1,
+          "invalid_samples": 0,
+          "mean": null,
+          "missing_or_invalid": 1,
+          "missing_samples": 1,
+          "p50": null,
+          "p95": null,
+          "samples": 0,
+          "sum": null,
+          "sum_overflow": false,
+          "valid_samples": 0
+        },
+        "excluded_outcomes": 0,
+        "failure_count": 0,
+        "failure_rate": {
+          "denominator": 1,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "statuses": {
+          "success": 1
+        },
+        "success_count": 1,
+        "success_rate": {
+          "denominator": 1,
+          "numerator": 1,
+          "value": 1.0
+        }
+      },
+      "ollama": {
+        "count": 1,
+        "duration_ms": {
+          "coverage": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "eligible_samples": 1,
+          "invalid_samples": 0,
+          "mean": null,
+          "missing_or_invalid": 1,
+          "missing_samples": 1,
+          "p50": null,
+          "p95": null,
+          "samples": 0,
+          "sum": null,
+          "sum_overflow": false,
+          "valid_samples": 0
+        },
+        "excluded_outcomes": 0,
+        "failure_count": 0,
+        "failure_rate": {
+          "denominator": 1,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "statuses": {
+          "success": 1
+        },
+        "success_count": 1,
+        "success_rate": {
+          "denominator": 1,
+          "numerator": 1,
+          "value": 1.0
+        }
+      },
+      "other": {
+        "count": 1,
+        "duration_ms": {
+          "coverage": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "eligible_samples": 1,
+          "invalid_samples": 0,
+          "mean": null,
+          "missing_or_invalid": 1,
+          "missing_samples": 1,
+          "p50": null,
+          "p95": null,
+          "samples": 0,
+          "sum": null,
+          "sum_overflow": false,
+          "valid_samples": 0
+        },
+        "excluded_outcomes": 0,
+        "failure_count": 1,
+        "failure_rate": {
+          "denominator": 1,
+          "numerator": 1,
+          "value": 1.0
+        },
+        "statuses": {
+          "failure": 1
+        },
+        "success_count": 0,
+        "success_rate": {
+          "denominator": 1,
+          "numerator": 0,
+          "value": 0.0
+        }
+      },
+      "unrecognized": {
+        "count": 1,
+        "duration_ms": {
+          "coverage": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "eligible_samples": 1,
+          "invalid_samples": 0,
+          "mean": null,
+          "missing_or_invalid": 1,
+          "missing_samples": 1,
+          "p50": null,
+          "p95": null,
+          "samples": 0,
+          "sum": null,
+          "sum_overflow": false,
+          "valid_samples": 0
+        },
+        "excluded_outcomes": 0,
+        "failure_count": 0,
+        "failure_rate": {
+          "denominator": 1,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "statuses": {
+          "success": 1
+        },
+        "success_count": 1,
+        "success_rate": {
+          "denominator": 1,
+          "numerator": 1,
+          "value": 1.0
+        }
+      }
+    },
+    "count": 7,
+    "excluded_outcomes": 0,
+    "failure_count": 2,
+    "failure_rate": {
+      "denominator": 7,
+      "numerator": 2,
+      "value": 0.2857142857142857
+    },
+    "nonmock": {
+      "inference_duration_ms": {
+        "coverage": {
+          "denominator": 4,
+          "numerator": 2,
+          "value": 0.5
+        },
+        "eligible_samples": 4,
+        "invalid_samples": 0,
+        "mean": 0.0,
+        "missing_or_invalid": 2,
+        "missing_samples": 2,
+        "p50": 0.0,
+        "p95": 0.0,
+        "samples": 2,
+        "sum": 0,
+        "sum_overflow": false,
+        "valid_samples": 2
+      },
+      "input_tokens": {
+        "coverage": {
+          "denominator": 4,
+          "numerator": 3,
+          "value": 0.75
+        },
+        "eligible_samples": 4,
+        "invalid_samples": 0,
+        "mean": 0.6666666666666666,
+        "missing_or_invalid": 1,
+        "missing_samples": 1,
+        "p50": 0.0,
+        "p95": 1.7999999999999998,
+        "samples": 3,
+        "sum": 2,
+        "sum_overflow": false,
+        "valid_samples": 3
+      },
+      "output_tokens": {
+        "coverage": {
+          "denominator": 4,
+          "numerator": 3,
+          "value": 0.75
+        },
+        "eligible_samples": 4,
+        "invalid_samples": 0,
+        "mean": 2.333333333333333,
+        "missing_or_invalid": 1,
+        "missing_samples": 1,
+        "p50": 3.0,
+        "p95": 3.9,
+        "samples": 3,
+        "sum": 7,
+        "sum_overflow": false,
+        "valid_samples": 3
+      },
+      "total_tokens": {
+        "coverage": {
+          "denominator": 4,
+          "numerator": 3,
+          "value": 0.75
+        },
+        "eligible_samples": 4,
+        "invalid_samples": 0,
+        "mean": 3.333333333333333,
+        "missing_or_invalid": 1,
+        "missing_samples": 1,
+        "p50": 4.0,
+        "p95": 5.8,
+        "samples": 3,
+        "sum": 10,
+        "sum_overflow": false,
+        "valid_samples": 3
+      }
+    },
+    "provider_categories": {
+      "bedrock": 3,
+      "mock": 1,
+      "ollama": 1,
+      "other": 1,
+      "unrecognized": 1
+    },
+    "request_duration_ms": {
+      "coverage": {
+        "denominator": 7,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "eligible_samples": 7,
+      "invalid_samples": 0,
+      "mean": null,
+      "missing_or_invalid": 7,
+      "missing_samples": 7,
+      "p50": null,
+      "p95": null,
+      "samples": 0,
+      "sum": null,
+      "sum_overflow": false,
+      "valid_samples": 0
+    },
+    "retry_attempts": 1,
+    "status_categories": {
+      "failure": 2,
+      "success": 5
+    },
+    "statuses": {
+      "failure": 2,
+      "success": 5
+    },
+    "success_count": 5,
+    "success_rate": {
+      "denominator": 7,
+      "numerator": 5,
+      "value": 0.7142857142857143
+    },
+    "token_total_consistency": {
+      "complete_samples": 3,
+      "eligible": 4,
+      "incomplete_or_invalid": 1,
+      "inconsistent": 1
+    },
+    "unknown_or_other_provider": 2
+  },
+  "malformed_records": 0,
+  "mission": {
+    "budget_exhaustion_rate": {
+      "denominator": 7,
+      "numerator": 2,
+      "value": 0.2857142857142857
+    },
+    "cancellation_rate": {
+      "denominator": 7,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "count": 8,
+    "duration_ms": {
+      "coverage": {
+        "denominator": 8,
+        "numerator": 2,
+        "value": 0.25
+      },
+      "eligible_samples": 8,
+      "invalid_samples": 0,
+      "mean": 150.0,
+      "missing_or_invalid": 6,
+      "missing_samples": 6,
+      "p50": 150.0,
+      "p95": 195.0,
+      "samples": 2,
+      "sum": 300,
+      "sum_overflow": false,
+      "valid_samples": 2
+    },
+    "end_to_end_coverage": {
+      "denominator": 8,
+      "numerator": 5,
+      "value": 0.625
+    },
+    "end_to_end_success_rate": {
+      "denominator": 5,
+      "numerator": 1,
+      "value": 0.2
+    },
+    "excluded_domain": 1,
+    "excluded_end_to_end": 3,
+    "failure_rate": {
+      "denominator": 7,
+      "numerator": 2,
+      "value": 0.2857142857142857
+    },
+    "investigation_success_rate": {
+      "denominator": 7,
+      "numerator": 3,
+      "value": 0.42857142857142855
+    },
+    "persistence": {
+      "failure": 2,
+      "missing": 3,
+      "success": 3
+    },
+    "persistence_coverage": {
+      "denominator": 8,
+      "numerator": 5,
+      "value": 0.625
+    },
+    "persistence_success_rate": {
+      "denominator": 5,
+      "numerator": 3,
+      "value": 0.6
+    },
+    "statuses": {
+      "budget_exhausted": 2,
+      "completed": 3,
+      "failed": 2,
+      "unrecognized": 1
+    }
+  },
+  "records": 50,
+  "retrieval": {
+    "count": 5,
+    "duration_ms": {
+      "coverage": {
+        "denominator": 5,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "eligible_samples": 5,
+      "invalid_samples": 0,
+      "mean": null,
+      "missing_or_invalid": 5,
+      "missing_samples": 5,
+      "p50": null,
+      "p95": null,
+      "samples": 0,
+      "sum": null,
+      "sum_overflow": false,
+      "valid_samples": 0
+    },
+    "excluded_outcomes": 0,
+    "failure_count": 1,
+    "failure_rate": {
+      "denominator": 5,
+      "numerator": 1,
+      "value": 0.2
+    },
+    "requested_top_k": {
+      "coverage": {
+        "denominator": 5,
+        "numerator": 5,
+        "value": 1.0
+      },
+      "eligible_samples": 5,
+      "invalid_samples": 0,
+      "mean": 2.6,
+      "missing_or_invalid": 0,
+      "missing_samples": 0,
+      "p50": 2.0,
+      "p95": 4.6,
+      "samples": 5,
+      "sum": 13,
+      "sum_overflow": false,
+      "valid_samples": 5
+    },
+    "returned_count": {
+      "coverage": {
+        "denominator": 4,
+        "numerator": 3,
+        "value": 0.75
+      },
+      "eligible_samples": 4,
+      "invalid_samples": 0,
+      "mean": 1.0,
+      "missing_or_invalid": 1,
+      "missing_samples": 1,
+      "p50": 1.0,
+      "p95": 1.9,
+      "samples": 3,
+      "sum": 3,
+      "sum_overflow": false,
+      "valid_samples": 3
+    },
+    "returned_exceeds_top_k": 1,
+    "statuses": {
+      "failure": 1,
+      "success": 4
+    },
+    "strategies": {
+      "hashing-dense-v1": 2,
+      "missing": 3
+    },
+    "success_count": 4,
+    "success_rate": {
+      "denominator": 5,
+      "numerator": 4,
+      "value": 0.8
+    },
+    "zero_result_rate": {
+      "denominator": 3,
+      "numerator": 1,
+      "value": 0.3333333333333333
+    },
+    "zero_results": 1
+  },
+  "tool": {
+    "by_tool": {
+      "echo_objective": {
+        "count": 1,
+        "duration_ms": {
+          "coverage": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "eligible_samples": 1,
+          "invalid_samples": 0,
+          "mean": 0.0,
+          "missing_or_invalid": 0,
+          "missing_samples": 0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "samples": 1,
+          "sum": 0,
+          "sum_overflow": false,
+          "valid_samples": 1
+        },
+        "excluded_outcomes": 0,
+        "failure_count": 0,
+        "failure_rate": {
+          "denominator": 1,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "statuses": {
+          "success": 1
+        },
+        "success_count": 1,
+        "success_rate": {
+          "denominator": 1,
+          "numerator": 1,
+          "value": 1.0
+        }
+      },
+      "missing": {
+        "count": 2,
+        "duration_ms": {
+          "coverage": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "eligible_samples": 2,
+          "invalid_samples": 0,
+          "mean": 3.0,
+          "missing_or_invalid": 0,
+          "missing_samples": 0,
+          "p50": 3.0,
+          "p95": 3.9,
+          "samples": 2,
+          "sum": 6,
+          "sum_overflow": false,
+          "valid_samples": 2
+        },
+        "excluded_outcomes": 0,
+        "failure_count": 1,
+        "failure_rate": {
+          "denominator": 2,
+          "numerator": 1,
+          "value": 0.5
+        },
+        "statuses": {
+          "failure": 1,
+          "success": 1
+        },
+        "success_count": 1,
+        "success_rate": {
+          "denominator": 2,
+          "numerator": 1,
+          "value": 0.5
+        }
+      },
+      "other": {
+        "count": 1,
+        "duration_ms": {
+          "coverage": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "eligible_samples": 1,
+          "invalid_samples": 0,
+          "mean": null,
+          "missing_or_invalid": 1,
+          "missing_samples": 1,
+          "p50": null,
+          "p95": null,
+          "samples": 0,
+          "sum": null,
+          "sum_overflow": false,
+          "valid_samples": 0
+        },
+        "excluded_outcomes": 0,
+        "failure_count": 1,
+        "failure_rate": {
+          "denominator": 1,
+          "numerator": 1,
+          "value": 1.0
+        },
+        "statuses": {
+          "failure": 1
+        },
+        "success_count": 0,
+        "success_rate": {
+          "denominator": 1,
+          "numerator": 0,
+          "value": 0.0
+        }
+      },
+      "unrecognized": {
+        "count": 1,
+        "duration_ms": {
+          "coverage": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "eligible_samples": 1,
+          "invalid_samples": 1,
+          "mean": null,
+          "missing_or_invalid": 1,
+          "missing_samples": 0,
+          "p50": null,
+          "p95": null,
+          "samples": 0,
+          "sum": null,
+          "sum_overflow": false,
+          "valid_samples": 0
+        },
+        "excluded_outcomes": 0,
+        "failure_count": 1,
+        "failure_rate": {
+          "denominator": 1,
+          "numerator": 1,
+          "value": 1.0
+        },
+        "statuses": {
+          "failure": 1
+        },
+        "success_count": 0,
+        "success_rate": {
+          "denominator": 1,
+          "numerator": 0,
+          "value": 0.0
+        }
+      }
+    },
+    "count": 5,
+    "duration_ms": {
+      "coverage": {
+        "denominator": 5,
+        "numerator": 3,
+        "value": 0.6
+      },
+      "eligible_samples": 5,
+      "invalid_samples": 1,
+      "mean": 2.0,
+      "missing_or_invalid": 2,
+      "missing_samples": 1,
+      "p50": 2.0,
+      "p95": 3.8,
+      "samples": 3,
+      "sum": 6,
+      "sum_overflow": false,
+      "valid_samples": 3
+    },
+    "excluded_outcomes": 0,
+    "failure_count": 3,
+    "failure_rate": {
+      "denominator": 5,
+      "numerator": 3,
+      "value": 0.6
+    },
+    "statuses": {
+      "failure": 3,
+      "success": 2
+    },
+    "success_count": 2,
+    "success_rate": {
+      "denominator": 5,
+      "numerator": 2,
+      "value": 0.4
+    },
+    "tool_categories": {
+      "echo_objective": 1,
+      "missing": 2,
+      "other": 1,
+      "unrecognized": 1
+    }
+  },
+  "unknown_events": 0
+}

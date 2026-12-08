@@ -129,6 +129,14 @@ Run the deterministic held-out baseline comparison:
 uv run python scripts/run_m5_evaluation.py
 ```
 
+The default command refreshes the tracked baseline report. For exploratory or
+regression reruns, preserve it by writing to an ignored output path instead:
+
+```powershell
+uv run python scripts/run_m5_evaluation.py `
+  --output data/processed/m5_baseline_local.json
+```
+
 It evaluates four bounded baselines against eight held-out cases from the
 versioned 24-mission set: a no-evidence mock, retrieval only, retrieval with a
 claim, and retrieval with deterministic citation verification. The generated
@@ -179,7 +187,7 @@ before rebuilding its fresh local index:
 
 ```powershell
 uv run python scripts/run_pdf_benchmark.py `
-  --s3-bucket deepinvestigator-dev-83921 `
+  --s3-bucket "<existing-bucket-name>" `
   --s3-prefix documents/manuals/ `
   --s3-region eu-north-1
 ```
@@ -193,7 +201,7 @@ of normal tests and must be invoked manually after you approve live AWS access:
 
 ```powershell
 uv run python scripts/smoke_s3_documents.py `
-  --bucket deepinvestigator-dev-83921 `
+  --bucket "<existing-bucket-name>" `
   --prefix documents/manuals/ `
   --region eu-north-1 `
   --confirm-live-aws
@@ -202,7 +210,128 @@ uv run python scripts/smoke_s3_documents.py `
 It lists the prefix, checks one object, and reads its bytes without printing its
 content. It creates, uploads, deletes, or changes nothing in AWS.
 
+### M6.3a Bedrock provider (offline validated)
+
+The API remains offline by default with `DEEPINVESTIGATOR_LLM_PROVIDER=mock`.
+Setting `DEEPINVESTIGATOR_LLM_PROVIDER=bedrock` selects the Amazon Bedrock
+Converse adapter, using the non-secret region, model, and generation settings
+in [.env.example](.env.example). Boto3 resolves credentials through its
+standard provider chain; never add access keys or session tokens to `.env`.
+
+The adapter converts the existing typed messages and allow-listed tool schemas
+to Converse messages and `toolConfig`. It preserves assistant tool-use IDs and
+returns matching tool-result IDs, including multiple calls in one response.
+`MissionService` remains responsible for budgets, controlled tool execution,
+and retries. Botocore makes one HTTP attempt per provider call; only the
+mission's configured retry budget retries explicitly classified transient
+provider failures. Authorization and validation failures are not retried.
+
+Mission state records the provider name, model ID, token usage, stop reason,
+retry count, provider-reported inference latency, and measured request and
+mission elapsed time. Incomplete, filtered, malformed, or token-truncated
+responses become partial failed missions rather than successful reports.
+
+M6.3a tests are offline and do not make an AWS request. M6.3b requires separate
+approval. Once Bedrock access is available, run exactly one guarded smoke test:
+
+```powershell
+uv run python scripts/smoke_bedrock.py `
+  --region eu-north-1 `
+  --model-id openai.gpt-oss-120b-1:0 `
+  --confirm-live-aws
+```
+
+The command may consume model tokens. Do not run it until authorization and
+model availability have been confirmed and live validation is explicitly
+approved.
+
+## Terraform infrastructure
+
+The [Terraform configuration](infra/terraform/README.md) manages the adopted
+development infrastructure in protected local state. M6.7c produced a
+zero-change refreshed plan; see the [adoption report](docs/branch-reports/m6-7c-terraform-adoption.md)
+for scope and limitations. State-aware commands must use the explicit private
+state path described in the Terraform guide.
+
+## M6.4a local container
+
+With a running Linux-container Docker daemon, build and run the local image:
+
+```powershell
+docker build -t deepinvestigator:local .
+docker run --name deepinvestigator-local -p 127.0.0.1:8000:8000 `
+  --mount "type=bind,source=${PWD}/data/corpus,target=/app/data/corpus,readonly" `
+  --mount "type=volume,source=deepinvestigator-checkpoints,target=/app/data/processed/checkpoints" `
+  deepinvestigator:local
+```
+
+Create the local corpus directory first and place only permitted PDFs there.
+The named volume must be writable by container UID 10001. A newly created
+Docker volume is populated from the image directory; existing volumes or bind
+mounts may need their permissions adjusted. Do not put credentials in the
+build context or image. Runtime environment variables may select S3 or Bedrock,
+and the AWS SDK uses its normal credential chain; the default run above uses
+Mock and local storage and requires no AWS credentials.
+
+In a second PowerShell terminal, check liveness and run a Mock mission:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+$mission = Invoke-RestMethod -Method Post http://127.0.0.1:8000/v1/missions `
+  -ContentType 'application/json' `
+  -Body (@{ objective = 'Inspect the conveyor belt.' } | ConvertTo-Json)
+Invoke-RestMethod "http://127.0.0.1:8000/v1/missions/$($mission.mission_id)/report"
+Invoke-RestMethod http://127.0.0.1:8000/v1/documents/storage
+```
+
+To ingest a listed PDF, use `POST /v1/documents/storage/{document_key}`; then
+query `/v1/documents/search?query=temperature%20limit`. To inspect logs and
+request graceful shutdown, run `docker logs deepinvestigator-local` and
+`docker stop deepinvestigator-local`. Remove the stopped container only when
+you no longer need it; the named checkpoint volume persists separately.
+
+The image uses one worker because the retrieval index and application state
+are process-local. Index contents disappear when the process restarts and are
+not shared across ECS tasks. The checkpoint volume persists checkpoint files,
+not the retrieval index. Local Docker volumes are not a distributed ECS storage
+solution. The local image build and container smoke tests were validated with
+Docker Desktop; see the [M6.4a report](docs/branch-reports/m6-4a-docker.md)
+for observed results and deployment limitations.
+
+The manually published private ECR image and Windows credential-helper
+workaround are documented in the [M6.4b ECR report](docs/branch-reports/m6-4b-ecr.md).
+The published tag is a label, not proof of a reproducible build from that commit.
+
+Two manually run ECS Fargate smoke tests passed, including S3 ingestion and a
+separate Mock mission. This is a development deployment, not a production-ready
+service; Bedrock remains blocked and image source provenance is unverified. See
+the [M6.5 Fargate report](docs/branch-reports/m6-5-ecs-fargate.md) for the
+user-reported results, limitations, and shutdown procedure.
+
 ## Quality checks
+
+### Offline application metrics
+
+The standard-library offline aggregator summarizes structured event records;
+it is not a CloudWatch exporter. Its 50-record synthetic fixture, usage,
+denominator rules, and validation limitations are documented in the
+[M6.6d report](docs/branch-reports/m6-6d-offline-metrics.md). The independently
+checked oracle covers 178 of 707 output leaf paths, not the complete output.
+The CloudWatch query catalog, whose individual queries remain unverified, is in the
+[Logs Insights catalog](docs/branch-reports/m6-6d-logs-insights-catalog.md).
+
+### Local structured application events
+
+The API emits JSON application events to stdout after its normal lifespan
+startup. `DEEPINVESTIGATOR_LOG_LEVEL` defaults to `INFO`, and
+`DEEPINVESTIGATOR_ENVIRONMENT` defaults to `local`. Supply non-sensitive
+request IDs only. For the offline production-app smoke test, run
+`uv run pytest tests/unit/test_observability_runtime.py -q -p no:cacheprovider`.
+See the [M6.6c report](docs/branch-reports/m6-6c-structured-logging.md) for
+event semantics, tested privacy boundaries, and proposed CloudWatch queries.
+The developer subsequently validated representative JSON events on Fargate;
+see the [M6.6 closure report](docs/branch-reports/m6-6-cloudwatch-observability.md)
+for the tested scope, blank-field discrepancy and remaining limitations.
 
 ```powershell
 uv run ruff check .

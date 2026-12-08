@@ -98,6 +98,23 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] Implement M6.2 local/S3 document-storage selection, storage ingestion, and offline tests.
 - [x] Add an explicitly invoked, read-only S3 smoke-test command that requires explicit approval.
 - [x] Run the user-approved, read-only M6.2 S3 validation against the existing manual prefix.
+- [x] Implement M6.3a Bedrock Converse provider and validate it offline with mocked responses.
+- [ ] M6.3b: live Bedrock inference is blocked pending AWS Support and separate validation approval.
+- [x] Complete M6.4a local Docker packaging and validate build, health, Mock mission, mounted PDF retrieval, checkpoint volume, and graceful shutdown.
+- [x] M6.4b: publish the locally built image to the private ECR repository and verify its remote digest.
+- [ ] Verify image provenance and perform a clean, reproducible build tied to a known source commit.
+- [x] M6.5: document the manually deployed ECS Fargate architecture and two user-reported successful smoke tests.
+- [x] M6.6a–b: audit and user-reported CloudWatch Logs Insights validation.
+- [x] M6.6c.1–c.7: local structured logging implementation, tests, privacy review, smoke test and documentation (see limitations in branch report).
+- [x] M6.6: CloudWatch and observability completed within the documented local and AWS smoke-test scope.
+- [x] M6.6d: offline application and AI metrics completed within the accepted selected-field oracle scope.
+- [x] M6.6d.2: validate observability reliability corrections locally.
+- [x] M6.6d.3: offline synthetic metrics aggregation, accepted with selected-field oracle limitations.
+- [x] M6.6d.4: prepare a documentation-only Logs Insights query catalog; remote validation remains pending.
+- [x] M6.6f: user-reported controlled Fargate validation of structured events; failure paths remain unvalidated.
+- [x] M6.7a: complete the read-only Terraform infrastructure audit and migration strategy.
+- [x] M6.7b: prepare local Terraform configuration and import documentation; no import or apply without separate approval. See [M6.7b report](docs/branch-reports/m6-7b-terraform-implementation.md).
+- [x] M6.7c: import existing resources into protected local state and validate a refreshed zero-change plan; see [M6.7c report](docs/branch-reports/m6-7c-terraform-adoption.md).
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
@@ -149,6 +166,20 @@ provisioning infrastructure or requiring permanent AWS credentials.
 | 2026-12-02 | Completed the user-approved M6.2 live S3 validation. | The private prefix listed all three manuals; `manual_A_rev2.pdf` matched its local SHA-256 and produced the same document/evidence IDs and page references through the S3-backed API. Added `boto3[crt]` because AWS CLI `aws login` credentials require CRT support. No S3 writes, IAM changes, or infrastructure changes occurred. |
 | 2026-12-02 | Recorded M6.2 verification technical debt. | The passing test suite emitted an upstream Starlette/httpx deprecation warning and a managed-workspace pytest-cache permission warning; both are documented in the M6.2 report for later maintenance. |
 | 2026-12-02 | Merged M6.2 S3 storage into local `main`. | Fast-forward merged `feat/m6-s3-storage` at `1e36335`; no remote push was performed. |
+| 2026-12-02 | Ran one user-approved Bedrock invocation smoke test. | The `Converse` request reached Bedrock in `eu-north-1` but returned `ValidationException: Operation not allowed` for `openai.gpt-oss-120b-1:0`. No output or token usage was returned; no AWS resource was modified. |
+| 2026-12-02 | Completed M6.3a Bedrock provider implementation offline on `feat/m6-3a-bedrock-provider`. | Added typed Converse conversion, tool-use/tool-result integrity, explicit retry ownership, provider observability, configuration, and mocked no-network tests. M6.3b live validation remains blocked pending AWS authorization and explicit approval. |
+| 2026-12-02 | Documented an M5 evaluation-output workflow incident. | A local timing update was overwritten by the runner's tracked default output during M6.3a validation; future exploratory runs must use an ignored `data/processed/` output path. |
+| 2026-12-03 | Added M6.4a Docker packaging on `feat/m6-4a-docker-packaging`. | The local offline pytest suite passed (51 tests). Container validation is pending: the Docker client could not connect to `//./pipe/docker_engine`. M6.4b and M6.3b remain unverified. |
+| 2026-12-03 | Validated M6.4a locally after Docker Desktop started. | The image built; health, Mock mission, read-only PDF retrieval, checkpoint recovery in a replacement container, and clean shutdown passed. Image size: 210,750,205 bytes; cached rebuild: 2.99 s. M6.3b and M6.4b remain pending. |
+| 2026-12-03 | Documented targeted M6.4a validation cleanup. | The branch report names only the two stopped test containers and their dedicated checkpoint volume; volume removal deletes the stored mission data. |
+| 2026-12-03 | Closed M6.4b using the user-provided manual ECR publication results. | Private `deepinvestigator` repository in `eu-north-1`; tag `ff74327`, digest `sha256:e1a7b0bcd5df2d48b46020bce6d3967595692c53949bd36afeb072d31b7d53e3`. Source provenance remains unverified; see the ECR report. |
+| 2026-12-04 | Closed M6.5 manual ECS Fargate smoke-test milestone based on user-supplied results. | Two tasks stopped cleanly after infrastructure and application checks; no AWS calls were made during documentation. M6.3b remains blocked; M6.6 is pending. |
+| 2026-12-04 | Documented M6.6b user-reported Logs Insights exercises and M6.6c local structured logging. | Local Mock/PDF smoke test emitted 13 JSON events; new events remain unverified on Fargate. M6.6d and M6.6f remain pending. |
+| 2026-12-04 | Corrected M6.6d.2 telemetry failure coverage and provider grouping. | Offline regressions cover unexpected provider and ingestion failures, final checkpoint failure and normalized provider labels; no AWS requests or metrics aggregation. |
+| 2026-12-07 | Closed M6.6d.3 offline metrics with user-accepted validation limits. | A 50-record synthetic fixture covers seven metric families; 178 of 707 aggregate leaf paths were independently verified, with 529 unverified paths retained as a known limitation. |
+| 2026-12-07 | Prepared the M6.6d.4 Logs Insights query catalog. | Syntax was checked against official AWS documentation; queries have not been run against the new structured events in CloudWatch. |
+| 2026-12-07 | Closed M6.6 within the user-reported AWS runtime and CloudWatch validation scope. | One Mock/S3 Fargate smoke test and four representative query exercises succeeded; blank aggregate fields and all remaining limitations are documented in the consolidated report. M6.3b remains blocked; M6.7 has not started. |
+| 2026-12-07 | Completed M6.7a Terraform infrastructure audit and migration strategy. | Read-only audit; Terraform 1.17.2 windows_amd64 installation and local lifecycle exercise success were reported by the developer. M6.7b is the next step; no AWS or Terraform operations were run during this documentation. |
 
 ## Repository handoff
 

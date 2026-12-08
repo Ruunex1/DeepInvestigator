@@ -56,7 +56,7 @@ without exposing absolute local paths.
 ## Approved live validation (2026-12-02)
 
 The user explicitly authorized read-only access to
-`deepinvestigator-dev-83921/documents/manuals/`. AWS CLI authentication through
+`<existing-bucket>/documents/manuals/`. AWS CLI authentication through
 the temporary assumed role succeeded. No credential values, tokens, or AWS
 account identifiers are recorded here.
 
@@ -79,9 +79,70 @@ consume the AWS CLI `aws login` credential provider without the CRT extra.
 Adding `boto3[crt]` installed `awscrt`; the repeated smoke test then passed.
 The temporary API used for validation was stopped afterward.
 
+The bucket identifier previously appeared in tracked examples, tests, and
+documentation. Current examples and tests use fictional values; the historical
+identifier remains accessible in existing Git history. It is infrastructure
+metadata, not a credential. A targeted pattern-based security scan cannot
+prove that every secret or identifier has been found, particularly in binary
+files or uncommon formats. Git history and agent checkpoint refs were not
+rewritten.
+
 ## Remaining work
 
 The read-only S3 path is verified for the current authenticated session. The
 temporary credentials can expire, so a later deployment still needs an
 appropriate least-privilege runtime role. No IAM policy, bucket policy, or AWS
 infrastructure was created or changed.
+
+## M6.3a: Bedrock provider offline implementation
+
+M6.3a adds a `BedrockProvider` behind the existing provider-neutral LLM port;
+it does not add a second agent workflow. The adapter uses Boto3's standard
+credential provider chain and the Bedrock Runtime `Converse` API, but all M6.3a
+validation uses injected fake clients and makes no AWS request.
+
+The provider translates typed system, user, assistant, and tool-result messages
+into Converse content blocks. It preserves assistant `toolUse` IDs, groups the
+corresponding `toolResult` blocks into the following user turn, and supports
+multiple tool calls in one assistant response. Unknown tool names still reach
+the existing allow-list as controlled tool failures; malformed tool IDs, names,
+or arguments are rejected before execution.
+
+Provider responses now carry provider/model identity, stop reason, token usage,
+Bedrock-reported inference latency, and locally measured request latency.
+Mission state separately records aggregate provider latency, retry attempts,
+and end-to-end application elapsed time. A `max_tokens`, filtered, guardrail,
+malformed, or context-window stop reason cannot produce a completed report.
+
+Retry ownership is intentionally singular: Botocore is configured for one HTTP
+attempt, `BedrockProvider` classifies errors, and `MissionService` consumes the
+existing bounded mission retry budget only for transient failures. Authorization
+and validation failures are permanent and are not retried. The provider never
+falls back to Mock.
+
+M6.3b remains unverified. Its guarded smoke script must not be run until the
+AWS authorization issue is resolved and the user explicitly approves one live
+inference request.
+
+### M6.3a verification
+
+- Offline Bedrock adapter, MissionService, Mock, and Ollama regression tests
+  passed (18 focused tests).
+- The complete local pytest suite passed (51 tests).
+- Ruff lint and mypy passed.
+- The deterministic M5 runner completed successfully. It refreshed only its
+  timing output; no benchmark definitions or provider baselines were changed
+  as part of M6.3a.
+- Repository-wide `ruff format --check .` still reports pre-existing formatting
+  drift outside M6.3a files. M6.3a files pass the scoped format check.
+- No Bedrock Runtime request was sent during implementation or validation.
+
+### Evaluation-output incident and prevention
+
+The M5 runner's default output path is the tracked baseline report. During
+M6.3a validation it overwrote an already uncommitted local timing update. The
+exact prior values were not recoverable from Git after the overwrite; this is a
+workflow error, not a benchmark-result claim. Future exploratory or regression
+runs must pass `--output data/processed/m5_baseline_local.json` (or another
+ignored `data/processed/` filename). Only intentionally reviewed baseline
+updates should write to `evals/reports/m5_baseline_report.json`.

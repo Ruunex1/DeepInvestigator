@@ -72,7 +72,7 @@ def _client() -> FakeS3Client:
 
 def _storage(client: FakeS3Client) -> S3DocumentStorage:
     return S3DocumentStorage(
-        bucket="deepinvestigator-dev-83921",
+        bucket="fictional-test-manuals-bucket",
         prefix="documents/manuals/",
         region_name="eu-north-1",
         client=client,
@@ -86,7 +86,7 @@ def test_lists_pdfs_across_pages_with_relative_keys() -> None:
 
     assert [document.key for document in documents] == ["manual_A_rev2.pdf", "manual_B_rev2.pdf"]
     assert client.paginator.arguments == {
-        "Bucket": "deepinvestigator-dev-83921",
+        "Bucket": "fictional-test-manuals-bucket",
         "Prefix": "documents/manuals/",
     }
 
@@ -99,7 +99,7 @@ def test_reads_and_checks_a_document_without_mutating_s3() -> None:
 
     assert document.content == b"synthetic-pdf"
     assert document.document.source_reference == (
-        "s3://deepinvestigator-dev-83921/documents/manuals/manual_A_rev2.pdf"
+        "s3://fictional-test-manuals-bucket/documents/manuals/manual_A_rev2.pdf"
     )
 
 
