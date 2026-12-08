@@ -115,12 +115,13 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] M6.7a: complete the read-only Terraform infrastructure audit and migration strategy.
 - [x] M6.7b: prepare local Terraform configuration and import documentation; no import or apply without separate approval. See [M6.7b report](docs/branch-reports/m6-7b-terraform-implementation.md).
 - [x] M6.7c: import existing resources into protected local state and validate a refreshed zero-change plan; see [M6.7c report](docs/branch-reports/m6-7c-terraform-adoption.md).
-- [ ] M6.8b: complete Python, Docker, and Terraform CI; pending successful execution of all three jobs on GitHub Actions. See [CI report](docs/branch-reports/m6-8b-ci-pipeline.md).
+- [x] M6.8b: Python, Docker, and Terraform CI; user reports all three jobs passed on GitHub Actions. See [CI report](docs/branch-reports/m6-8b-ci-pipeline.md) for local validation.
+- [x] M6.8c.1: GitHub OIDC and scoped deployment IAM provisioned and converged, per human operator; OIDC authentication and ECS authorization remain untested. See [OIDC report](docs/branch-reports/m6-8c-oidc-infrastructure.md).
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
 - [ ] Implement least-privilege IAM, resource tags, log retention, application limits, and teardown instructions.
-- [ ] Add GitHub OIDC-based deployment authentication.
+- [-] GitHub OIDC-based deployment authentication: infrastructure provisioned; actual GitHub role assumption remains untested.
 - [ ] Run an approved deployment smoke test and verify teardown.
 
 ## M7 — Portfolio handoff

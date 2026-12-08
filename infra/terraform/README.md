@@ -73,3 +73,15 @@ output and state can consequently contain those values: keep both in the
 restricted, ignored directory and never paste unredacted output into reports.
 
 Provider reference: [AWS provider 6.66.0 documentation](https://registry.terraform.io/providers/hashicorp/aws/6.66.0/docs).
+
+## GitHub OIDC deployment role
+
+The GitHub OIDC provider and deployment role, policy and attachment were
+provisioned on December 8, 2026, according to the human operator. Local state
+inspection confirms the four resource addresses, but live role assumption and
+ECS authorization are untested. The branch-specific
+trust policy and significant residual permissions, the verified GitHub
+subject configuration, and the sanitized plan are documented in the
+[OIDC infrastructure report](../../docs/branch-reports/m6-8c-oidc-infrastructure.md).
+Review the live account, exact token subject, security trade-offs and plan
+before requesting separate approval for any future AWS change. No CD workflow exists.

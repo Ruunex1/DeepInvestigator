@@ -253,6 +253,10 @@ zero-change refreshed plan; see the [adoption report](docs/branch-reports/m6-7c-
 for scope and limitations. State-aware commands must use the explicit private
 state path described in the Terraform guide.
 
+The human operator reports that the [GitHub OIDC deployment role](docs/branch-reports/m6-8c-oidc-infrastructure.md)
+was provisioned and its post-apply plan converged. Actual GitHub token exchange,
+role assumption and ECS deployment authorization have not yet been tested.
+
 ## M6.4a local container
 
 With a running Linux-container Docker daemon, build and run the local image:
@@ -313,7 +317,7 @@ user-reported results, limitations, and shutdown procedure.
 The [CI workflow](.github/workflows/ci.yml) runs independent Python, Docker
 smoke-test and backend-free Terraform validation jobs on pushes and pull
 requests. It uses Mock/local runtime settings and does not deploy or access
-AWS. M6.8b remains pending until all three jobs pass on GitHub Actions; see
+AWS. The user reports all three jobs passed on GitHub Actions; see
 the [CI report](docs/branch-reports/m6-8b-ci-pipeline.md) for local results.
 The [attributes file](.gitattributes) sets LF for source and CI formats in
 future checkouts; it does not rewrite files already present in a checkout.
