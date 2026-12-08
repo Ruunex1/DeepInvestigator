@@ -56,7 +56,7 @@ without exposing absolute local paths.
 ## Approved live validation (2026-12-02)
 
 The user explicitly authorized read-only access to
-`deepinvestigator-dev-83921/documents/manuals/`. AWS CLI authentication through
+`<existing-bucket>/documents/manuals/`. AWS CLI authentication through
 the temporary assumed role succeeded. No credential values, tokens, or AWS
 account identifiers are recorded here.
 
@@ -78,6 +78,14 @@ The first live smoke attempt failed before reaching S3 because boto3 could not
 consume the AWS CLI `aws login` credential provider without the CRT extra.
 Adding `boto3[crt]` installed `awscrt`; the repeated smoke test then passed.
 The temporary API used for validation was stopped afterward.
+
+The bucket identifier previously appeared in tracked examples, tests, and
+documentation. Current examples and tests use fictional values; the historical
+identifier remains accessible in existing Git history. It is infrastructure
+metadata, not a credential. A targeted pattern-based security scan cannot
+prove that every secret or identifier has been found, particularly in binary
+files or uncommon formats. Git history and agent checkpoint refs were not
+rewritten.
 
 ## Remaining work
 
