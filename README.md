@@ -310,6 +310,14 @@ user-reported results, limitations, and shutdown procedure.
 
 ## Quality checks
 
+The [CI workflow](.github/workflows/ci.yml) runs independent Python, Docker
+smoke-test and backend-free Terraform validation jobs on pushes and pull
+requests. It uses Mock/local runtime settings and does not deploy or access
+AWS. M6.8b remains pending until all three jobs pass on GitHub Actions; see
+the [CI report](docs/branch-reports/m6-8b-ci-pipeline.md) for local results.
+The [attributes file](.gitattributes) sets LF for source and CI formats in
+future checkouts; it does not rewrite files already present in a checkout.
+
 ### Offline application metrics
 
 The standard-library offline aggregator summarizes structured event records;

@@ -1,0 +1,6 @@
+# Keep source and CI configuration consistent with Ruff and Linux runners.
+*.py text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.tf text eol=lf

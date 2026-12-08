@@ -4,25 +4,122 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  quality:
+  python:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DEEPINVESTIGATOR_LLM_PROVIDER: mock
+      DEEPINVESTIGATOR_DOCUMENT_STORAGE: local
+      AWS_EC2_METADATA_DISABLED: "true"
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Install uv and Python
-        uses: astral-sh/setup-uv@v5
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
+          persist-credentials: false
+      - name: Install uv and select Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.18"
           python-version: "3.12"
           enable-cache: true
+          cache-dependency-glob: "uv.lock"
       - name: Install locked dependencies
         run: uv sync --locked --all-groups
       - name: Lint
-        run: uv run ruff check .
+        run: uv run --no-sync ruff check .
       - name: Check formatting
-        run: uv run ruff format --check .
+        run: uv run --no-sync ruff format --check .
       - name: Type check
-        run: uv run mypy src
+        run: uv run --no-sync mypy src
       - name: Test
-        run: uv run pytest
+        run: uv run --no-sync pytest -q
 
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build --tag deepinvestigator-ci:local .
+      - name: Start container
+        run: |
+          docker run --detach --name deepinvestigator-ci \
+            --publish 127.0.0.1::8000 \
+            --env DEEPINVESTIGATOR_LLM_PROVIDER=mock \
+            --env DEEPINVESTIGATOR_DOCUMENT_STORAGE=local \
+            --env AWS_EC2_METADATA_DISABLED=true \
+            deepinvestigator-ci:local
+      - name: Validate health and Mock mission
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(docker exec deepinvestigator-ci id -u)" != 0
+          port="$(docker port deepinvestigator-ci 8000/tcp | sed -n 's/^127\.0\.0\.1://p')"
+          [[ "$port" =~ ^[0-9]+$ ]]
+          base="http://127.0.0.1:$port"
+          ready=false
+          for attempt in {1..30}; do
+            if curl --silent --fail --max-time 2 "$base/health" | jq -e '.status == "ok"' >/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = true
+          accepted="$(curl --silent --show-error --fail --max-time 10 \
+            -H 'Content-Type: application/json' \
+            -d '{"objective":"Inspect a synthetic production-line incident."}' \
+            "$base/v1/missions")"
+          mission_id="$(jq -er '.mission_id | select(type == "string" and test("^[0-9a-f-]{36}$"))' <<<"$accepted")"
+          completed=false
+          for attempt in {1..30}; do
+            mission="$(curl --silent --show-error --fail --max-time 5 "$base/v1/missions/$mission_id")"
+            if jq -e '.status == "completed" and .provider_name == "mock"' <<<"$mission" >/dev/null; then
+              completed=true
+              break
+            fi
+            sleep 1
+          done
+          test "$completed" = true
+          curl --silent --show-error --fail --max-time 5 "$base/v1/missions/$mission_id/report" |
+            jq -e --arg id "$mission_id" '.mission_id == $id and (.summary | type == "string")' >/dev/null
+      - name: Sanitized diagnostics on failure
+        if: failure()
+        run: docker inspect --format 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}' deepinvestigator-ci 2>/dev/null || true
+      - name: Remove test container
+        if: always()
+        run: docker rm --force deepinvestigator-ci 2>/dev/null || true
+
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+      - name: Initialize without backend
+        run: terraform init -backend=false -input=false -lockfile=readonly
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+      - name: Validate configuration
+        run: terraform validate
