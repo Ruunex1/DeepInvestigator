@@ -84,4 +84,7 @@ trust policy and significant residual permissions, the verified GitHub
 subject configuration, and the sanitized plan are documented in the
 [OIDC infrastructure report](../../docs/branch-reports/m6-8c-oidc-infrastructure.md).
 Review the live account, exact token subject, security trade-offs and plan
-before requesting separate approval for any future AWS change. No CD workflow exists.
+before requesting separate approval for any future AWS change. The proposed
+[manual CD workflow](../../docs/branch-reports/m6-8c-cd-workflow.md) has been
+locally validated but remains unvalidated against AWS and does not change this
+Terraform ownership boundary.

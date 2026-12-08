@@ -247,6 +247,11 @@ approved.
 
 ## Terraform infrastructure
 
+The locally validated [manual CD workflow](docs/branch-reports/m6-8c-cd-workflow.md)
+supports an OIDC-only preflight and a bounded Mock/S3 smoke task. It has not
+been dispatched or validated against AWS; review its documented IAM-context
+blocker and require separate authorization before any deployment.
+
 The [Terraform configuration](infra/terraform/README.md) manages the adopted
 development infrastructure in protected local state. M6.7c produced a
 zero-change refreshed plan; see the [adoption report](docs/branch-reports/m6-7c-terraform-adoption.md)

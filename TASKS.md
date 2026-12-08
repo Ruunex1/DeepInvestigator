@@ -117,6 +117,8 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] M6.7c: import existing resources into protected local state and validate a refreshed zero-change plan; see [M6.7c report](docs/branch-reports/m6-7c-terraform-adoption.md).
 - [x] M6.8b: Python, Docker, and Terraform CI; user reports all three jobs passed on GitHub Actions. See [CI report](docs/branch-reports/m6-8b-ci-pipeline.md) for local validation.
 - [x] M6.8c.1: GitHub OIDC and scoped deployment IAM provisioned and converged, per human operator; OIDC authentication and ECS authorization remain untested. See [OIDC report](docs/branch-reports/m6-8c-oidc-infrastructure.md).
+- [x] M6.8c.2: implement and locally validate the manual CD workflow and bounded smoke entrypoint. See [CD report](docs/branch-reports/m6-8c-cd-workflow.md).
+- [ ] M6.8c.3: validate GitHub OIDC authentication and a separately approved live deployment; ECS IAM context-key compatibility remains untested.
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
