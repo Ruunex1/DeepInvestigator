@@ -1,9 +1,10 @@
 # M6.8c.2: manual CD workflow — implemented and locally validated
 
 The workflow is implemented and locally validated. No GitHub dispatch, AWS
-call, image publication, ECS registration or task execution has been performed
-as part of its implementation. M6.8c.3 live deployment validation remains
-pending; live OIDC and ECS IAM behavior remain unverified.
+call, image publication, ECS registration or task execution was performed
+as part of its implementation. The operator later reported successful live
+OIDC authentication and task-definition registration; M6.8c.3 task launch
+and end-to-end deployment validation remain pending.
 
 ## Architecture
 
@@ -126,8 +127,9 @@ AWS supplies `ecs:enable-ebs-volumes=false` and the other fail-closed
 context keys for this exact request is unverified. Missing keys deny access.
 Explicit request fields do not prove IAM context population. Do not weaken
 IAM to make this work; review a separately authorized controlled test or
-policy simulation, recognizing simulator limitations. The GitHub OIDC token
-subject and live role assumption are also untested.
+policy simulation, recognizing simulator limitations. The operator reports
+that live GitHub OIDC role assumption succeeded; token claims were not
+independently inspected here.
 
 ## Failure recovery and cost
 
@@ -154,6 +156,55 @@ S3 permissions indirectly. Main-branch trust does not enforce manual dispatch
 or restrict a workflow filename. The public API lacks TLS/authentication;
 the smoke test does not require runner access to its network endpoint.
 
+## RunTask diagnostic correction
+
+The operator reported that GitHub Actions run 48306801951 authenticated via
+OIDC, published the image and registered task-definition revision 3, then the
+RunTask CLI invocation failed. Cleanup reported an unknown outcome. Operator
+checks found no running tasks and no tasks with that run's `startedBy` value.
+CloudTrail recorded registration at 13:57:04 CET on December 9, 2026, but the
+operator found no corresponding RunTask event about 41 minutes later. These
+are operator-reported observations, not independently queried here; absence
+of an event alone does not establish a cause or prove no task exists.
+
+The workflow used `--no-enable-execute-command`, which is not the documented
+AWS CLI RunTask option. AWS CLI 2.43.1 offline skeleton validation rejected
+that exact option with exit code 252 and an unknown-option diagnostic. The
+correct documented negative flag is `--disable-execute-command`; it is now
+used without changing the intended disabled ECS Exec setting. The exact live
+stderr was previously discarded, so this is a confirmed client-side defect
+and a strong explanation of the observed failure, not proof of the precise
+live error.
+
+Synthetic offline tests exercise the command's capacity-provider strategy,
+count, cluster, task-definition, networking JSON, CPU/memory override,
+started-by and client-token arguments, negative flag, and malformed JSON
+control. The CLI's `--generate-cli-skeleton output` does not send an API
+request. On the local CLI version the corrected command proceeds past option
+and input parsing but its generated *output* example fails validation in
+unrelated GPU-sharing fields; therefore skeleton completion cannot be claimed.
+The tests also accept successful skeleton generation on versions without that
+defect. This is not a test of IAM authorization, service-side validation,
+task placement or CloudTrail delivery.
+
+RunTask stderr is captured under the runner temporary directory with restrictive
+permissions and never printed. A local sanitizer emits only fixed categories,
+allowlisted error codes and fixed descriptions: client validation, client
+configuration, an allowlisted service rejection, another service error, or
+an ambiguous failure. Unknown error text and identifiers are not emitted.
+Regardless of category, a nonzero RunTask invocation retains the existing
+conservative unknown-outcome cleanup behavior. The diagnostic file is not
+uploaded as an artifact.
+
+The local correction checks passed: actionlint 1.7.12, focused Ruff lint and
+formatting, and **12 focused tests**, including synthetic CLI skeleton parsing,
+sanitizer redaction and stubbed cleanup outcomes. No AWS API, IAM change, task
+launch or GitHub workflow dispatch was performed. A full application suite
+was not rerun for this focused diagnostics change.
+
+References: [AWS CLI RunTask syntax and skeleton behavior](https://docs.aws.amazon.com/cli/latest/reference/ecs/run-task.html)
+and [AWS CLI return codes](https://docs.aws.amazon.com/cli/latest/userguide/cli-usage-returncodes.html).
+
 ## Validation
 
 The final candidate passed Ruff lint and exact LF formatting, mypy and the
@@ -177,7 +228,8 @@ context hardening, actionlint, static secret-context and mask-order checks,
 and cleanup-shell checks with stubbed AWS/JQ calls passed. The cleanup checks
 cover not attempted, ambiguous launch, verified STOPPED and failure to verify.
 They do not test real JQ semantics, launch/polling behavior or AWS retries.
-The Python suite counts above predate the workflow-only security hardening;
-the suite was not rerun for that change. Actionlint does not prove shell, IAM
-or AWS API compatibility; no claims are made about live AWS authorization,
-real inference, GitHub workflow execution or remote cleanup.
+The Python suite counts above predate the workflow-only security hardening and
+RunTask diagnostics; the full suite was not rerun for those changes. Actionlint
+does not prove shell, IAM or AWS API compatibility. Apart from the operator's
+reported results above, live task authorization, real inference and remote
+cleanup remain unverified.
