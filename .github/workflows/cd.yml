@@ -198,12 +198,16 @@ jobs:
           echo "::add-mask::$task_definition"
           network="$(jq -nc --arg subnet "$SUBNET_ID" --arg sg "$SECURITY_GROUP_ID" '{awsvpcConfiguration:{subnets:[$subnet],securityGroups:[$sg],assignPublicIp:"ENABLED"}}')"
           : > "$RUNNER_TEMP/deepinvestigator-launch-attempted"
-          if ! aws --cli-connect-timeout 5 --cli-read-timeout 10 ecs run-task --cluster "$ECS_CLUSTER" --task-definition "$task_definition" \
+          set +e
+          aws --cli-connect-timeout 5 --cli-read-timeout 10 ecs run-task --cluster "$ECS_CLUSTER" --task-definition "$task_definition" \
             --capacity-provider-strategy 'capacityProvider=FARGATE,weight=1' --count 1 \
-            --no-enable-execute-command --network-configuration "$network" \
+            --disable-execute-command --network-configuration "$network" \
             --overrides '{"cpu":"512","memory":"1024"}' --started-by "ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            --client-token "ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/run-task.json" 2>/dev/null; then
-            echo "Task launch request failed or its outcome is unknown."
+            --client-token "ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/run-task.json" 2>"$RUNNER_TEMP/run-task.stderr"
+          run_task_exit=$?
+          set -e
+          if (( run_task_exit != 0 )); then
+            python3 scripts/cd_run_task_diagnostics.py --exit-code "$run_task_exit" --stderr-file "$RUNNER_TEMP/run-task.stderr"
             exit 1
           fi
           jq -r '.tasks[]?.taskArn // empty' "$RUNNER_TEMP/run-task.json" > "$TASK_FILE"
