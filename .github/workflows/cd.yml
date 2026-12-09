@@ -1,0 +1,278 @@
+name: Manual deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Authentication only or full deployment
+        type: choice
+        options: [auth-only, deploy]
+        required: true
+      confirmation:
+        description: Type CONFIRM to authorize the selected operation
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deepinvestigator-manual-deployment
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'CONFIRM'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      DEEPINVESTIGATOR_LLM_PROVIDER: mock
+      DEEPINVESTIGATOR_DOCUMENT_STORAGE: local
+      AWS_EC2_METADATA_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.18"
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+      - run: uv sync --locked --all-groups
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync mypy src
+      - run: uv run --no-sync pytest -q
+
+  deploy:
+    needs: quality
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'CONFIRM'
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+      ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+      ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+      ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
+      TASK_FAMILY: ${{ vars.ECS_TASK_FAMILY }}
+      TASK_ROLE: ${{ vars.ECS_TASK_ROLE_ARN }}
+      EXECUTION_ROLE: ${{ vars.ECS_EXECUTION_ROLE_ARN }}
+      SUBNET_ID: ${{ vars.ECS_SUBNET_ID }}
+      SECURITY_GROUP_ID: ${{ vars.ECS_SECURITY_GROUP_ID }}
+      LOG_GROUP: ${{ vars.CLOUDWATCH_LOG_GROUP }}
+      S3_BUCKET: ${{ vars.DOCUMENT_BUCKET }}
+      S3_PREFIX: ${{ vars.DOCUMENT_PREFIX }}
+      EXPECTED_KEYS: ${{ vars.SMOKE_EXPECTED_KEYS_JSON }}
+      SMOKE_DOCUMENT: ${{ vars.SMOKE_DOCUMENT }}
+      SMOKE_QUERY: ${{ vars.SMOKE_QUERY }}
+      AWS_RETRY_MODE: standard
+      AWS_MAX_ATTEMPTS: "2"
+      AWS_PAGER: ""
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        timeout-minutes: 2
+        with:
+          persist-credentials: false
+      - name: Validate deployment variables
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$AWS_REGION" == eu-north-1 && "$ACCOUNT_ID" =~ ^[0-9]{12}$ ]]
+          [[ "$ROLE_ARN" == "arn:aws:iam::$ACCOUNT_ID:role/deepinvestigator-github-deployment-role" ]]
+          for value in "$ACCOUNT_ID" "$ROLE_ARN"; do
+            test -n "$value"
+            echo "::add-mask::$value"
+          done
+          for value in "$S3_BUCKET" "$SUBNET_ID" "$SECURITY_GROUP_ID" "$TASK_ROLE" "$EXECUTION_ROLE"; do
+            if [[ -n "$value" ]]; then echo "::add-mask::$value"; fi
+          done
+      - name: Authenticate using GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        timeout-minutes: 2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+          mask-aws-account-id: true
+          role-duration-seconds: 3600
+      - name: Verify assumed identity
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          aws sts get-caller-identity --output json |
+            jq -e --arg account "$ACCOUNT_ID" '.Account == $account and (.Arn | contains(":assumed-role/deepinvestigator-github-deployment-role/"))' >/dev/null
+      - name: Build and publish immutable image
+        if: inputs.mode == 'deploy'
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ECR_REPOSITORY" == deepinvestigator ]]
+          registry="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+          tag="ci-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$registry/$ECR_REPOSITORY:$tag" .
+          aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry" >/dev/null
+          umask 077
+          docker push "$registry/$ECR_REPOSITORY:$tag" > "$RUNNER_TEMP/image-push.log"
+          pushed="$(sed -n 's/.*digest: \(sha256:[0-9a-f]*\).*/\1/p' "$RUNNER_TEMP/image-push.log" | tail -n 1)"
+          digest=""
+          for attempt in {1..10}; do
+            if digest="$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$tag" --query 'imageDetails[0].imageDigest' --output text 2>/dev/null)"; then
+              break
+            fi
+            sleep 2
+          done
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$pushed" == "$digest" ]]
+          printf '%s' "$registry/$ECR_REPOSITORY@$digest" > "$RUNNER_TEMP/deepinvestigator-image"
+          chmod 600 "$RUNNER_TEMP/deepinvestigator-image"
+      - name: Register task and run one bounded smoke task
+        if: inputs.mode == 'deploy'
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          TASK_FILE="$RUNNER_TEMP/deepinvestigator-task-arn"
+          [[ "$ECS_CLUSTER" == deepinvestigator-dev && "$TASK_FAMILY" == deepinvestigator ]]
+          [[ "$TASK_ROLE" == "arn:aws:iam::$ACCOUNT_ID:role/deepinvestigator-ecs-task-role" ]]
+          [[ "$EXECUTION_ROLE" == "arn:aws:iam::$ACCOUNT_ID:role/deepinvestigator-ecs-execution-role" ]]
+          [[ "$SUBNET_ID" =~ ^subnet-[0-9a-f]+$ && "$SECURITY_GROUP_ID" =~ ^sg-[0-9a-f]+$ ]]
+          [[ "$LOG_GROUP" == /ecs/deepinvestigator && -n "$S3_BUCKET" && -n "$S3_PREFIX" ]]
+          jq -e --arg document "$SMOKE_DOCUMENT" 'type == "array" and length > 0 and all(.[]; type == "string" and test("^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*\\.pdf$")) and index($document) != null' <<<"$EXPECTED_KEYS" >/dev/null
+          test -n "$SMOKE_QUERY"
+          aws ecs describe-task-definition --task-definition "$TASK_FAMILY:2" > "$RUNNER_TEMP/base-task.json"
+          jq -e --arg family "$TASK_FAMILY" --arg task "$TASK_ROLE" --arg execution "$EXECUTION_ROLE" --arg group "$LOG_GROUP" '
+            .taskDefinition | .family == $family and .taskRoleArn == $task and .executionRoleArn == $execution
+            and .networkMode == "awsvpc" and .cpu == "512" and .memory == "1024"
+            and .runtimePlatform.cpuArchitecture == "X86_64" and .runtimePlatform.operatingSystemFamily == "LINUX"
+            and (.containerDefinitions | length == 1 and .[0].name == "deepinvestigator"
+                 and .[0].logConfiguration.logDriver == "awslogs"
+                 and .[0].logConfiguration.options["awslogs-group"] == $group)' "$RUNNER_TEMP/base-task.json" >/dev/null
+          image="$(cat "$RUNNER_TEMP/deepinvestigator-image")"
+          jq -n --arg family "$TASK_FAMILY" --arg task "$TASK_ROLE" --arg execution "$EXECUTION_ROLE" \
+            --arg image "$image" --arg region "$AWS_REGION" --arg group "$LOG_GROUP" \
+            --arg bucket "$S3_BUCKET" --arg prefix "$S3_PREFIX" --arg expected "$EXPECTED_KEYS" \
+            --arg document "$SMOKE_DOCUMENT" --arg query "$SMOKE_QUERY" '
+            {family:$family, taskRoleArn:$task, executionRoleArn:$execution, networkMode:"awsvpc",
+             requiresCompatibilities:["FARGATE"], cpu:"512", memory:"1024",
+             runtimePlatform:{cpuArchitecture:"X86_64",operatingSystemFamily:"LINUX"},
+             containerDefinitions:[{name:"deepinvestigator",image:$image,essential:true,privileged:false,
+               command:["python","-m","deepinvestigator.deployment_smoke"],
+               environment:[{name:"DEEPINVESTIGATOR_LLM_PROVIDER",value:"mock"},
+                 {name:"DEEPINVESTIGATOR_DOCUMENT_STORAGE",value:"s3"},
+                 {name:"DEEPINVESTIGATOR_AWS_REGION",value:$region},
+                 {name:"DEEPINVESTIGATOR_S3_BUCKET",value:$bucket},
+                 {name:"DEEPINVESTIGATOR_S3_PREFIX",value:$prefix},
+                 {name:"DEEPINVESTIGATOR_SMOKE_EXPECTED_KEYS",value:$expected},
+                 {name:"DEEPINVESTIGATOR_SMOKE_DOCUMENT",value:$document},
+                 {name:"DEEPINVESTIGATOR_SMOKE_QUERY",value:$query}],
+               logConfiguration:{logDriver:"awslogs",options:{"awslogs-group":$group,"awslogs-region":$region,"awslogs-stream-prefix":"ecs"}}}]}' > "$RUNNER_TEMP/task-definition.json"
+          aws ecs register-task-definition --cli-input-json "file://$RUNNER_TEMP/task-definition.json" > "$RUNNER_TEMP/registered.json"
+          task_definition="$(jq -er '.taskDefinition.taskDefinitionArn' "$RUNNER_TEMP/registered.json")"
+          network="$(jq -nc --arg subnet "$SUBNET_ID" --arg sg "$SECURITY_GROUP_ID" '{awsvpcConfiguration:{subnets:[$subnet],securityGroups:[$sg],assignPublicIp:"ENABLED"}}')"
+          : > "$RUNNER_TEMP/deepinvestigator-launch-attempted"
+          aws --cli-connect-timeout 5 --cli-read-timeout 10 ecs run-task --cluster "$ECS_CLUSTER" --task-definition "$task_definition" \
+            --capacity-provider-strategy 'capacityProvider=FARGATE,weight=1' --count 1 \
+            --no-enable-execute-command --network-configuration "$network" \
+            --overrides '{"cpu":"512","memory":"1024"}' --started-by "ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --client-token "ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/run-task.json"
+          jq -r '.tasks[]?.taskArn // empty' "$RUNNER_TEMP/run-task.json" > "$TASK_FILE"
+          [[ "$(wc -l < "$TASK_FILE")" -eq 1 ]]
+          jq -e '.failures | length == 0' "$RUNNER_TEMP/run-task.json" >/dev/null
+      - name: Verify stopped task and smoke result
+        if: inputs.mode == 'deploy'
+        timeout-minutes: 7
+        shell: bash
+        run: |
+          set -euo pipefail
+          TASK_FILE="$RUNNER_TEMP/deepinvestigator-task-arn"
+          task="$(cat "$TASK_FILE")"
+          [[ "$task" == "arn:aws:ecs:$AWS_REGION:$ACCOUNT_ID:task/$ECS_CLUSTER/"* ]]
+          echo "::add-mask::$task"
+          stopped=false
+          for attempt in {1..60}; do
+            if aws --cli-connect-timeout 5 --cli-read-timeout 10 ecs describe-tasks --cluster "$ECS_CLUSTER" --tasks "$task" > "$RUNNER_TEMP/task-status.json" 2>/dev/null &&
+               jq -e '.failures | length == 0' "$RUNNER_TEMP/task-status.json" >/dev/null &&
+               jq -e '.tasks | length == 1 and .[0].lastStatus == "STOPPED"' "$RUNNER_TEMP/task-status.json" >/dev/null; then
+              : > "$RUNNER_TEMP/deepinvestigator-stopped-verified"
+              stopped=true
+              break
+            fi
+            sleep 5
+          done
+          test "$stopped" = true
+          jq -e '.tasks[0] | .stopCode == "EssentialContainerExited" and (.stoppedReason | type == "string" and length > 0)
+                 and (.containers | length == 1 and .[0].name == "deepinvestigator" and .[0].exitCode == 0)' "$RUNNER_TEMP/task-status.json" >/dev/null
+          stream="ecs/deepinvestigator/${task##*/}"
+          verified=false
+          for attempt in {1..12}; do
+            token=""
+            count=0
+            successes=0
+            complete=false
+            for page in {1..10}; do
+              args=(--log-group-name "$LOG_GROUP" --log-stream-name "$stream" --start-from-head --limit 1000 --no-paginate)
+              if [[ -n "$token" ]]; then args+=(--next-token "$token"); fi
+              if ! aws --cli-connect-timeout 5 --cli-read-timeout 10 logs get-log-events "${args[@]}" > "$RUNNER_TEMP/smoke-logs.json" 2>/dev/null; then break; fi
+              found="$(jq '[.events[].message | fromjson? | select(.event == "deployment.smoke")] | length' "$RUNNER_TEMP/smoke-logs.json")"
+              passed="$(jq '[.events[].message | fromjson? | select(.event == "deployment.smoke" and .status == "success")] | length' "$RUNNER_TEMP/smoke-logs.json")"
+              count=$((count + found))
+              successes=$((successes + passed))
+              if (( count > 1 )); then echo "Ambiguous smoke results."; exit 1; fi
+              next="$(jq -er '.nextForwardToken | select(type == "string" and length > 0)' "$RUNNER_TEMP/smoke-logs.json")"
+              if [[ "$next" == "$token" ]]; then complete=true; break; fi
+              token="$next"
+            done
+            if [[ "$complete" == true && "$count" -eq 1 && "$successes" -eq 1 ]]; then
+              verified=true
+              break
+            fi
+            sleep 2
+          done
+          test "$verified" = true
+          echo "Temporary task and sanitized smoke result verified."
+      - name: Stop and verify task cleanup
+        if: always() && inputs.mode == 'deploy'
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          TASK_FILE="$RUNNER_TEMP/deepinvestigator-task-arn"
+          if [[ ! -e "$RUNNER_TEMP/deepinvestigator-launch-attempted" ]]; then
+            echo "RunTask was not attempted; no task cleanup is needed."
+            exit 0
+          fi
+          if [[ ! -s "$TASK_FILE" ]]; then
+            echo "RunTask was attempted but its outcome is unknown. Use startedBy ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT with the documented operator recovery procedure."
+            exit 1
+          fi
+          echo "Task ARN captured; verifying termination."
+          while IFS= read -r task; do
+            [[ -n "$task" ]] || continue
+            [[ "$task" == "arn:aws:ecs:$AWS_REGION:$ACCOUNT_ID:task/$ECS_CLUSTER/"* ]]
+            echo "::add-mask::$task"
+            aws --cli-connect-timeout 5 --cli-read-timeout 10 ecs stop-task --cluster "$ECS_CLUSTER" --task "$task" --reason 'CI smoke cleanup' >/dev/null 2>&1 || true
+            stopped=false
+            for attempt in {1..24}; do
+              if status="$(aws --cli-connect-timeout 5 --cli-read-timeout 10 ecs describe-tasks --cluster "$ECS_CLUSTER" --tasks "$task" --output json 2>/dev/null)" &&
+                 jq -e '.failures | length == 0' <<<"$status" >/dev/null &&
+                 jq -e '.tasks | length == 1 and .[0].lastStatus == "STOPPED"' <<<"$status" >/dev/null; then
+                stopped=true
+                break
+              fi
+              sleep 5
+            done
+            if [[ "$stopped" != true ]]; then
+              echo "Task cleanup unverified; use the documented recovery procedure."
+              exit 1
+            fi
+          done < "$TASK_FILE"
+          : > "$RUNNER_TEMP/deepinvestigator-stopped-verified"
+          echo "Task termination verified: STOPPED."
