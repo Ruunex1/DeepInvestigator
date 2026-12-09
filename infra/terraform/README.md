@@ -78,13 +78,14 @@ Provider reference: [AWS provider 6.66.0 documentation](https://registry.terrafo
 
 The GitHub OIDC provider and deployment role, policy and attachment were
 provisioned on December 8, 2026, according to the human operator. Local state
-inspection confirms the four resource addresses, but live role assumption and
-ECS authorization are untested. The branch-specific
+inspection confirmed the four resource addresses. A later operator-reported
+smoke run validated live role assumption and ECS authorization on the positive
+path; exhaustive negative-path IAM enforcement remains untested. The branch-specific
 trust policy and significant residual permissions, the verified GitHub
 subject configuration, and the sanitized plan are documented in the
 [OIDC infrastructure report](../../docs/branch-reports/m6-8c-oidc-infrastructure.md).
 Review the live account, exact token subject, security trade-offs and plan
-before requesting separate approval for any future AWS change. The proposed
+before requesting separate approval for any future AWS change. The
 [manual CD workflow](../../docs/branch-reports/m6-8c-cd-workflow.md) has been
-locally validated but remains unvalidated against AWS and does not change this
-Terraform ownership boundary.
+validated in a temporary AWS smoke test and does not change this Terraform
+ownership boundary. See the [CI/CD closure report](../../docs/branch-reports/m6-8d-cicd-closure.md).

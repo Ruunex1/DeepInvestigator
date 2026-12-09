@@ -116,15 +116,16 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] M6.7b: prepare local Terraform configuration and import documentation; no import or apply without separate approval. See [M6.7b report](docs/branch-reports/m6-7b-terraform-implementation.md).
 - [x] M6.7c: import existing resources into protected local state and validate a refreshed zero-change plan; see [M6.7c report](docs/branch-reports/m6-7c-terraform-adoption.md).
 - [x] M6.8b: Python, Docker, and Terraform CI; user reports all three jobs passed on GitHub Actions. See [CI report](docs/branch-reports/m6-8b-ci-pipeline.md) for local validation.
-- [x] M6.8c.1: GitHub OIDC and scoped deployment IAM provisioned and converged, per human operator; OIDC authentication and ECS authorization remain untested. See [OIDC report](docs/branch-reports/m6-8c-oidc-infrastructure.md).
+- [x] M6.8c.1: GitHub OIDC and scoped deployment IAM provisioned and converged, per human operator; later positive-path authentication and ECS authorization succeeded. See [OIDC report](docs/branch-reports/m6-8c-oidc-infrastructure.md).
 - [x] M6.8c.2: implement and locally validate the manual CD workflow and bounded smoke entrypoint. See [CD report](docs/branch-reports/m6-8c-cd-workflow.md).
-- [ ] M6.8c.3: validate GitHub OIDC authentication and a separately approved live deployment; ECS IAM context-key compatibility remains untested.
+- [x] M6.8c.3: operator-reported OIDC and temporary Fargate deployment validation passed; negative-path IAM enforcement remains untested.
+- [x] M6.8d: close M6.8 CI/CD within the validated smoke-test scope; see [closure report](docs/branch-reports/m6-8d-cicd-closure.md).
 - [ ] Choose and document the persistence and compute architecture after evaluating cost and operational trade-offs.
 - [ ] Verify current AWS pricing, Free Tier eligibility, and regional model availability.
 - [ ] Produce a cost estimate and IaC plan before provisioning.
 - [ ] Implement least-privilege IAM, resource tags, log retention, application limits, and teardown instructions.
-- [-] GitHub OIDC-based deployment authentication: infrastructure provisioned; actual GitHub role assumption remains untested.
-- [ ] Run an approved deployment smoke test and verify teardown.
+- [x] GitHub OIDC-based deployment authentication: operator reports successful role assumption.
+- [-] Run an approved deployment smoke test and verify teardown: temporary task stopped and zero running tasks reported; complete infrastructure teardown remains unverified.
 
 ## M7 — Portfolio handoff
 
