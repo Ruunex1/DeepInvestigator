@@ -65,32 +65,48 @@ expiration; the in-container deadline mitigates, but does not eliminate, an
 orphaned running task. A launch response lost before its ARN is captured
 also prevents automatic cleanup.
 
-## Repository variables
+## Repository secrets and variables
 
-Set these GitHub repository variables privately; never commit their actual
-account, role, network or bucket values. They are configuration, not AWS keys.
+Configure these values in GitHub **repository secrets**, not repository
+variables. They are infrastructure identifiers, not permanent AWS access
+keys; authentication uses short-lived OIDC credentials.
+
+| Secret | Expected value |
+| --- | --- |
+| `AWS_ACCOUNT_ID` | Intended 12-digit AWS account ID. |
+| `AWS_DEPLOY_ROLE_ARN` | ARN of the provisioned GitHub deployment role in that account. |
+| `ECS_TASK_ROLE_ARN`, `ECS_EXECUTION_ROLE_ARN` | The two existing dedicated ECS role ARNs. |
+| `ECS_SUBNET_ID`, `ECS_SECURITY_GROUP_ID` | Existing approved subnet and restricted security group IDs. |
+| `DOCUMENT_BUCKET`, `DOCUMENT_PREFIX` | Existing read-only synthetic-document bucket and prefix; the prefix is protected because it can disclose object layout. |
+
+These non-sensitive values remain **repository variables**:
 
 | Variable | Expected value |
 | --- | --- |
 | `AWS_REGION` | `eu-north-1` |
-| `AWS_ACCOUNT_ID` | Intended 12-digit AWS account ID. |
-| `AWS_DEPLOY_ROLE_ARN` | ARN of the provisioned GitHub deployment role in that account. |
 | `ECR_REPOSITORY` | Existing application ECR repository name. |
 | `ECS_CLUSTER` | Existing application cluster name. |
 | `ECS_TASK_FAMILY` | Existing application task-definition family. |
-| `ECS_TASK_ROLE_ARN`, `ECS_EXECUTION_ROLE_ARN` | The two existing dedicated ECS role ARNs. |
-| `ECS_SUBNET_ID`, `ECS_SECURITY_GROUP_ID` | Existing approved subnet and restricted security group IDs. |
 | `CLOUDWATCH_LOG_GROUP` | Existing application log group name. |
-| `DOCUMENT_BUCKET`, `DOCUMENT_PREFIX` | Existing read-only synthetic-document bucket and prefix. |
 | `SMOKE_EXPECTED_KEYS_JSON` | JSON array of expected synthetic PDF filenames, without paths. |
 | `SMOKE_DOCUMENT` | One filename from that array. |
 | `SMOKE_QUERY` | Non-sensitive synthetic query expected to return evidence from that PDF. |
 
-Auth-only requires only region, account ID and deployment role ARN. First
+Resource names are already recorded in the public configuration; use only
+synthetic, non-sensitive filenames and query text. GitHub masks secrets and
+the workflow also masks derived registry, image, task-definition, task ID and
+log-stream identifiers before use. Masking is best-effort, not a guarantee:
+runner temporary files and the registered ECS task definition still contain
+some of these values in plaintext, and repository administrators and
+authorized AWS principals may be able to access them. Never upload those
+temporary files or print unredacted AWS responses.
+
+Auth-only requires the region variable and account ID and deployment role ARN
+secrets. First
 review and merge the workflow through the approved process. To test later,
 manually dispatch on main with mode `auth-only` and `CONFIRM`; a full
 deployment with mode `deploy` needs separate explicit approval and a current
-cost review. Do not put credentials in variables.
+cost review. Do not put permanent credentials in secrets or variables.
 
 ## IAM compatibility and unresolved blocker
 
@@ -156,9 +172,12 @@ Its full S3-success path remains tested only with mocked in-process HTTP
 responses, not a Dockerized S3 integration. Test containers were removed;
 no image was published.
 
-Git diff and targeted sensitive-pattern checks passed. The cleanup shell was
-also exercised locally with stubbed AWS/JQ calls for four cases: not attempted,
-ambiguous launch, verified STOPPED and failure to verify. This does not test
-real JQ semantics, launch/polling behavior or AWS retries. Actionlint does not
-prove shell, IAM or AWS API compatibility; no claims are made about live AWS
-authorization, real inference, GitHub workflow execution or remote cleanup.
+Git diff and targeted sensitive-pattern checks passed. Following the secret
+context hardening, actionlint, static secret-context and mask-order checks,
+and cleanup-shell checks with stubbed AWS/JQ calls passed. The cleanup checks
+cover not attempted, ambiguous launch, verified STOPPED and failure to verify.
+They do not test real JQ semantics, launch/polling behavior or AWS retries.
+The Python suite counts above predate the workflow-only security hardening;
+the suite was not rerun for that change. Actionlint does not prove shell, IAM
+or AWS API compatibility; no claims are made about live AWS authorization,
+real inference, GitHub workflow execution or remote cleanup.
