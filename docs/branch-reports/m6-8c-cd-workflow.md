@@ -1,10 +1,10 @@
 # M6.8c.2: manual CD workflow — implemented and locally validated
 
-The workflow is implemented and locally validated. No GitHub dispatch, AWS
-call, image publication, ECS registration or task execution was performed
-as part of its implementation. The operator later reported successful live
-OIDC authentication and task-definition registration; M6.8c.3 task launch
-and end-to-end deployment validation remain pending.
+The workflow was implemented and locally validated without AWS operations.
+The operator subsequently reported successful OIDC authentication and
+end-to-end temporary Fargate deployment. M6.8 is complete within that
+smoke-test scope; see the [closure report](m6-8d-cicd-closure.md) for the
+operator-supplied evidence and remaining limitations.
 
 ## Architecture
 
@@ -109,7 +109,7 @@ manually dispatch on main with mode `auth-only` and `CONFIRM`; a full
 deployment with mode `deploy` needs separate explicit approval and a current
 cost review. Do not put permanent credentials in secrets or variables.
 
-## IAM compatibility and unresolved blocker
+## IAM compatibility and validation boundary
 
 | Workflow operation | Existing role permission |
 | --- | --- |
@@ -121,15 +121,14 @@ cost review. Do not put permanent credentials in secrets or variables.
 | Read smoke result | Existing log-group/stream-scoped `logs:GetLogEvents`. |
 | Pass roles | The two permitted ECS roles, only to ECS tasks. |
 
-**Blocking uncertainty:** ECS RunTask has no direct `enable-ebs-volumes=false`
-request parameter. The workflow omits `volumeConfigurations`, but whether
-AWS supplies `ecs:enable-ebs-volumes=false` and the other fail-closed
-context keys for this exact request is unverified. Missing keys deny access.
-Explicit request fields do not prove IAM context population. Do not weaken
-IAM to make this work; review a separately authorized controlled test or
-policy simulation, recognizing simulator limitations. The operator reports
-that live GitHub OIDC role assumption succeeded; token claims were not
-independently inspected here.
+ECS RunTask has no direct `enable-ebs-volumes=false` request parameter; the
+workflow omits `volumeConfigurations`. The operator-reported successful
+deployment validates the IAM **positive path** for the request used in that
+run. It does not expose every evaluated context key or establish exhaustive
+negative-path enforcement. Missing keys in the configured conditions can deny
+access; do not weaken IAM without a separate security review. GitHub OIDC role
+assumption also succeeded according to the operator; token claims were not
+independently inspected during documentation closure.
 
 ## Failure recovery and cost
 
@@ -230,6 +229,8 @@ cover not attempted, ambiguous launch, verified STOPPED and failure to verify.
 They do not test real JQ semantics, launch/polling behavior or AWS retries.
 The Python suite counts above predate the workflow-only security hardening and
 RunTask diagnostics; the full suite was not rerun for those changes. Actionlint
-does not prove shell, IAM or AWS API compatibility. Apart from the operator's
-reported results above, live task authorization, real inference and remote
-cleanup remain unverified.
+does not prove shell, IAM or AWS API compatibility. The later operator-reported
+successful positive-path deployment and cleanup are recorded in the
+[closure report](m6-8d-cicd-closure.md); exhaustive negative-path IAM
+enforcement, real LLM inference and cleanup in all failure scenarios remain
+unverified.
