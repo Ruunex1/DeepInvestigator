@@ -174,25 +174,47 @@ historical files and their hashes remained unchanged; `git diff --check` and a
 targeted sensitive-data scan passed. No dependencies or production behavior were
 changed.
 
-## Remaining work before freeze
+## Frozen baseline publication and remaining work
 
-No v2 frozen baseline or publisher is implemented. A future explicitly invoked
-`scripts/freeze_native_mission_workflow_baseline.py` could accept two separate
-reports, require normalized equality, exact protocol/dataset versions and hashes,
-matching complete source fingerprints and expected configuration, reject stale
-or incompatible inputs and unsafe paths/aliases, and create only the fixed
-`evals/reports/mission_native_workflow_dev_v2_baseline.json` with exclusive
-creation. It should project synthetic case observations and metric counts into
-a sanitized artifact and refuse overwrites. An explicit operator publication
-approval and confirmation flag should be required, not inferred from elapsed time.
+The [frozen V2 development baseline](../../evals/reports/mission_native_workflow_dev_v2_baseline.json)
+was published after explicit operator approval. Its SHA-256 is
+`f04f11a9d92a3d02920dc5f3f6acbd0b20ca393dbf327f14356f76da0456feb3`.
+The separate
+`scripts/freeze_native_mission_workflow_baseline.py` verifies two independent
+reports, normalized equality, the exact clean evaluator revision, committed
+source fingerprints, dataset/protocol/configuration, case decisions and metric
+counts. It rejects unsafe input paths and aliases and uses exclusive creation at
+the fixed tracked baseline path. It hashes free-text evidence and identifiers in
+its projection. The CLI requires `--confirm-publication` and refuses to replace
+an existing baseline. A repeat publication was refused and its hash was unchanged.
 
-To avoid circular revision references, first review and commit the evaluator and
-dataset in a later authorized step. Run twice from a clean isolated checkout at
-that committed revision H, verify hashes and results, then request approval to
-publish. A separate later commit P can add the frozen artifact; its provenance
-names H as the evaluated source, not P. The present candidate is uncommitted:
-its recorded base `60f5cc577d8d45e875872b3e9e5fd0260293cab7` does not contain
-the new evaluator, and the report marks source dirty and fingerprints its inputs.
+Two reports were generated from a clean detached checkout of evaluator commit
+`bc6b94ae81cf5bfdb282547f577714c6b03c48ec`, using the existing locked
+environment with imports verified from that checkout. Their normalized results,
+case verdicts and metric counts match the tables above. The checkout was clean
+before and after; raw reports were retained under ignored
+`data/processed/m5-r2c-clean-evaluation/` before the temporary worktree was
+removed. Their reported source fingerprints were verified against that revision.
+
+The operator-approved publication command was:
+
+```powershell
+uv run python scripts/freeze_native_mission_workflow_baseline.py --run-a data/processed/m5-r2c-clean-evaluation/clean-run-01/mission_workflow.json --run-b data/processed/m5-r2c-clean-evaluation/clean-run-02/mission_workflow.json --confirm-publication
+```
+
+Preparation validation: publisher and native-evaluator focused tests passed
+36 tests with one platform symlink skip and one Starlette warning. The full
+offline suite passed 233 tests, three platform skips and two deprecation
+warnings. Hashes and deterministic checks do
+not provide cryptographic attestation that report files came from an honest
+runner; review and controlled report handling remain important.
+
+To avoid circular revision references, the evaluator and dataset were committed
+first and evaluated at the clean revision above. The publication commit adds the
+artifact, whose provenance names the evaluated revision, not that publication
+commit. PR integration remains pending. Earlier development runs recorded base
+`60f5cc577d8d45e875872b3e9e5fd0260293cab7` with dirty source and are not the
+clean-revision reports intended for publication.
 
 The local PDFs are tiny and synthetic, the result set is development-only, and
 the scorer does not measure entailment, factual accuracy or calibrated confidence.

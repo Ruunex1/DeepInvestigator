@@ -188,7 +188,10 @@ native results before application filtering. Run it into a fresh ignored
 directory with `uv run python scripts/run_native_mission_workflow_evaluation.py
 --output-dir data/processed/native-eval-01`. The historical M5-R1 baseline is
 unchanged. See the [M5-R2c report](docs/branch-reports/m5-r2c-native-workflow-evaluation.md)
-for scoring rules and limitations; M5 remains incomplete.
+and [frozen native V2 baseline](evals/reports/mission_native_workflow_dev_v2_baseline.json)
+for scoring rules and limitations. The historical V1 benchmark remains separate;
+structural citation validation does not establish semantic grounding or live-model
+performance. M5 remains incomplete.
 
 ## PDF-backed manual benchmark
 
