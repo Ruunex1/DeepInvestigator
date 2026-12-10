@@ -89,7 +89,8 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
 - [x] M5-R2a: expose bounded search on the default mission registry using the shared index.
 - [x] M5-R2b: propagate native document evidence and structurally verify citations;
   local hardening tests cover atomic conflict handling and persistence (awaiting review).
-- [ ] M5-R2c: implement the separately versioned populated-index evaluation protocol.
+- [-] M5-R2c: native populated-index development evaluation and independent
+  oracle audit implemented; baseline freeze and protocol acceptance await review.
 - [ ] Complete broader held-out, semantic-grounding, multimodal and reliability evaluation.
 
 - [x] Create a versioned reference set of 20–30 missions, including ambiguity, missing evidence, failures, and injection attempts.
