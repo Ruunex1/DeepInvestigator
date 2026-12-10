@@ -71,3 +71,9 @@ class ToolRegistry:
                 error="Requested tool is not registered",
             )
         return tool.execute(call.arguments)
+
+    def is_document_search(self, call: ToolCall) -> bool:
+        """Only the native document-search implementation can yield document evidence."""
+        from deepinvestigator.tools.documents import SearchDocumentsTool
+
+        return type(self._tools.get(call.name)) is SearchDocumentsTool
