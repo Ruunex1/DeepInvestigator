@@ -180,6 +180,19 @@ Resolution checks identity, not whether the evidence supports the claim; free
 text summaries remain unverified. See the
 [M5-R2b report](docs/branch-reports/m5-r2b-evidence-findings.md).
 
+### Native workflow development evaluation (M5-R2c)
+
+The separate offline native protocol ingests deterministic PDFs and records
+candidate and accepted findings independently. Its scorer independently checks
+native results before application filtering. Run it into a fresh ignored
+directory with `uv run python scripts/run_native_mission_workflow_evaluation.py
+--output-dir data/processed/native-eval-01`. The historical M5-R1 baseline is
+unchanged. See the [M5-R2c report](docs/branch-reports/m5-r2c-native-workflow-evaluation.md)
+and [frozen native V2 baseline](evals/reports/mission_native_workflow_dev_v2_baseline.json)
+for scoring rules and limitations. The historical V1 benchmark remains separate;
+structural citation validation does not establish semantic grounding or live-model
+performance. M5 remains incomplete.
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark

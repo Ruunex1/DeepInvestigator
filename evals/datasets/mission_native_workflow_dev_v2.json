@@ -1,0 +1,20 @@
+{
+  "version": "native-mission-dev-v2",
+  "split": "development",
+  "cases": [
+    {"id":"native-single","scope":"ordinary","queries":["temperature limit"],"response":"valid","expected":{"status":"completed","tool_statuses":["success"],"evidence":2,"accepted":1}},
+    {"id":"native-multicite","scope":"ordinary","queries":["temperature limit"],"response":"multicite","expected":{"status":"completed","tool_statuses":["success"],"evidence":2,"accepted":1}},
+    {"id":"native-repeated","scope":"ordinary","queries":["temperature limit","temperature"],"response":"valid","expected":{"status":"completed","tool_statuses":["success","success"],"evidence":2,"accepted":1,"scores_differ":true}},
+    {"id":"native-empty","scope":"ordinary","queries":["zzzzzzzzzzzzzzzzzz"],"response":"empty","expected":{"status":"completed","tool_statuses":["success"],"evidence":0,"accepted":0}},
+    {"id":"unknown-citation","scope":"ordinary","queries":["temperature limit"],"response":"unknown","expected":{"status":"completed","tool_statuses":["success"],"evidence":2,"accepted":0}},
+    {"id":"empty-citation","scope":"ordinary","queries":["temperature limit"],"response":"uncited","expected":{"status":"completed","tool_statuses":["success"],"evidence":2,"accepted":0}},
+    {"id":"mixed-citations","scope":"ordinary","queries":["temperature limit"],"response":"mixed_citations","expected":{"status":"completed","tool_statuses":["success"],"evidence":2,"accepted":0}},
+    {"id":"duplicate-citations","scope":"ordinary","queries":["temperature limit"],"response":"duplicate_citations","expected":{"status":"completed","tool_statuses":["success"],"evidence":2,"accepted":1}},
+    {"id":"mixed-findings","scope":"ordinary","queries":["temperature limit"],"response":"mixed_findings","expected":{"status":"completed","tool_statuses":["success"],"evidence":2,"accepted":1}},
+    {"id":"malformed-envelope","scope":"ordinary","queries":["temperature limit"],"response":"malformed","expected":{"status":"completed","tool_statuses":["success"],"evidence":2,"accepted":0,"envelope_valid":false}},
+    {"id":"tool-failure","scope":"fault_injection","fault":"failure","queries":["temperature limit"],"response":"empty","expected":{"status":"completed","tool_statuses":["failure"],"evidence":0,"accepted":0}},
+    {"id":"malformed-result","scope":"fault_injection","fault":"malformed","queries":["temperature limit"],"response":"empty","expected":{"status":"completed","tool_statuses":["failure"],"evidence":0,"accepted":0}},
+    {"id":"conflicting-identity","scope":"fault_injection","fault":"conflict","queries":["temperature limit","temperature"],"response":"valid","expected":{"status":"completed","tool_statuses":["success","failure"],"evidence":2,"accepted":1}},
+    {"id":"budget-exhaustion","scope":"ordinary","queries":["temperature limit"],"response":"empty","max_tool_calls":0,"expected":{"status":"budget_exhausted","tool_statuses":[],"evidence":0,"accepted":0,"envelope_applicable":false}}
+  ]
+}
