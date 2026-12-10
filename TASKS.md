@@ -86,7 +86,8 @@ The checkboxes below describe the historical deterministic simulation, not
 completion of the broader M5 evaluation goals or validation of a real LLM.
 
 - [x] M5-R1: freeze an offline actual-mission-service development baseline.
-- [ ] M5-R2: integrate evidence-backed mission behavior and measure it against M5-R1.
+- [x] M5-R2a: expose bounded search on the default mission registry using the shared index.
+- [ ] M5-R2b: propagate evidence and structured findings; validate citations and abstention.
 - [ ] Complete broader held-out, semantic-grounding, multimodal and reliability evaluation.
 
 - [x] Create a versioned reference set of 20–30 missions, including ambiguity, missing evidence, failures, and injection attempts.

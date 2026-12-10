@@ -161,6 +161,16 @@ See the [M5-R1 report](docs/branch-reports/m5-r1-mission-evaluation.md) for
 the frozen results, provenance, explicit baseline-publication procedure and
 limitations. M5 as a whole remains in progress.
 
+### Mission document search (M5-R2a)
+
+The default mission registry now exposes read-only `search_documents` alongside
+`echo_objective`. The tool and document endpoints share the same in-memory index;
+upload a text PDF through `POST /v1/documents` before a model requests search.
+The default mock continues to call echo rather than choose search. Search results
+are passed to the provider as untrusted tool data, but are not yet propagated
+into mission evidence or structured findings. See the
+[M5-R2a report](docs/branch-reports/m5-r2a-retrieval-tool.md).
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark
