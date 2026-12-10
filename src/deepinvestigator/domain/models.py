@@ -64,6 +64,11 @@ class Evidence(BaseModel):
     id: str
     source: str
     content: str
+    document_id: str | None = None
+    page_number: int | None = None
+    filename: str | None = None
+    source_reference: str | None = None
+    retrieval_score: float | None = None
 
 
 class Finding(BaseModel):

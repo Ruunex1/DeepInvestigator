@@ -171,6 +171,15 @@ are passed to the provider as untrusted tool data, but are not yet propagated
 into mission evidence or structured findings. See the
 [M5-R2a report](docs/branch-reports/m5-r2a-retrieval-tool.md).
 
+Mission document-search results can now be collected as structured evidence.
+Each result batch is validated atomically; malformed or conflicting evidence
+returns a sanitized tool failure without changing previously accepted evidence.
+When a provider returns a JSON object with a `findings` array, the workflow
+retains only findings with nonempty citations resolving to mission evidence.
+Resolution checks identity, not whether the evidence supports the claim; free
+text summaries remain unverified. See the
+[M5-R2b report](docs/branch-reports/m5-r2b-evidence-findings.md).
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark

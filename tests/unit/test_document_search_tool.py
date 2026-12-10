@@ -183,7 +183,7 @@ def test_api_ingestion_and_default_mission_share_index(
     passage = mission["tool_results"][0]["output"]["passages"][0]
     assert passage["document_id"] == document_id
     assert passage["page_number"] == 1
-    assert mission["evidence"] == []
+    assert mission["evidence"][0]["id"] == passage["evidence_id"]
     assert "untrusted data" in provider.requests[0].messages[0].content
     delivered = provider.requests[1].messages[-1]
     assert delivered.tool_call_id == "search-1"
