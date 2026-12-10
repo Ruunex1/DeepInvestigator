@@ -30,6 +30,7 @@ from deepinvestigator.storage.models import (
     DocumentStorageError,
     StoredDocument,
 )
+from deepinvestigator.tools.documents import SearchDocumentsTool
 from deepinvestigator.tools.registry import EchoObjectiveTool, ToolRegistry
 
 
@@ -40,12 +41,12 @@ def create_app(
 ) -> FastAPI:
     """Construct an API with an injected service or safe deterministic defaults."""
     settings = LLMSettings.from_environment()
+    retrieval = retrieval_service or RetrievalService()
     mission_service = service or MissionService(
         provider=create_llm_provider(settings),
-        tools=ToolRegistry([EchoObjectiveTool()]),
+        tools=ToolRegistry([EchoObjectiveTool(), SearchDocumentsTool(retrieval)]),
         model=settings.model_id,
     )
-    retrieval = retrieval_service or RetrievalService()
     storage = document_storage or create_document_storage()
 
     @asynccontextmanager
