@@ -145,6 +145,22 @@ read the scoring rules and limitations in
 [m5_baseline_report.md](evals/reports/m5_baseline_report.md). No external model,
 network request, or paid inference is used.
 
+### Actual mission workflow development baseline (M5-R1)
+
+The separate [M5-R1 baseline](evals/reports/mission_workflow_dev_v1_baseline.json)
+measures the real mission service with deterministic scripted providers. It
+distinguishes the default app registry from evaluation-only fixture and real
+retrieval adapters; it does not measure live-model reasoning. Run it into a
+fresh ignored directory:
+
+```powershell
+uv run python scripts/run_mission_workflow_evaluation.py --output-dir data/processed/mission-workflow-run-01
+```
+
+See the [M5-R1 report](docs/branch-reports/m5-r1-mission-evaluation.md) for
+the frozen results, provenance, explicit baseline-publication procedure and
+limitations. M5 as a whole remains in progress.
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark

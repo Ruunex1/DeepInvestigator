@@ -10,10 +10,13 @@ status, evidence, and next actions here whenever I work on the repository.
 - `[x]` Complete (with verification noted)
 - `[!]` Blocked (with the reason noted)
 
-## Current focus — M6 groundwork: controlled S3 document access
+## Current focus — M5 evaluation and reliability
 
-Goal: add a controlled, local-first S3 document-storage alternative without
-provisioning infrastructure or requiring permanent AWS credentials.
+M5-R1 freezes a deterministic development baseline of the actual mission
+workflow. M5 remains incomplete; M5-R2 should address evidence integration and
+grounding after review. See the [M5-R1 report](docs/branch-reports/m5-r1-mission-evaluation.md).
+
+## M0 — Bootstrap
 
 - [x] Inspect the existing repository and preserve any user-owned changes.
 - [x] Initialize Python 3.12 packaging with `uv` and commit the lockfile.
@@ -78,6 +81,13 @@ provisioning infrastructure or requiring permanent AWS credentials.
 - [x] Test that reports do not claim coverage beyond the analyzed image or video segments.
 
 ## M5 — Evaluation and reproducibility
+
+The checkboxes below describe the historical deterministic simulation, not
+completion of the broader M5 evaluation goals or validation of a real LLM.
+
+- [x] M5-R1: freeze an offline actual-mission-service development baseline.
+- [ ] M5-R2: integrate evidence-backed mission behavior and measure it against M5-R1.
+- [ ] Complete broader held-out, semantic-grounding, multimodal and reliability evaluation.
 
 - [x] Create a versioned reference set of 20–30 missions, including ambiguity, missing evidence, failures, and injection attempts.
 - [x] Define scoring rules and denominators for task success, citations, unsupported claims, tool success, latency, tokens, and estimated cost.
