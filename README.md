@@ -193,6 +193,16 @@ for scoring rules and limitations. The historical V1 benchmark remains separate;
 structural citation validation does not establish semantic grounding or live-model
 performance. M5 remains incomplete.
 
+### Semantic grounding design (M5-R3a)
+
+The provider-independent semantic-verification contract and 36-case synthetic
+development dataset are specified in the
+[M5-R3a report](docs/branch-reports/m5-r3a-semantic-grounding.md). They are not
+connected to mission execution and contain no measured verifier performance.
+Structural citation resolution remains distinct from semantic support. Conditional
+semantic metrics are reported alongside coverage and end-to-end reliability so
+operational failures cannot silently disappear from the denominator.
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark
