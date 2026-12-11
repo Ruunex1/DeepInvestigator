@@ -88,9 +88,14 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
 - [x] M5-R1: freeze an offline actual-mission-service development baseline.
 - [x] M5-R2a: expose bounded search on the default mission registry using the shared index.
 - [x] M5-R2b: propagate native document evidence and structurally verify citations;
-  local hardening tests cover atomic conflict handling and persistence (awaiting review).
+  local hardening tests cover atomic conflict handling and persistence.
 - [x] M5-R2c: native populated-index deterministic evaluation and V2 baseline
-  publication completed; PR integration remains pending.
+  publication completed and integrated through PR #10.
+- [x] M5-R3a: semantic-verifier contract, development cases and reliability
+  metrics implemented; annotations and future verifier behavior require independent review.
+- [ ] M5-R3b: evaluate a selected local verifier against independently reviewed cases.
+- [ ] Investigate pytest closed-stream logging anomaly observed in CI; the captured
+  stdout handler is a hypothesis, not a confirmed root cause.
 - [ ] Complete broader held-out, semantic-grounding, multimodal and reliability evaluation.
 
 - [x] Create a versioned reference set of 20–30 missions, including ambiguity, missing evidence, failures, and injection attempts.

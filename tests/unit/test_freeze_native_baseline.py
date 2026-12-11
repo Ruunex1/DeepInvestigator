@@ -28,9 +28,15 @@ def publisher():
 def reports(publisher) -> tuple[dict[str, Any], dict[str, Any]]:
     # Synthetic test provenance; generated case data still traverses the actual native workflow.
     first, second = run(), run()
+    revision_inputs = set(publisher._revision_inputs(Path.cwd()))
     for report in (first, second):
         report["provenance"]["base_revision"] = publisher.REVISION
         report["provenance"]["source_dirty"] = False
+        report["provenance"]["source_sha256"] = {
+            path: digest
+            for path, digest in report["provenance"]["source_sha256"].items()
+            if path in revision_inputs
+        }
     return first, second
 
 
@@ -44,6 +50,7 @@ def test_valid_reports_verify_independent_cases(publisher, reports) -> None:
     [
         "different",
         "fingerprint",
+        "extra_source",
         "dirty",
         "revision",
         "protocol",
@@ -61,6 +68,9 @@ def test_invalid_reports_are_rejected(publisher, reports, mutation: str) -> None
     elif mutation == "fingerprint":
         for report in (first, second):
             report["provenance"]["source_sha256"][publisher.DATASET] = "0" * 64
+    elif mutation == "extra_source":
+        for report in (first, second):
+            report["provenance"]["source_sha256"]["unexpected.py"] = "0" * 64
     elif mutation == "dirty":
         for report in (first, second):
             report["provenance"]["source_dirty"] = True
