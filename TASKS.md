@@ -102,6 +102,10 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
 - [x] M5-R3b.2b: implemented the optional CPU MiniLM verifier and ran one
   36-case development evaluation. See the [branch report](docs/branch-reports/m5-r3b2b-minilm-nli.md).
   MiniLM is not promoted: unsafe acceptance increased from 0/24 to 1/24.
+- [x] M5-R3b.3: implemented the optional pinned DeBERTa CPU verifier and ran one
+  36-case development comparison. See the [branch report](docs/branch-reports/m5-r3b3-deberta-nli.md).
+  DeBERTa ties MiniLM at 27/36 correct and 1/24 unsafe acceptances; neither is
+  promoted, and the held-out split remains untouched.
 - [ ] M5-R3b: evaluate a selected local verifier against independently reviewed cases.
 - [ ] Investigate pytest closed-stream logging anomaly observed in CI; the captured
   stdout handler is a hypothesis, not a confirmed root cause.

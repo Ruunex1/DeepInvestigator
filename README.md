@@ -255,6 +255,38 @@ development accuracy **and a new unsafe acceptance**; MiniLM is not a
 production verifier or a held-out result. CI and the default image do not
 select the neural extra.
 
+### Optional CPU DeBERTa comparison (M5-R3b.3)
+
+The second neural backend is an opt-in development experiment, not a mission
+backend. Require at least 5 GiB available RAM and 5 GiB free disk before
+acquisition or inference. The existing locked `semantic-nli` extra is sufficient:
+the pinned fast tokenizer loads without SentencePiece. Download only these five
+files from the immutable revision into the ignored snapshot, then run one fresh
+process with offline loading:
+
+```powershell
+uv sync --locked --extra semantic-nli
+$revision = '6c749ce3425cd33b46d187e45b92bbf96ee12ec7'
+$snapshot = "data/processed/model-cache/deberta-nli/$revision"
+New-Item -ItemType Directory -Force $snapshot | Out-Null
+foreach ($file in 'config.json','tokenizer.json','tokenizer_config.json','special_tokens_map.json','model.safetensors') {
+    curl.exe --fail --location --output "$snapshot/$file" "https://huggingface.co/cross-encoder/nli-deberta-v3-base/resolve/$revision/$file"
+    if ($LASTEXITCODE -ne 0) { throw "Download failed: $file" }
+}
+$env:HF_HUB_OFFLINE = '1'
+$env:TRANSFORMERS_OFFLINE = '1'
+$env:TOKENIZERS_PARALLELISM = 'false'
+uv run --no-sync python scripts/run_semantic_development_evaluation.py --backend deberta --snapshot $snapshot --threads 4 --output-dir data/processed/deberta-dev-new
+```
+
+The loader verifies revision-specific metadata blob IDs and the safetensors
+SHA-256 before use. It enforces CPU FP32, fast tokenizer, architecture, label
+mapping, 512-token pair limit and four threads; no fallback or truncation occurs.
+The [comparison report](docs/branch-reports/m5-r3b3-deberta-nli.md) records the
+first 36-case run: DeBERTa tied MiniLM at 27/36 correct and 1/24 unsafe
+acceptances, with different errors. Rules remain the default. Neither neural
+backend is calibrated or production-ready.
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark
