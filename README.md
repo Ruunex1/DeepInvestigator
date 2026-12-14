@@ -203,6 +203,20 @@ Structural citation resolution remains distinct from semantic support. Condition
 semantic metrics are reported alongside coverage and end-to-end reliability so
 operational failures cannot silently disappear from the denominator.
 
+### Semantic rule baseline (M5-R3b.1)
+
+The development-only rule baseline and provisional, untested held-out candidate
+are described in the [M5-R3b.1 report](docs/branch-reports/m5-r3b1-semantic-baseline.md).
+To run the development set into a fresh ignored directory:
+
+```powershell
+uv run python scripts/run_semantic_development_evaluation.py --output-dir data/processed/semantic-dev-run
+```
+
+This is not integrated into mission execution or evidence of production-quality
+semantic verification. The held-out candidate is provisional and must not be
+used for tuning before independent review and a separate evaluation agreement.
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark
