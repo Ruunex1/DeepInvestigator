@@ -92,9 +92,13 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
 - [x] M5-R2c: native populated-index deterministic evaluation and V2 baseline
   publication completed and integrated through PR #10.
 - [x] M5-R3a: semantic-verifier contract, development cases and reliability
-  metrics implemented; annotations and future verifier behavior require independent review.
-- [-] M5-R3b.1: input-dependent rule baseline and provisional held-out candidate;
-  independent annotation review and held-out freezing remain outstanding.
+  metrics implemented; annotations and future verifier behavior require review.
+- [x] M5-R3b.1: development-only input-dependent rule baseline implemented; no
+  held-out performance is claimed.
+- [x] M5-R3b.2a: reviewed and froze the synthetic held-out dataset for
+  experimental use; annotation review was not independent human review and no
+  held-out evaluation was performed. See the review report for hash, mapping,
+  class distribution, loader limitation, and evaluation restrictions.
 - [ ] M5-R3b: evaluate a selected local verifier against independently reviewed cases.
 - [ ] Investigate pytest closed-stream logging anomaly observed in CI; the captured
   stdout handler is a hypothesis, not a confirmed root cause.
