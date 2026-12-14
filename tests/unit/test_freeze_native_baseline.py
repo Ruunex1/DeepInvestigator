@@ -6,11 +6,8 @@ import os
 import subprocess
 from copy import deepcopy
 from pathlib import Path
-from typing import Any
 
 import pytest
-
-from deepinvestigator.evaluation.native_workflow import run
 
 
 @pytest.fixture(scope="module")
@@ -25,24 +22,57 @@ def publisher():
 
 
 @pytest.fixture(scope="module")
-def reports(publisher) -> tuple[dict[str, Any], dict[str, Any]]:
-    # Synthetic test provenance; generated case data still traverses the actual native workflow.
-    first, second = run(), run()
-    revision_inputs = set(publisher._revision_inputs(Path.cwd()))
-    for report in (first, second):
-        report["provenance"]["base_revision"] = publisher.REVISION
-        report["provenance"]["source_dirty"] = False
-        report["provenance"]["source_sha256"] = {
-            path: digest
-            for path, digest in report["provenance"]["source_sha256"].items()
-            if path in revision_inputs
-        }
-    return first, second
+def historical_root(publisher, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    source = Path.cwd()
+    root = tmp_path_factory.mktemp("historical-publisher") / "checkout"
+    # Share local Git objects; do not use the network or change the calling checkout.
+    publisher._git(source, "clone", "--shared", "--no-checkout", str(source), str(root))
+    publisher._git(root, "-c", "core.autocrlf=false", "checkout", "--detach", publisher.REVISION)
+    return root
 
 
-def test_valid_reports_verify_independent_cases(publisher, reports) -> None:
+@pytest.fixture(scope="module")
+def reports(publisher, historical_root: Path):
+    evaluator = historical_root / "src/deepinvestigator/evaluation/native_workflow.py"
+    spec = importlib.util.spec_from_file_location("historical_native_workflow", evaluator)
+    assert spec is not None and spec.loader is not None
+    historical = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(historical)
+    with pytest.MonkeyPatch.context() as patch:
+        # Route the publisher to the historical evaluator, not a forged module path.
+        for name in ("aggregate_metrics", "normalize", "score"):
+            patch.setattr(publisher, name, getattr(historical, name))
+        patch.setattr(publisher, "native_workflow", historical)
+        with pytest.MonkeyPatch.context() as cwd:
+            cwd.chdir(historical_root)
+            first, second = historical.run(), historical.run()
+        yield first, second
+
+
+def test_valid_reports_verify_independent_cases(publisher, reports, historical_root: Path) -> None:
     first, second = reports
-    assert publisher.verify_reports(first, second, Path.cwd()) is first
+    assert publisher.verify_reports(first, second, historical_root) is first
+
+
+def test_current_manifest_fingerprint_is_rejected(
+    publisher, reports, historical_root: Path
+) -> None:
+    first, second = deepcopy(reports)
+    manifest = historical_root / "pyproject.toml"
+    historical = manifest.read_bytes()
+    changed = historical + b"\n# Simulated later dependency manifest\n"
+    for report in (first, second):
+        report["provenance"]["source_sha256"]["pyproject.toml"] = publisher._digest(changed)
+    with pytest.raises(ValueError, match="Source fingerprint does not match"):
+        publisher.verify_reports(first, second, historical_root)
+
+    # Even correct report fingerprints must not authorize a changed checkout.
+    try:
+        manifest.write_bytes(changed)
+        with pytest.raises(ValueError, match="Malformed or unverifiable evaluation report"):
+            publisher.verify_reports(*reports, historical_root)
+    finally:
+        manifest.write_bytes(historical)
 
 
 @pytest.mark.parametrize(
@@ -61,7 +91,9 @@ def test_valid_reports_verify_independent_cases(publisher, reports) -> None:
         "duplicated_run",
     ],
 )
-def test_invalid_reports_are_rejected(publisher, reports, mutation: str) -> None:
+def test_invalid_reports_are_rejected(
+    publisher, reports, mutation: str, historical_root: Path
+) -> None:
     first, second = deepcopy(reports)
     if mutation == "different":
         second["results"][0]["status"] = "failed"
@@ -95,7 +127,7 @@ def test_invalid_reports_are_rejected(publisher, reports, mutation: str) -> None
     else:
         second = deepcopy(first)
     with pytest.raises(ValueError):
-        publisher.verify_reports(first, second, Path.cwd())
+        publisher.verify_reports(first, second, historical_root)
 
 
 def test_publication_requires_approval_and_never_overwrites(

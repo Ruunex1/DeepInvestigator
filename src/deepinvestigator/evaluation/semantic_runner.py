@@ -79,6 +79,7 @@ def evaluate(
                 "predicted": predicted,
                 "verification_status": result.status.value,
                 "relevant_evidence_ids": list(result.relevant_evidence_ids),
+                "diagnostic": result.diagnostic,
                 "latency_ms": elapsed,
             }
         )
@@ -94,7 +95,13 @@ def evaluate(
     }
 
 
-def run_development(path: Path, verifier: SemanticVerifier, *, backend_id: str) -> dict[str, Any]:
+def run_development(
+    path: Path,
+    verifier: SemanticVerifier,
+    *,
+    backend_id: str,
+    configuration: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     raw = path.read_bytes()
     # Dataset contract permits only the development split; never run candidate held-out here.
     module = inspect.getmodule(type(verifier))
@@ -110,6 +117,7 @@ def run_development(path: Path, verifier: SemanticVerifier, *, backend_id: str) 
         backend_id=backend_id,
         dataset_sha256=hashlib.sha256(raw).hexdigest(),
         configuration={
+            **(configuration or {}),
             "verifier_version": backend_id,
             "verifier_source_sha256": source_hash,
             "runner_source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
