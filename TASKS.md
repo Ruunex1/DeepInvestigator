@@ -93,6 +93,8 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
   publication completed and integrated through PR #10.
 - [x] M5-R3a: semantic-verifier contract, development cases and reliability
   metrics implemented; annotations and future verifier behavior require independent review.
+- [-] M5-R3b.1: input-dependent rule baseline and provisional held-out candidate;
+  independent annotation review and held-out freezing remain outstanding.
 - [ ] M5-R3b: evaluate a selected local verifier against independently reviewed cases.
 - [ ] Investigate pytest closed-stream logging anomaly observed in CI; the captured
   stdout handler is a hypothesis, not a confirmed root cause.
