@@ -1,4 +1,4 @@
-"""Local-only MiniLM loading and conservative, independent NLI pair scoring."""
+"""Local-only NLI loading and conservative, independent pair scoring."""
 
 import hashlib
 import importlib
@@ -104,10 +104,12 @@ class MiniLMLoadError(RuntimeError):
         self.status = status
 
 
-def _fingerprint_snapshot(snapshot: Path) -> dict[str, str]:
+def _fingerprint_pinned_snapshot(
+    snapshot: Path, metadata_blobs: dict[str, str], weight_sha256: str, model_name: str
+) -> dict[str, str]:
     fingerprints = {}
     try:
-        for filename, expected in METADATA_BLOBS.items():
+        for filename, expected in metadata_blobs.items():
             contents = (snapshot / filename).read_bytes()
             header = f"blob {len(contents)}\0".encode()
             if hashlib.sha1(header + contents, usedforsecurity=False).hexdigest() != expected:
@@ -117,10 +119,14 @@ def _fingerprint_snapshot(snapshot: Path) -> dict[str, str]:
             fingerprint = hashlib.file_digest(weights, "sha256").hexdigest()
     except FileNotFoundError as exc:
         raise MiniLMLoadError(VerificationStatus.UNAVAILABLE, "Incomplete local snapshot.") from exc
-    if fingerprint != WEIGHT_SHA256:
-        raise MiniLMLoadError(VerificationStatus.ERROR, "MiniLM weight SHA-256 mismatch.")
+    if fingerprint != weight_sha256:
+        raise MiniLMLoadError(VerificationStatus.ERROR, f"{model_name} weight SHA-256 mismatch.")
     fingerprints["model.safetensors"] = fingerprint
     return fingerprints
+
+
+def _fingerprint_snapshot(snapshot: Path) -> dict[str, str]:
+    return _fingerprint_pinned_snapshot(snapshot, METADATA_BLOBS, WEIGHT_SHA256, "MiniLM")
 
 
 def _score_torch_pair(
@@ -136,10 +142,22 @@ def _score_torch_pair(
         return tuple(float(value) for value in logits[0].tolist())
 
 
-def load_minilm(snapshot: Path, *, threads: int) -> tuple[MiniLMVerifier, dict[str, Any]]:
-    """Load once per evaluation process; thread settings apply process-wide."""
+def _load_nli(
+    snapshot: Path,
+    *,
+    threads: int,
+    verifier_type: type[MiniLMVerifier],
+    fingerprint: Callable[[Path], dict[str, str]],
+    model_id: str,
+    revision: str,
+    labels: dict[int, str],
+    model_name: str,
+    architecture: str | None = None,
+    parameters: int | None = None,
+) -> tuple[MiniLMVerifier, dict[str, Any]]:
+    """Load one pinned CPU model per evaluation process; no network or remote code."""
     try:
-        fingerprints = _fingerprint_snapshot(snapshot)
+        fingerprints = fingerprint(snapshot)
         torch: Any = importlib.import_module("torch")
         transformers: Any = importlib.import_module("transformers")
         if torch.backends.cuda.is_built() or torch.version.hip is not None:
@@ -151,9 +169,15 @@ def load_minilm(snapshot: Path, *, threads: int) -> tuple[MiniLMVerifier, dict[s
         model = transformers.AutoModelForSequenceClassification.from_pretrained(
             snapshot, use_safetensors=True, dtype=torch.float32, **options
         )
-        if model.config.id2label != LABELS or tokenizer.model_max_length != MAX_TOKENS:
+        if (
+            not getattr(tokenizer, "is_fast", True)
+            or model.config.id2label != labels
+            or tokenizer.model_max_length != MAX_TOKENS
+            or (architecture is not None and model.config.architectures != [architecture])
+            or (parameters is not None and model.num_parameters() != parameters)
+        ):
             raise MiniLMLoadError(
-                VerificationStatus.ERROR, "Unexpected label mapping or input limit."
+                VerificationStatus.ERROR, "Unexpected model, label mapping, or input limit."
             )
         model.to(device="cpu", dtype=torch.float32).eval()
     except MiniLMLoadError:
@@ -164,15 +188,15 @@ def load_minilm(snapshot: Path, *, threads: int) -> tuple[MiniLMVerifier, dict[s
         ) from exc
     except Exception as exc:
         raise MiniLMLoadError(
-            VerificationStatus.ERROR, "Could not load the local MiniLM model."
+            VerificationStatus.ERROR, f"Could not load the local {model_name} model."
         ) from exc
 
     def score(premise: str, hypothesis: str) -> Sequence[float] | None:
         return _score_torch_pair(tokenizer, model, torch, premise, hypothesis)
 
-    return MiniLMVerifier(score), {
-        "model_id": MODEL_ID,
-        "revision": REVISION,
+    return verifier_type(score), {
+        "model_id": model_id,
+        "revision": revision,
         "artifact_sha256": fingerprints,
         "versions": {
             package: version(package)
@@ -186,7 +210,22 @@ def load_minilm(snapshot: Path, *, threads: int) -> tuple[MiniLMVerifier, dict[s
         "max_pair_tokens": MAX_TOKENS,
         "min_top_score": MIN_SCORE,
         "min_margin": MIN_MARGIN,
-        "label_mapping": LABELS,
+        "label_mapping": labels,
+        **({"architecture": architecture, "parameter_count": parameters} if architecture else {}),
         "truncation_policy": "abstain_if_any_pair_exceeds_limit",
         "aggregation": "independent_pairs_abstain_on_qualifying_conflict",
     }
+
+
+def load_minilm(snapshot: Path, *, threads: int) -> tuple[MiniLMVerifier, dict[str, Any]]:
+    """Preserved MiniLM entry point and configuration."""
+    return _load_nli(
+        snapshot,
+        threads=threads,
+        verifier_type=MiniLMVerifier,
+        fingerprint=_fingerprint_snapshot,
+        model_id=MODEL_ID,
+        revision=REVISION,
+        labels=LABELS,
+        model_name="MiniLM",
+    )
