@@ -225,6 +225,36 @@ independent human annotation review, and shares reasoning patterns with
 development cases. Do not use it for tuning; use it only in a separately
 specified held-out experiment. The existing dataset loader is development-only.
 
+### Optional CPU MiniLM benchmark (M5-R3b.2b)
+
+The rule verifier remains the default. For the opt-in development-only MiniLM
+benchmark, use at least 4 GiB available RAM and 5 GiB free disk. Acquire only
+the five pinned files shown below; runtime verifies their fingerprints and
+loads locally with remote custom code disabled.
+
+```powershell
+uv sync --locked --extra semantic-nli
+$revision = 'b95119ce93d3e065de6214e38cd4a97b0f2f2c6d'
+$snapshot = "data/processed/model-cache/minilm-nli/$revision"
+New-Item -ItemType Directory -Force $snapshot | Out-Null
+foreach ($file in 'config.json','tokenizer.json','tokenizer_config.json','special_tokens_map.json','model.safetensors') {
+    curl.exe --fail --location --output "$snapshot/$file" "https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768/resolve/$revision/$file"
+    if ($LASTEXITCODE -ne 0) { throw "Download failed: $file" }
+}
+$env:HF_HUB_OFFLINE = '1'
+$env:TRANSFORMERS_OFFLINE = '1'
+$env:TOKENIZERS_PARALLELISM = 'false'
+uv run --no-sync python scripts/run_semantic_development_evaluation.py --backend minilm --snapshot $snapshot --threads 4 --output-dir data/processed/minilm-dev-new
+```
+
+Independent evidence/claim pairs cannot establish conclusions requiring
+multiple passages. The verifier abstains on qualifying conflict or an
+over-limit pair, and scores are not calibrated confidence. The
+[first-run report](docs/branch-reports/m5-r3b2b-minilm-nli.md) documents higher
+development accuracy **and a new unsafe acceptance**; MiniLM is not a
+production verifier or a held-out result. CI and the default image do not
+select the neural extra.
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark

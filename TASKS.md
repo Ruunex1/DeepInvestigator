@@ -99,6 +99,9 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
   experimental use; annotation review was not independent human review and no
   held-out evaluation was performed. See the review report for hash, mapping,
   class distribution, loader limitation, and evaluation restrictions.
+- [x] M5-R3b.2b: implemented the optional CPU MiniLM verifier and ran one
+  36-case development evaluation. See the [branch report](docs/branch-reports/m5-r3b2b-minilm-nli.md).
+  MiniLM is not promoted: unsafe acceptance increased from 0/24 to 1/24.
 - [ ] M5-R3b: evaluate a selected local verifier against independently reviewed cases.
 - [ ] Investigate pytest closed-stream logging anomaly observed in CI; the captured
   stdout handler is a hypothesis, not a confirmed root cause.
