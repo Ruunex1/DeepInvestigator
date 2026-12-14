@@ -205,8 +205,14 @@ operational failures cannot silently disappear from the denominator.
 
 ### Semantic rule baseline (M5-R3b.1)
 
-The development-only rule baseline and provisional, untested held-out candidate
-are described in the [M5-R3b.1 report](docs/branch-reports/m5-r3b1-semantic-baseline.md).
+The development-only rule baseline is described in the
+[M5-R3b.1 report](docs/branch-reports/m5-r3b1-semantic-baseline.md). The
+reviewed synthetic held-out dataset is frozen for experimental evaluation at
+[`evals/datasets/semantic_grounding_heldout_reviewed_provisional_v1.json`](evals/datasets/semantic_grounding_heldout_reviewed_provisional_v1.json);
+see its [review report](evals/reports/semantic_grounding_heldout_review_v1.md)
+for the SHA-256, class distribution, case-ID mapping, and evaluation
+restrictions. It is not a benchmark result: no held-out evaluation has been
+performed.
 To run the development set into a fresh ignored directory:
 
 ```powershell
@@ -214,8 +220,10 @@ uv run python scripts/run_semantic_development_evaluation.py --output-dir data/p
 ```
 
 This is not integrated into mission execution or evidence of production-quality
-semantic verification. The held-out candidate is provisional and must not be
-used for tuning before independent review and a separate evaluation agreement.
+semantic verification. The dataset is synthetic and public, has not received
+independent human annotation review, and shares reasoning patterns with
+development cases. Do not use it for tuning; use it only in a separately
+specified held-out experiment. The existing dataset loader is development-only.
 
 ## PDF-backed manual benchmark
 
