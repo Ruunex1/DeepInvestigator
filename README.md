@@ -287,6 +287,35 @@ first 36-case run: DeBERTa tied MiniLM at 27/36 correct and 1/24 unsafe
 acceptances, with different errors. Rules remain the default. Neither neural
 backend is calibrated or production-ready.
 
+### Optional local Ollama semantic experiment (M5-R3b.4b)
+
+The Ollama verifier is for development evaluation only. One user-initiated
+36-case development run is documented in the [measured comparison](docs/branch-reports/m5-r3b4b2-ollama-semantic-dev.md):
+22/36 correct, macro-F1 0.5981 and **6/24 unsafe acceptances**. It is not
+promoted. Rules remain the default and mission execution is unchanged.
+The opt-in CLI requires the locally installed
+`llama3:instruct` digest
+`365c0bd3c000a25d28ddbf732fe1c6add414de7275464c4e4d1c3b5fcb5d8ad1`,
+Ollama `0.12.10`, an unloaded model, and at least 8 GiB available physical RAM.
+It never pulls a missing model. Any subsequent run requires a fresh ignored
+output directory and a separately approved protocol:
+
+```powershell
+uv run --no-sync python scripts/run_semantic_development_evaluation.py --backend ollama --threads 4 --output-dir data/processed/m5-r3b4-ollama-dev-new
+```
+
+The completed dev-01 run used `data/processed/m5-r3b4-ollama-dev-01/`; the
+command above is only a template for an approved new run. The fixed request
+uses CPU-only generation, temperature 0, seed 42, a 2048-token
+context, at most 128 output tokens, and a 5-minute keep-alive. The prompt and
+settings are documented in the [offline implementation report](docs/branch-reports/m5-r3b4b1-ollama-semantic-offline.md).
+The preflight context check is a conservative UTF-8 byte estimate with a
+chat-template reserve, **not an exact token count**; Ollama is also instructed
+to reject overflow instead of truncating or shifting. JSON Schema and prompt
+instructions do not guarantee semantic correctness or prompt-injection
+resistance. The observed unsafe acceptances include unresolved conflicts,
+unsupported causation and instruction-like evidence.
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark

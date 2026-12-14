@@ -106,6 +106,12 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
   36-case development comparison. See the [branch report](docs/branch-reports/m5-r3b3-deberta-nli.md).
   DeBERTa ties MiniLM at 27/36 correct and 1/24 unsafe acceptances; neither is
   promoted, and the held-out split remains untouched.
+- [x] M5-R3b.4b.1: implement the optional Ollama joint-evidence verifier,
+  fixed local preflight and offline tests. Implementation preceded real inference;
+  see the [implementation report](docs/branch-reports/m5-r3b4b1-ollama-semantic-offline.md).
+- [x] M5-R3b.4b.2: user ran one frozen 36-case Ollama development evaluation
+  above the 8 GiB RAM gate. See the [measured comparison](docs/branch-reports/m5-r3b4b2-ollama-semantic-dev.md):
+  22/36 correct, 6/24 unsafe acceptances; do not promote the verifier.
 - [ ] M5-R3b: evaluate a selected local verifier against independently reviewed cases.
 - [ ] Investigate pytest closed-stream logging anomaly observed in CI; the captured
   stdout handler is a hypothesis, not a confirmed root cause.

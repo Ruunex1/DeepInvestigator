@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping
+from dataclasses import dataclass
 from time import monotonic
+from types import MappingProxyType
 from typing import Any, Protocol
 
 import boto3  # type: ignore[import-untyped]
@@ -71,6 +74,52 @@ class MockLLMProvider:
         )
 
 
+@dataclass(frozen=True)
+class OllamaStructuredOptions:
+    """Opt-in local chat controls; ordinary mission requests remain unchanged."""
+
+    schema: Mapping[str, Any]
+    generation: Mapping[str, int | float]
+    keep_alive: str
+    truncate: bool = False
+    shift: bool = False
+
+    def __post_init__(self) -> None:
+        if (
+            self.schema.get("type") != "object"
+            or self.schema.get("additionalProperties") is not False
+        ):
+            raise ValueError("Structured Ollama output requires a closed object schema")
+        try:
+            json.dumps(self.schema)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Ollama output schema is not JSON serializable") from exc
+        bounds = {
+            "temperature": (0, 2),
+            "seed": (0, 2**31 - 1),
+            "num_ctx": (1, 131_072),
+            "num_predict": (1, 4_096),
+            "num_gpu": (0, 256),
+            "num_thread": (1, 256),
+        }
+        if set(self.generation) != set(bounds):
+            raise ValueError("Ollama generation options must specify the supported six keys")
+        for key, value in self.generation.items():
+            minimum, maximum = bounds[key]
+            if key == "temperature":
+                valid = type(value) in (int, float) and minimum <= value <= maximum
+            else:
+                valid = type(value) is int and minimum <= value <= maximum
+            if not valid:
+                raise ValueError(f"Invalid Ollama generation option: {key}")
+        if not re.fullmatch(r"[1-9][0-9]*[smh]", self.keep_alive):
+            raise ValueError("Ollama keep_alive must be a positive duration such as 5m")
+        if self.truncate is not False or self.shift is not False:
+            raise ValueError("Structured Ollama experiments must refuse context truncation")
+        object.__setattr__(self, "schema", MappingProxyType(json.loads(json.dumps(self.schema))))
+        object.__setattr__(self, "generation", MappingProxyType(dict(self.generation)))
+
+
 class OllamaProvider:
     """Adapter for Ollama's documented local ``POST /api/chat`` endpoint."""
 
@@ -79,9 +128,13 @@ class OllamaProvider:
         *,
         base_url: str = "http://127.0.0.1:11434",
         timeout_seconds: float = 30.0,
+        structured: OllamaStructuredOptions | None = None,
     ) -> None:
+        if structured is not None and not 1 <= timeout_seconds <= 180:
+            raise ValueError("Structured Ollama timeout must be between 1 and 180 seconds")
         self._base_url = base_url.rstrip("/")
         self._timeout_seconds = timeout_seconds
+        self._structured = structured
 
     def complete(self, request: CompletionRequest) -> CompletionResponse:
         payload: dict[str, Any] = {
@@ -100,6 +153,18 @@ class OllamaProvider:
                 }
                 for tool in request.tools
             ]
+        if self._structured is not None:
+            if request.tools:
+                raise ProviderError("Structured Ollama verification does not permit tools")
+            payload.update(
+                {
+                    "format": dict(self._structured.schema),
+                    "options": dict(self._structured.generation),
+                    "keep_alive": self._structured.keep_alive,
+                    "truncate": False,
+                    "shift": False,
+                }
+            )
 
         started = monotonic()
         try:
@@ -111,11 +176,23 @@ class OllamaProvider:
             response.raise_for_status()
         except httpx.TimeoutException as error:
             raise ProviderError("Ollama request timed out", retryable=True) from error
+        except httpx.HTTPStatusError as error:
+            retryable = self._structured is None or error.response.status_code >= 500
+            raise ProviderError("Ollama request failed", retryable=retryable) from error
         except httpx.HTTPError as error:
             raise ProviderError("Ollama request failed", retryable=True) from error
 
+        try:
+            body = response.json()
+        except ValueError as exc:
+            if self._structured is not None:
+                raise ProviderError("Ollama returned malformed JSON") from exc
+            raise
         return self._parse_response(
-            response.json(), model_id=request.model, request_latency_ms=_elapsed_ms(started)
+            body,
+            model_id=request.model,
+            request_latency_ms=_elapsed_ms(started),
+            strict=self._structured is not None,
         )
 
     @staticmethod
@@ -124,10 +201,30 @@ class OllamaProvider:
         *,
         model_id: str | None = None,
         request_latency_ms: int | None = None,
+        strict: bool = False,
     ) -> CompletionResponse:
+        if strict and not isinstance(payload, Mapping):
+            raise ProviderError("Ollama returned a non-object response")
+        if strict and (
+            payload.get("done") is not True
+            or payload.get("done_reason") != "stop"
+            or payload.get("model") != model_id
+            or any(
+                type(payload.get(key)) is not int or payload[key] < 0
+                for key in ("load_duration", "total_duration", "prompt_eval_count", "eval_count")
+            )
+        ):
+            raise ProviderError("Ollama response was incomplete or from a different model")
         message = payload.get("message")
         if not isinstance(message, Mapping):
             raise ProviderError("Ollama response did not include a message object")
+        if strict and (
+            not isinstance(message.get("content"), str)
+            or len(message["content"].encode("utf-8")) > 8_192
+            or message.get("tool_calls")
+            or message.get("thinking")
+        ):
+            raise ProviderError("Ollama returned invalid structured content")
 
         tool_calls = [
             OllamaProvider._parse_tool_call(raw_call, index)
@@ -142,6 +239,11 @@ class OllamaProvider:
             model_id=model_id,
             stop_reason="tool_use" if tool_calls else "end_turn",
             request_latency_ms=request_latency_ms,
+            load_duration_ns=_optional_int(payload.get("load_duration")) if strict else None,
+            server_total_duration_ns=_optional_int(payload.get("total_duration"))
+            if strict
+            else None,
+            provider_done_reason=payload.get("done_reason") if strict else None,
         )
 
     @staticmethod

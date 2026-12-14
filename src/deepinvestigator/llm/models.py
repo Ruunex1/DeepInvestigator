@@ -62,3 +62,7 @@ class CompletionResponse(BaseModel):
     stop_reason: str | None = Field(default=None, min_length=1, max_length=64)
     inference_latency_ms: int | None = Field(default=None, ge=0)
     request_latency_ms: int | None = Field(default=None, ge=0)
+    # Optional Ollama experiment telemetry; existing providers leave these unset.
+    load_duration_ns: int | None = Field(default=None, ge=0)
+    server_total_duration_ns: int | None = Field(default=None, ge=0)
+    provider_done_reason: str | None = Field(default=None, min_length=1, max_length=64)
