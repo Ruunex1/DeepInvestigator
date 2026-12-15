@@ -328,6 +328,33 @@ calls per case. Rules remain the default. To reproduce, pass the four existing
 data is used. Do not implement the tested ensembles; retain MiniLM only as the
 experimental neural candidate, not as the production default.
 
+### Evidence-safety development experiment (M5-R3b.5b)
+
+A [predeclared design](docs/branch-reports/m5-r3b5b-a-evidence-safety-design.md)
+and [paired development result](docs/branch-reports/m5-r3b5b-b-evidence-safety-dev.md)
+compare unchanged MiniLM with an opt-in deterministic evidence guard. On the
+original 36 cases, unsafe acceptance fell from 1/24 to 0/24; on the new
+30-case synthetic challenge, from 2/20 to 0/20. All predeclared gates passed,
+but the challenge is author-annotated and development-only. Guarded MiniLM is
+only a candidate for later held-out evaluation; **Rules remain the default**.
+The raw paired output stays under ignored `data/processed/`; no production
+integration or comprehensive prompt-injection protection is claimed.
+
+### Corrective V2 evidence-safety experiment (M5-R3b.5b-C2)
+
+The evaluated V1 guard used evidence-only inspection despite the frozen design's
+claim-aware requirement; its [historical result](docs/branch-reports/m5-r3b5b-b-evidence-safety-dev.md)
+is preserved, not reclassified as protocol-compliant. A separate
+[corrective protocol](docs/branch-reports/m5-r3b5b-c1-corrective-protocol.md)
+predeclared V2's claim-aware quotation rule, role boundary, and strict
+attribution. The [single V2 development run](docs/branch-reports/m5-r3b5b-c2-evidence-safety-v2-dev.md)
+passed all functional and development gates: original unsafe acceptance
+1/24 to 0/24 and challenge 2/20 to 0/20, with one supported challenge
+judgment lost. V2 guarded MiniLM is only an **experimental candidate** for
+a separately designed held-out evaluation. Rules remain the default; no
+production integration or further development tuning is planned. Zero
+observed unsafe acceptances do not establish comprehensive protection.
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark

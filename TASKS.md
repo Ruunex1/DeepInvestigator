@@ -117,6 +117,17 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
   No hybrid reduced MiniLM's unsafe acceptance. Do not implement the tested
   ensembles; retain MiniLM as the experimental neural candidate and Rules as
   the default verifier.
+- [x] M5-R3b.5b-A/B: predeclared and evaluated an opt-in deterministic
+  evidence-safety guard with MiniLM on the original development set and a
+  frozen 30-case synthetic challenge. All acceptance gates passed; see the
+  [paired report](docs/branch-reports/m5-r3b5b-b-evidence-safety-dev.md).
+  Guarded MiniLM is only a subsequent held-out candidate; Rules remain default.
+- [x] M5-R3b.5b-C1/C2: preserved the V1 evidence-only protocol deviation,
+  predeclared a separate claim-aware V2 correction and completed one paired
+  development evaluation. All frozen functional and development gates passed;
+  see the [V2 report](docs/branch-reports/m5-r3b5b-c2-evidence-safety-v2-dev.md).
+  V2 guarded MiniLM is the experimental held-out candidate; Rules remain the
+  default. No production integration or further development tuning is planned.
 - [ ] M5-R3b: evaluate a selected local verifier against independently reviewed cases.
 - [ ] Investigate pytest closed-stream logging anomaly observed in CI; the captured
   stdout handler is a hypothesis, not a confirmed root cause.
