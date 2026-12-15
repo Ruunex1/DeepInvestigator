@@ -129,6 +129,10 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
   V2 guarded MiniLM is the experimental held-out candidate; Rules remain the
   default. No production integration or further development tuning is planned.
 - [ ] M5-R3b: evaluate a selected local verifier against independently reviewed cases.
+  M5-R3b.6 completed the synthetic, public, author-reviewed **provisional**
+  30-case held-out evaluation; it is not independently human-validated. See the
+  [results](docs/branch-reports/m5-r3b6-semantic-heldout.md). V2 is an
+  experimental R3c candidate; Rules remain default.
 - [ ] Investigate pytest closed-stream logging anomaly observed in CI; the captured
   stdout handler is a hypothesis, not a confirmed root cause.
 - [ ] Complete broader held-out, semantic-grounding, multimodal and reliability evaluation.
