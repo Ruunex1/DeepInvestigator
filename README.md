@@ -316,6 +316,18 @@ instructions do not guarantee semantic correctness or prompt-injection
 resistance. The observed unsafe acceptances include unresolved conflicts,
 unsupported causation and instruction-like evidence.
 
+### Offline hybrid policy replay (M5-R3b.5a)
+
+The [development-only comparison](docs/branch-reports/m5-r3b5a-hybrid-simulation.md)
+predeclares six policies and replays saved Rules, MiniLM, DeBERTa and Ollama
+predictions without loading a model. All hybrids retain at least MiniLM's 1/24
+unsafe acceptance; H6 improves accuracy to 29/36 but requires all three neural
+calls per case. Rules remain the default. To reproduce, pass the four existing
+`mission_workflow.json` reports and a **fresh** ignored output directory to
+`scripts/simulate_semantic_hybrids.py` (see `--help` for arguments); no held-out
+data is used. Do not implement the tested ensembles; retain MiniLM only as the
+experimental neural candidate, not as the production default.
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark
