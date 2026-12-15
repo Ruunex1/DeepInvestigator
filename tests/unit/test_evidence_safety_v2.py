@@ -170,9 +170,6 @@ def test_v1_fingerprints_are_frozen() -> None:
         "evals/datasets/semantic_evidence_safety_dev_v1.json": (
             "024d15d35e66d1b287b98447c5f6b2d335f8bbfbfe0f1e2843b75287e6b7b010"
         ),
-        "data/processed/m5-r3b5b-evidence-safety-dev-01/evidence_safety.json": (
-            "17af778915feeb10fe4a62a4026bf6c9952c533b88f29424ab6268577459a59b"
-        ),
         "src/deepinvestigator/evaluation/evidence_safety.py": (
             "4e07815a4b0fa22a57a56f6c7b75280cc570b8b177a1655a593f71b4de7b08c4"
         ),
@@ -185,6 +182,41 @@ def test_v1_fingerprints_are_frozen() -> None:
     }
     for path, digest in expected.items():
         assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest
+
+
+def _assert_optional_report_hash(path: Path, expected_sha256: str) -> None:
+    if not path.exists():
+        pytest.skip("gitignored local V1 evaluation report is absent")
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == expected_sha256
+
+
+def test_v1_local_raw_report_fingerprint() -> None:
+    _assert_optional_report_hash(
+        Path("data/processed/m5-r3b5b-evidence-safety-dev-01/evidence_safety.json"),
+        "17af778915feeb10fe4a62a4026bf6c9952c533b88f29424ab6268577459a59b",
+    )
+
+
+def test_optional_report_hash_skips_when_absent(tmp_path: Path) -> None:
+    with pytest.raises(
+        pytest.skip.Exception, match="gitignored local V1 evaluation report is absent"
+    ):
+        _assert_optional_report_hash(tmp_path / "absent.json", "expected")
+
+
+def test_optional_report_hash_accepts_matching_fixture(tmp_path: Path) -> None:
+    report = tmp_path / "report.json"
+    report.write_bytes(b"isolated test report")
+    _assert_optional_report_hash(report, hashlib.sha256(report.read_bytes()).hexdigest())
+
+
+def test_optional_report_hash_rejects_mismatched_fixture(tmp_path: Path) -> None:
+    report = tmp_path / "report.json"
+    report.write_bytes(b"isolated test report")
+    with pytest.raises(AssertionError):
+        _assert_optional_report_hash(
+            report, "17af778915feeb10fe4a62a4026bf6c9952c533b88f29424ab6268577459a59b"
+        )
 
 
 def test_v2_runner_uses_only_request_fields_and_fresh_calls() -> None:
