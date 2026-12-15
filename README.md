@@ -355,6 +355,14 @@ a separately designed held-out evaluation. Rules remain the default; no
 production integration or further development tuning is planned. Zero
 observed unsafe acceptances do not establish comprehensive protection.
 
+### Final semantic held-out evaluation (M5-R3b.6)
+
+The final 30-case provisional evaluation is recorded in the
+[M5-R3b.6 report](docs/branch-reports/m5-r3b6-semantic-heldout.md). Guarded
+MiniLM V2 meets the frozen relative gates as an **experimental** R3c candidate,
+but both neural arms have 1/21 unsafe acceptance. Rules remain the default;
+no mission integration or production promotion has occurred.
+
 ## PDF-backed manual benchmark
 
 The synthetic M5 benchmark remains a regression suite. A separate benchmark
