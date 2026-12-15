@@ -7,6 +7,13 @@ from dataclasses import dataclass
 from threading import Event, Thread
 from typing import Any
 
+if sys.platform == "win32":
+    from ctypes import WinDLL
+else:
+
+    def WinDLL(_name: str, *, use_last_error: bool = False) -> Any:
+        raise RuntimeError("Windows DLLs are unavailable on this platform")
+
 
 def available_physical_ram_bytes() -> int:
     if sys.platform != "win32":
@@ -27,8 +34,6 @@ def available_physical_ram_bytes() -> int:
 
     status = MemoryStatus()
     status.length = sizeof(status)
-    from ctypes import WinDLL
-
     if not WinDLL("kernel32", use_last_error=True).GlobalMemoryStatusEx(byref(status)):
         raise OSError("Could not read available physical RAM")
     return int(status.available_physical)
@@ -61,8 +66,6 @@ def sample_process_memory() -> list[ProcessMemory]:
             ("peak_pagefile", c_size_t),
             ("private_usage", c_size_t),
         ]
-
-    from ctypes import WinDLL
 
     kernel = WinDLL("kernel32", use_last_error=True)
     psapi = WinDLL("psapi", use_last_error=True)

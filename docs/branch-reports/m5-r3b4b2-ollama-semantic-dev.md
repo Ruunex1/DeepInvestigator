@@ -94,3 +94,20 @@ end-to-end deadline. No prompt or policy changes should be made from these
 individual outcomes without a separately predeclared experiment. Rules remain
 the default. Frozen semantic held-out files and historical branch reports
 matched their HEAD Git blobs at review without opening held-out cases.
+
+## Post-evaluation Linux CI portability fix
+
+The original dev-01 benchmark used implementation commit
+`515cc52b797f57f2b547c540bc543e94058f920a`. Its raw report records
+`ollama_runtime.py` SHA-256
+`1404e92990bde90e3e8808feba1f4908642914f47d99e4760f5dbc8a4856fc92`.
+That file's **post-evaluation** SHA-256 is
+`3e6bdcc169f29d67644924455c2f4fe86450c917fd755b1520e9a4c05f63b19e`.
+The change moves `ctypes.WinDLL` behind a module-level Windows platform guard
+and provides a non-Windows stub that raises. It fixes Linux-target mypy errors
+without changing the Windows RAM or process-sampling code paths, prompt,
+verdict policy, or saved metrics. The corrected file was **not** used in the
+original benchmark. Both ignored dev-01 JSON files and their recorded
+fingerprints remain unchanged. Linux-target static typing and a simulated
+non-Windows import/call test passed; actual Linux runtime behavior was not
+validated on this Windows host.
