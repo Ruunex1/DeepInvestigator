@@ -112,6 +112,11 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
 - [x] M5-R3b.4b.2: user ran one frozen 36-case Ollama development evaluation
   above the 8 GiB RAM gate. See the [measured comparison](docs/branch-reports/m5-r3b4b2-ollama-semantic-dev.md):
   22/36 correct, 6/24 unsafe acceptances; do not promote the verifier.
+- [x] M5-R3b.5a: replayed six predeclared hybrid policies against saved development
+  predictions only. See the [offline simulation report](docs/branch-reports/m5-r3b5a-hybrid-simulation.md).
+  No hybrid reduced MiniLM's unsafe acceptance. Do not implement the tested
+  ensembles; retain MiniLM as the experimental neural candidate and Rules as
+  the default verifier.
 - [ ] M5-R3b: evaluate a selected local verifier against independently reviewed cases.
 - [ ] Investigate pytest closed-stream logging anomaly observed in CI; the captured
   stdout handler is a hypothesis, not a confirmed root cause.
