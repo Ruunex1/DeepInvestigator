@@ -141,6 +141,9 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
 - [x] M5-R4a: add optional pinned CPU MiniLM retrieval embeddings to the shared
   index and run one PDF held-out comparison. Hashing stays default; re-indexing
   is required when changing encoders. See the [report](docs/branch-reports/m5-r4a-semantic-embeddings.md).
+- [x] M5-R4b: integrate BM25 sparse and RRF hybrid modes into the shared retrieval
+  service, with focused offline tests and one four-mode PDF comparison. Dense
+  remains default. See the [report](docs/branch-reports/m5-r4b-hybrid-retrieval.md).
 - [ ] Complete broader held-out, semantic-grounding, multimodal and reliability evaluation.
 
 - [x] Create a versioned reference set of 20–30 missions, including ambiguity, missing evidence, failures, and injection attempts.

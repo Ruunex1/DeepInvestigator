@@ -68,7 +68,7 @@ class Evidence(BaseModel):
     page_number: int | None = None
     filename: str | None = None
     source_reference: str | None = None
-    retrieval_score: float | None = None
+    retrieval_score: float | None = Field(default=None, allow_inf_nan=False)
 
 
 class Finding(BaseModel):
