@@ -659,3 +659,22 @@ The initial architecture is a local-first modular monolith. See
 [ADR 0001](docs/adr/0001-modular-monolith-local-first.md) for the decision and
 its trade-offs. The implementation roadmap is maintained in
 [TASKS.md](TASKS.md).
+
+### Optional cross-encoder reranking
+
+The API and mission document-search tool share the configured retrieval pipeline.
+Dense (default hashing), BM25 sparse, and dense/BM25 RRF hybrid retrieval remain
+independent of reranker selection. Set these environment variables in PowerShell:
+
+```powershell
+$env:DEEPINVESTIGATOR_RETRIEVAL_MODE="hybrid"
+$env:DEEPINVESTIGATOR_EMBEDDING_BACKEND="minilm-l6-v2"
+$env:DEEPINVESTIGATOR_RERANKER="minilm-ms-marco"
+```
+
+The existing `semantic-nli` optional extra supplies CPU Torch and Transformers;
+no new dependency is required. Provision the pinned local snapshot explicitly;
+startup never downloads it and fails if selected artifacts are absent or modified.
+Use `DEEPINVESTIGATOR_RERANKER=none` (default) to disable reranking.
+See the [R4c report](docs/branch-reports/m5-r4c-cross-encoder-reranking.md)
+for fingerprints, model distinctions, benchmark results and limitations.
