@@ -14,6 +14,7 @@ from deepinvestigator.api.app import create_app
 from deepinvestigator.domain.models import Evidence, Finding, ToolResult, ToolResultStatus
 from deepinvestigator.evaluation.mission_workflow import synthetic_pdf
 from deepinvestigator.llm.models import CompletionRequest, CompletionResponse, ToolCall
+from deepinvestigator.semantic import VerificationRequest, VerificationResult
 from deepinvestigator.services.grounding import collect_document_evidence, verify_findings
 from deepinvestigator.services.missions import FileCheckpointStore, MissionService
 
@@ -229,10 +230,22 @@ class SearchProvider:
         )
 
 
+class AllowCitedVerifier:
+    verifier_id = "scripted-v1"
+
+    def verify(self, request: VerificationRequest) -> VerificationResult:
+        return VerificationResult(
+            status="completed",
+            verdict="supported",
+            relevant_evidence_ids=tuple(item.evidence_id for item in request.evidence),
+            verifier_id=self.verifier_id,
+        )
+
+
 def test_real_api_retrieval_findings_and_checkpoint(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
-    app = create_app()
+    app = create_app(semantic_verifier=AllowCitedVerifier())
     route = next(
         route
         for route in app.routes
@@ -308,6 +321,7 @@ def test_multiple_native_searches_deduplicate_and_count_budget(tmp_path: Path) -
         provider=SearchProvider(repeat=True),
         tools=ToolRegistry([SearchDocumentsTool(retrieval)]),
         checkpoint_store=FileCheckpointStore(tmp_path),
+        semantic_verifier=AllowCitedVerifier(),
     )
     mission = service.submit("Find limit")
     assert mission.budget.tool_calls_used == 2

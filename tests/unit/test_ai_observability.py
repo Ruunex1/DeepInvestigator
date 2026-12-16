@@ -196,7 +196,9 @@ def test_citation_counters_preserve_existing_rules(events, tmp_path):
         citation[0][1]["findings_retained"],
         citation[0][1]["findings_removed"],
     ) == (2, 1, 1)
-    assert len(result.findings) == 1 and "SENSITIVE_" not in repr(citation)
+    semantic = [e for e in events if e[0] == "semantic.verification.completed"]
+    assert len(semantic) == 1 and semantic[0][1]["abstained_count"] == 1
+    assert result.findings == [] and "SENSITIVE_" not in repr(citation + semantic)
 
 
 def test_fake_bedrock_attempt_usage_is_recorded(events, tmp_path):

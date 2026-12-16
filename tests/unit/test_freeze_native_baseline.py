@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import subprocess
+import sys
 from copy import deepcopy
 from pathlib import Path
 
@@ -43,9 +44,29 @@ def reports(publisher, historical_root: Path):
         for name in ("aggregate_metrics", "normalize", "score"):
             patch.setattr(publisher, name, getattr(historical, name))
         patch.setattr(publisher, "native_workflow", historical)
-        with pytest.MonkeyPatch.context() as cwd:
-            cwd.chdir(historical_root)
-            first, second = historical.run(), historical.run()
+        output = historical_root.parent / "historical-reports.json"
+        environment = os.environ.copy()
+        environment["PYTHONPATH"] = str(historical_root / "src")
+        environment["PYTHONNOUSERSITE"] = "1"
+        environment["PYTHONDONTWRITEBYTECODE"] = "1"
+        code = (
+            "import json, sys; "
+            "from pathlib import Path; "
+            "import deepinvestigator.evaluation.native_workflow as workflow; "
+            "root = Path.cwd().resolve(); "
+            "assert Path(workflow.__file__).resolve() == "
+            "root / 'src/deepinvestigator/evaluation/native_workflow.py'; "
+            "Path(sys.argv[1]).write_text(json.dumps([workflow.run(), workflow.run()]), "
+            "encoding='utf-8')"
+        )
+        subprocess.run(
+            [sys.executable, "-P", "-c", code, str(output)],
+            cwd=historical_root,
+            env=environment,
+            check=True,
+            capture_output=True,
+        )
+        first, second = json.loads(output.read_text(encoding="utf-8"))
         yield first, second
 
 

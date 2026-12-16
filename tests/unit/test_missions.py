@@ -32,9 +32,7 @@ def test_mock_mission_completes_with_controlled_tool_result() -> None:
         }
     ]
     assert report.status_code == 200
-    assert (
-        report.json()["summary"] == "Mock investigation completed after controlled tool execution."
-    )
+    assert report.json()["summary"] == "Insufficient verified evidence to establish a conclusion."
 
 
 def test_mission_objective_is_validated() -> None:

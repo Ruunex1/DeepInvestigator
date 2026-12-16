@@ -44,6 +44,15 @@ _FIELDS = frozenset(
         "findings_checked",
         "findings_retained",
         "findings_removed",
+        "verifier_id",
+        "accepted_count",
+        "rejected_count",
+        "abstained_count",
+        "supported_count",
+        "contradicted_count",
+        "insufficient_count",
+        "error_count",
+        "unavailable_count",
         "persistence_status",
     }
 )
@@ -60,6 +69,7 @@ _CATEGORIES = {
         "other",
     },
     "model_id": {"mock-model", "openai.gpt-oss-120b-1:0"},
+    "verifier_id": {"conservative-rules-v1", "guarded-minilm-nli-fp32-v2", "minilm-nli-fp32-v1"},
     "tool_name": {"echo_objective", "analyze_image"},
     "stop_reason": {
         "end_turn",
