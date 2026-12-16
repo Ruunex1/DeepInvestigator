@@ -4,7 +4,11 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from deepinvestigator.retrieval.service import EmbeddingEncoder, HashingDenseEmbedder
+from deepinvestigator.retrieval.service import (
+    EmbeddingEncoder,
+    HashingDenseEmbedder,
+    RetrievalService,
+)
 
 
 @dataclass(frozen=True)
@@ -30,3 +34,11 @@ def create_embedder(settings: EmbeddingSettings | None = None) -> EmbeddingEncod
 
         return MiniLMEmbedder(resolved.snapshot or DEFAULT_SNAPSHOT)
     raise ValueError("DEEPINVESTIGATOR_EMBEDDING_BACKEND must be hashing-dense-v1 or minilm-l6-v2")
+
+
+def create_retrieval_service() -> RetrievalService:
+    """Select retrieval independently of the dense embedding backend."""
+    mode = os.getenv("DEEPINVESTIGATOR_RETRIEVAL_MODE", "dense").lower()
+    if mode not in {"dense", "sparse", "hybrid"}:
+        raise ValueError("DEEPINVESTIGATOR_RETRIEVAL_MODE must be dense, sparse or hybrid")
+    return RetrievalService(mode=mode, embedder=create_embedder() if mode != "sparse" else None)

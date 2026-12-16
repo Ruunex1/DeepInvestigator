@@ -28,5 +28,6 @@ class RetrievedPassage(BaseModel):
     filename: str
     page_number: int
     content: str
-    score: float = Field(ge=-1, le=1)
+    # Dense cosine, BM25 and RRF have different, uncalibrated scales.
+    score: float = Field(allow_inf_nan=False)
     source_reference: str | None = None

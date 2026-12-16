@@ -105,12 +105,13 @@ def build_pdf_corpus_index(
     *,
     extractor: Callable[[bytes], list[str]] | None = None,
     embedder: EmbeddingEncoder | None = None,
+    mode: str = "dense",
 ) -> PdfCorpusIndex:
     """Read every PDF in a directory into a fresh in-memory retrieval index."""
     paths = sorted(directory.glob("*.pdf"))
     if not paths:
         raise PdfBenchmarkError(f"no PDFs found in {directory}")
-    service = RetrievalService(extractor=extractor, embedder=embedder)
+    service = RetrievalService(extractor=extractor, embedder=embedder, mode=mode)
     documents: list[PdfCorpusDocument] = []
     aggregate = hashlib.sha256()
     for path in paths:

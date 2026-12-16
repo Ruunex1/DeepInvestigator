@@ -434,6 +434,28 @@ are distinct from the optional NLI semantic verifier that evaluates claims.
 Similarity scores are not calibrated confidence or safe-abstention scores.
 See the [M5-R4a report](docs/branch-reports/m5-r4a-semantic-embeddings.md).
 
+### BM25 and hybrid retrieval (M5-R4b)
+
+`DEEPINVESTIGATOR_RETRIEVAL_MODE` selects `dense` (default), `sparse`, or
+`hybrid`. This affects the same process-local index used by the search API and
+mission `search_documents` tool. Sparse uses standard-library BM25 only and
+does not load an embedding model, even if an embedding backend is configured.
+Hybrid uses the selected embedding backend plus BM25; choose MiniLM explicitly
+for MiniLM + BM25. Restart and re-ingest PDFs when switching modes.
+
+```powershell
+$env:DEEPINVESTIGATOR_RETRIEVAL_MODE = "sparse"
+uv run --no-sync uvicorn deepinvestigator.api.app:create_app --factory
+```
+
+For hybrid with the pinned local MiniLM snapshot, set
+`DEEPINVESTIGATOR_RETRIEVAL_MODE=hybrid` alongside the MiniLM settings above.
+BM25 preserves technical identifiers and uses `k1=1.5`, `b=0.75`; hybrid
+combines one-based dense/sparse ranks via equal-weight RRF (`k=60`, 20 candidates
+per branch). Dense cosine, BM25 and fused RRF scores have different scales and
+are **not calibrated confidence**. See the [M5-R4b report](docs/branch-reports/m5-r4b-hybrid-retrieval.md)
+for the single PDF comparison and limitations.
+
 ### Local and optional S3 document storage
 
 The document API uses local storage by default: PDF uploads continue to work as

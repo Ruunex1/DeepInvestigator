@@ -17,7 +17,7 @@ from deepinvestigator.api.schemas import (
 from deepinvestigator.domain.models import InvestigationReport, Mission
 from deepinvestigator.llm.config import LLMSettings, create_llm_provider
 from deepinvestigator.observability import configure_logging, emit, request_id, safe_request_id
-from deepinvestigator.retrieval.config import create_embedder
+from deepinvestigator.retrieval.config import create_retrieval_service
 from deepinvestigator.retrieval.ingestion import ingest_stored_document
 from deepinvestigator.retrieval.models import IngestedDocument, RetrievedPassage
 from deepinvestigator.retrieval.service import EmbeddingError, IngestionError, RetrievalService
@@ -45,11 +45,7 @@ def create_app(
 ) -> FastAPI:
     """Construct an API with an injected service or safe deterministic defaults."""
     settings = LLMSettings.from_environment()
-    retrieval = (
-        retrieval_service
-        if retrieval_service is not None
-        else RetrievalService(embedder=create_embedder())
-    )
+    retrieval = retrieval_service if retrieval_service is not None else create_retrieval_service()
     mission_service = service or MissionService(
         provider=create_llm_provider(settings),
         tools=ToolRegistry([EchoObjectiveTool(), SearchDocumentsTool(retrieval)]),
@@ -239,8 +235,11 @@ def create_app(
                 retrieved_count=len(results),
                 strategy=(
                     "hashing-dense-v1"
-                    if retrieval.embedding_identity == "hashing-dense-v1"
+                    if retrieval.mode == "dense"
+                    and retrieval.embedding_identity == "hashing-dense-v1"
                     else "minilm-l6-v2"
+                    if retrieval.mode == "dense"
+                    else retrieval.mode
                 ),
             )
             return results

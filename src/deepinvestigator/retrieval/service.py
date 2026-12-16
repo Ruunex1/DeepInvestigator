@@ -10,6 +10,7 @@ from typing import Protocol
 from pypdf import PdfReader
 
 from deepinvestigator.retrieval.models import DocumentChunk, IngestedDocument, RetrievedPassage
+from deepinvestigator.retrieval.sparse import SPARSE_VERSION, BM25Index, reciprocal_rank_fusion
 
 TOKEN_PATTERN = re.compile(r"[a-z0-9]{2,}")
 CHUNKING_VERSION = "word-window-v1"
@@ -66,25 +67,30 @@ class RetrievalService:
         *,
         extractor: Callable[[bytes], list[str]] | None = None,
         embedder: EmbeddingEncoder | None = None,
+        mode: str = "dense",
         max_file_bytes: int = 10 * 1024 * 1024,
         chunk_words: int = 80,
     ) -> None:
         self._extractor = extractor or _extract_pdf_pages
-        self._embedder = embedder or HashingDenseEmbedder()
+        if mode not in {"dense", "sparse", "hybrid"}:
+            raise ValueError("Retrieval mode must be dense, sparse or hybrid")
+        self.mode = mode
+        self._embedder = (embedder or HashingDenseEmbedder()) if mode != "sparse" else None
         self._max_file_bytes = max_file_bytes
         self._chunk_words = chunk_words
         self._documents: dict[str, IngestedDocument] = {}
         self._chunks: list[DocumentChunk] = []
         self._vectors: dict[str, list[float]] = {}
+        self._sparse = BM25Index()
         self._index_identity: tuple[str, int] | None = None
 
     @property
     def embedding_identity(self) -> str:
-        return self._embedder.identity
+        return self._embedder.identity if self._embedder is not None else SPARSE_VERSION
 
     @property
     def embedding_dimensions(self) -> int:
-        return self._embedder.dimensions
+        return self._embedder.dimensions if self._embedder is not None else 0
 
     def _check_index(self) -> tuple[str, int]:
         identity = (self.embedding_identity, self.embedding_dimensions)
@@ -93,6 +99,8 @@ class RetrievalService:
         return identity
 
     def _encode(self, texts: Sequence[str]) -> list[list[float]]:
+        if self._embedder is None:
+            raise EmbeddingError("Dense embedding unavailable in sparse mode")
         try:
             vectors = self._embedder.embed_many(texts)
             if len(vectors) != len(texts):
@@ -136,8 +144,11 @@ class RetrievalService:
             source_reference=source_reference,
         )
         chunks = _chunk_pages(document, pages, self._chunk_words)
-        vectors = self._encode([chunk.content for chunk in chunks])
-        self._vectors.update(zip((chunk.id for chunk in chunks), vectors, strict=True))
+        if self.mode != "sparse":
+            vectors = self._encode([chunk.content for chunk in chunks])
+            self._vectors.update(zip((chunk.id for chunk in chunks), vectors, strict=True))
+        for chunk in chunks:
+            self._sparse.add(chunk.id, chunk.content)
         self._index_identity = identity
         document.chunk_count = len(chunks)
         self._documents[content_hash] = document
@@ -153,6 +164,16 @@ class RetrievalService:
         self._check_index()
         if not self._chunks:
             return []
+        if self.mode == "sparse":
+            return self._search_sparse(query, limit)
+        if self.mode == "hybrid":
+            depth = max(20, limit)
+            return reciprocal_rank_fusion(
+                self._search_dense(query, depth), self._search_sparse(query, depth), limit
+            )
+        return self._search_dense(query, limit)
+
+    def _search_dense(self, query: str, limit: int) -> list[RetrievedPassage]:
         query_vector = self._encode([query])[0]
         scored_chunks = [
             (chunk, _dot(query_vector, self._vectors[chunk.id])) for chunk in self._chunks
@@ -166,6 +187,16 @@ class RetrievalService:
             key=lambda item: item[1],
             reverse=True,
         )[:limit]
+        return self._passages(ranked)
+
+    def _search_sparse(self, query: str, limit: int) -> list[RetrievedPassage]:
+        ranked = sorted(
+            ((chunk, self._sparse.score(chunk.id, query)) for chunk in self._chunks),
+            key=lambda item: (-item[1], item[0].id),
+        )
+        return self._passages([(chunk, score) for chunk, score in ranked if score > 0][:limit])
+
+    def _passages(self, ranked: list[tuple[DocumentChunk, float]]) -> list[RetrievedPassage]:
         documents = {document.id: document for document in self._documents.values()}
         return [
             RetrievedPassage(
