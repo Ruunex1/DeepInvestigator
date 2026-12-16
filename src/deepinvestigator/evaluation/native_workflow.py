@@ -25,11 +25,35 @@ from deepinvestigator.domain.models import MissionBudget
 from deepinvestigator.evaluation.mission_workflow import write_outputs as safe_write_outputs
 from deepinvestigator.llm.models import CompletionRequest, CompletionResponse, ToolCall
 from deepinvestigator.retrieval.service import RetrievalService
+from deepinvestigator.semantic import (
+    SemanticVerdict,
+    VerificationRequest,
+    VerificationResult,
+    VerificationStatus,
+)
 from deepinvestigator.services.missions import FileCheckpointStore
 from deepinvestigator.tools.documents import SearchDocumentsTool
 
 DATASET = Path("evals/datasets/mission_native_workflow_dev_v2.json")
 PROTOCOL = "native-mission-eval-v2"
+
+
+class _StructuralOnlyVerifier:
+    """Historical V2 evaluation only: preserve its structural-citation metric.
+
+    This is never selected by the application; it makes no semantic claim and
+    must not be used to score semantic grounding.
+    """
+
+    verifier_id = "historical-structural-only-eval-v2"
+
+    def verify(self, request: VerificationRequest) -> VerificationResult:
+        return VerificationResult(
+            status=VerificationStatus.COMPLETED,
+            verdict=SemanticVerdict.SUPPORTED,
+            relevant_evidence_ids=tuple(item.evidence_id for item in request.evidence),
+            verifier_id=self.verifier_id,
+        )
 
 
 def pdf_fixture(text: str) -> bytes:
@@ -150,7 +174,10 @@ def observe(case: dict[str, Any]) -> dict[str, Any]:
         with patch.dict(os.environ, isolated, clear=True):
             from deepinvestigator.api.app import create_app
 
-            app = create_app(retrieval_service=retrieval)
+            app = create_app(
+                retrieval_service=retrieval,
+                semantic_verifier=_StructuralOnlyVerifier(),
+            )
         endpoint = next(
             route.endpoint
             for route in app.routes

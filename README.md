@@ -96,6 +96,27 @@ and resume an explicitly interrupted mission with
 deterministic. Limits cover workflow steps, tool calls, tokens, and elapsed time;
 budget exhaustion returns a partial report instead of silently continuing.
 
+### Semantic verification in missions (M5-R3c)
+
+Mission findings pass structural citation resolution and semantic verification
+against **only their cited mission evidence**. Conservative Rules is the
+offline default. Set `DEEPINVESTIGATOR_SEMANTIC_BACKEND=guarded-minilm-v2` to
+opt in to experimental Guarded MiniLM V2; install the existing `semantic-nli`
+extra and supply the pinned local snapshot at
+`data/processed/model-cache/minilm-nli/b95119ce93d3e065de6214e38cd4a97b0f2f2c6d`
+or set `DEEPINVESTIGATOR_SEMANTIC_SNAPSHOT` to that directory.
+`DEEPINVESTIGATOR_SEMANTIC_THREADS` defaults to 4. The model loads once on
+application construction, uses local files only, and never falls back to Rules.
+
+Only supported findings appear in report conclusions. The summary is built
+deterministically from accepted statements and citation IDs; provider summary
+text is ignored. With no accepted findings it says verified evidence is
+insufficient. Contradictions and semantic abstentions are disclosed separately
+from verifier failures or unavailability in `limitations`. Report and API shapes
+remain unchanged. Guarded MiniLM V2 is **experimental, not production-certified**:
+the held-out provisional set showed residual unsafe acceptance (1/21) and low
+supported recall (2/9). See the [R3c integration report](docs/branch-reports/m5-r3c-semantic-integration.md).
+
 ## M4 multimodal evidence baseline
 
 M4 adds a controlled `analyze_image` tool. It accepts only an opaque MVTec asset
@@ -174,10 +195,10 @@ into mission evidence or structured findings. See the
 Mission document-search results can now be collected as structured evidence.
 Each result batch is validated atomically; malformed or conflicting evidence
 returns a sanitized tool failure without changing previously accepted evidence.
-When a provider returns a JSON object with a `findings` array, the workflow
-retains only findings with nonempty citations resolving to mission evidence.
-Resolution checks identity, not whether the evidence supports the claim; free
-text summaries remain unverified. See the
+At M5-R2b, when a provider returned a JSON object with a `findings` array, the
+workflow retained findings with nonempty citations resolving to mission evidence.
+That structural-only behavior is superseded by M5-R3c semantic gating and
+deterministic summaries below. See the historical
 [M5-R2b report](docs/branch-reports/m5-r2b-evidence-findings.md).
 
 ### Native workflow development evaluation (M5-R2c)
@@ -197,8 +218,8 @@ performance. M5 remains incomplete.
 
 The provider-independent semantic-verification contract and 36-case synthetic
 development dataset are specified in the
-[M5-R3a report](docs/branch-reports/m5-r3a-semantic-grounding.md). They are not
-connected to mission execution and contain no measured verifier performance.
+[M5-R3a report](docs/branch-reports/m5-r3a-semantic-grounding.md). They were
+originally evaluated separately from mission execution.
 Structural citation resolution remains distinct from semantic support. Conditional
 semantic metrics are reported alongside coverage and end-to-end reliability so
 operational failures cannot silently disappear from the denominator.
@@ -219,7 +240,7 @@ To run the development set into a fresh ignored directory:
 uv run python scripts/run_semantic_development_evaluation.py --output-dir data/processed/semantic-dev-run
 ```
 
-This is not integrated into mission execution or evidence of production-quality
+Those development measurements are not evidence of production-quality
 semantic verification. The dataset is synthetic and public, has not received
 independent human annotation review, and shares reasoning patterns with
 development cases. Do not use it for tuning; use it only in a separately
@@ -292,7 +313,8 @@ backend is calibrated or production-ready.
 The Ollama verifier is for development evaluation only. One user-initiated
 36-case development run is documented in the [measured comparison](docs/branch-reports/m5-r3b4b2-ollama-semantic-dev.md):
 22/36 correct, macro-F1 0.5981 and **6/24 unsafe acceptances**. It is not
-promoted. Rules remain the default and mission execution is unchanged.
+promoted. Rules remains the mission default; Ollama is not selectable as a
+mission semantic backend.
 The opt-in CLI requires the locally installed
 `llama3:instruct` digest
 `365c0bd3c000a25d28ddbf732fe1c6add414de7275464c4e4d1c3b5fcb5d8ad1`,
@@ -361,7 +383,7 @@ The final 30-case provisional evaluation is recorded in the
 [M5-R3b.6 report](docs/branch-reports/m5-r3b6-semantic-heldout.md). Guarded
 MiniLM V2 meets the frozen relative gates as an **experimental** R3c candidate,
 but both neural arms have 1/21 unsafe acceptance. Rules remain the default;
-no mission integration or production promotion has occurred.
+R3c integrates V2 as an opt-in mission backend, without production promotion.
 
 ## PDF-backed manual benchmark
 

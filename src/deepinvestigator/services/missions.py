@@ -8,6 +8,7 @@ from uuid import UUID
 from pydantic import ValidationError
 
 from deepinvestigator.domain.models import (
+    Evidence,
     Finding,
     InvestigationReport,
     InvestigationStage,
@@ -32,6 +33,16 @@ from deepinvestigator.llm.providers import (
 )
 from deepinvestigator.observability import emit
 from deepinvestigator.observability import mission_id as current_mission_id
+from deepinvestigator.semantic import (
+    EvidenceExcerpt,
+    SemanticVerdict,
+    SemanticVerifier,
+    VerificationRequest,
+    VerificationResult,
+    VerificationStatus,
+    validate_verification,
+)
+from deepinvestigator.semantic_config import create_semantic_verifier
 from deepinvestigator.services.grounding import (
     FindingsOutput,
     collect_document_evidence,
@@ -95,10 +106,12 @@ class MissionService:
         model: str = "mock-model",
         checkpoint_store: FileCheckpointStore | None = None,
         default_budget: MissionBudget | None = None,
+        semantic_verifier: SemanticVerifier | None = None,
     ) -> None:
         self._provider, self._tools, self._model = provider, tools, model
         self._store = checkpoint_store or FileCheckpointStore(Path("data/processed/checkpoints"))
         self._default_budget = default_budget or MissionBudget()
+        self._semantic_verifier = semantic_verifier or create_semantic_verifier()
         self._missions: dict[UUID, Mission] = {}
         self._cancel_requested: set[UUID] = set()
 
@@ -115,6 +128,11 @@ class MissionService:
         if mission.status is MissionStatus.CANCELLED:
             return mission
         mission.status = MissionStatus.RUNNING
+        checkpoint_candidates = mission.findings.copy()
+        # A resumed checkpoint may hold unverified proposals. Keep them out of
+        # public findings until both citation and semantic checks run again.
+        mission.findings = []
+        mission.report = None
         started = monotonic()
         correlation_token = current_mission_id.set(str(mission.id))
         unexpected = False
@@ -183,44 +201,44 @@ class MissionService:
             self._advance(mission, InvestigationStage.ASSESS_EVIDENCE, started)
             final = self._complete(messages, mission, tools=False) if first.tool_calls else first
             self._advance(mission, InvestigationStage.FINALIZE, started)
-            summary = final.content
+            proposals_findings: list[Finding] = checkpoint_candidates
             if final.content.lstrip().startswith(("{", "[")):
                 try:
                     proposals = FindingsOutput.model_validate_json(final.content)
                 except ValidationError:
                     mission.errors.append("Malformed structured findings output.")
-                    mission.findings = []
                 else:
-                    mission.findings = [
+                    proposals_findings += [
                         Finding.model_validate(item.model_dump()) for item in proposals.findings
                     ]
-                summary = "Structured findings reviewed for citation resolution."
             elif any(self._tools.is_document_search(call) for call in first.tool_calls):
                 mission.errors.append(
                     "Structured findings unavailable: provider did not return JSON."
                 )
             citation_started = monotonic()
-            checked = len(mission.findings)
-            mission.findings = verify_findings(mission.findings, mission.evidence)
+            checked = len(proposals_findings)
+            structural = verify_findings(proposals_findings, mission.evidence)
             emit(
                 "citation.verification.completed",
                 status="success",
                 duration_ms=round((monotonic() - citation_started) * 1000, 3),
                 findings_checked=checked,
-                findings_retained=len(mission.findings),
-                findings_removed=checked - len(mission.findings),
+                findings_retained=len(structural),
+                findings_removed=checked - len(structural),
             )
             self._advance(mission, InvestigationStage.VALIDATE_CITATIONS, started)
+            mission.findings, verification_limitations = self._verify_semantics(
+                structural, mission.evidence
+            )
             mission.report = InvestigationReport(
                 mission_id=mission.id,
-                summary=summary,
+                summary=_grounded_summary(mission.findings),
                 findings=mission.findings,
                 evidence=mission.evidence,
                 limitations=[
                     "Workflow uses only allow-listed tools.",
-                    "Citation resolution does not establish semantic support; "
-                    "summary is not verified.",
                 ]
+                + verification_limitations
                 + mission.errors,
             )
             self._advance(mission, InvestigationStage.REPORT, started)
@@ -386,6 +404,76 @@ class MissionService:
         mission.budget.provider_inference_latency_ms += response.inference_latency_ms or 0
         mission.budget.provider_request_latency_ms += response.request_latency_ms or 0
 
+    def _verify_semantics(
+        self, findings: list[Finding], evidence: list[Evidence]
+    ) -> tuple[list[Finding], list[str]]:
+        by_id = {item.id: item for item in evidence}
+        accepted: list[Finding] = []
+        counts = {
+            key: 0
+            for key in (
+                "supported",
+                "contradicted",
+                "insufficient_evidence",
+                "error",
+                "unavailable",
+            )
+        }
+        started = monotonic()
+        verifier_id = getattr(self._semantic_verifier, "verifier_id", "other")
+        for finding in findings:
+            try:
+                request = VerificationRequest(
+                    claim=finding.statement,
+                    evidence=tuple(
+                        EvidenceExcerpt(evidence_id=key, content=by_id[key].content)
+                        for key in finding.evidence_ids
+                    ),
+                )
+                result = self._semantic_verifier.verify(request)
+                if not isinstance(result, VerificationResult):
+                    raise ValueError("Invalid semantic verifier result")
+                validate_verification(request, result)
+                if result.status is VerificationStatus.COMPLETED and result.verdict is not None:
+                    if result.verdict is SemanticVerdict.SUPPORTED:
+                        accepted.append(finding)
+                    counts[result.verdict.value] += 1
+                elif result.status is VerificationStatus.COMPLETED:
+                    counts["error"] += 1
+                else:
+                    counts[result.status.value] += 1
+            except TimeoutError:
+                counts["unavailable"] += 1
+            except Exception:
+                counts["error"] += 1
+        emit(
+            "semantic.verification.completed",
+            verifier_id=verifier_id,
+            findings_checked=len(findings),
+            accepted_count=len(accepted),
+            rejected_count=counts["contradicted"],
+            abstained_count=counts["insufficient_evidence"],
+            supported_count=counts["supported"],
+            contradicted_count=counts["contradicted"],
+            insufficient_count=counts["insufficient_evidence"],
+            error_count=counts["error"],
+            unavailable_count=counts["unavailable"],
+            duration_ms=round((monotonic() - started) * 1000, 3),
+        )
+        limitations = []
+        if counts["error"] or counts["unavailable"]:
+            limitations.append(
+                "Semantic verification failed or was unavailable for some findings; "
+                "those findings were not accepted."
+            )
+        if counts["insufficient_evidence"]:
+            limitations.append(
+                "Some claims had insufficient semantic evidence and were not accepted."
+            )
+        if counts["contradicted"]:
+            limitations.append("Some claims contradicted cited evidence and were not accepted.")
+        return accepted, limitations
+
     def _advance(self, mission: Mission, stage: InvestigationStage, started: float) -> None:
         if mission.id in self._cancel_requested:
             mission.status = MissionStatus.CANCELLED
@@ -410,7 +498,7 @@ class MissionService:
     def _partial(mission: Mission, limitation: str) -> InvestigationReport:
         return InvestigationReport(
             mission_id=mission.id,
-            summary="Investigation ended with partial results.",
+            summary=_grounded_summary(mission.findings),
             findings=mission.findings,
             evidence=mission.evidence,
             limitations=[limitation] + mission.errors,
@@ -429,3 +517,11 @@ def _provider_name(provider: LLMProvider) -> str:
     if isinstance(provider, OllamaProvider):
         return "ollama"
     return "other"
+
+
+def _grounded_summary(findings: list[Finding]) -> str:
+    if not findings:
+        return "Insufficient verified evidence to establish a conclusion."
+    return "Verified findings: " + " ".join(
+        f"{item.statement} [Evidence: {', '.join(item.evidence_ids)}]" for item in findings
+    )

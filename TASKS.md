@@ -135,6 +135,9 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
   experimental R3c candidate; Rules remain default.
 - [ ] Investigate pytest closed-stream logging anomaly observed in CI; the captured
   stdout handler is a hypothesis, not a confirmed root cause.
+- [x] M5-R3c: integrate conservative Rules by default and opt-in experimental
+  Guarded MiniLM V2 into mission citation gating, grounded summaries, and
+  failure-aware reporting. See the [integration report](docs/branch-reports/m5-r3c-semantic-integration.md).
 - [ ] Complete broader held-out, semantic-grounding, multimodal and reliability evaluation.
 
 - [x] Create a versioned reference set of 20–30 missions, including ambiguity, missing evidence, failures, and injection attempts.

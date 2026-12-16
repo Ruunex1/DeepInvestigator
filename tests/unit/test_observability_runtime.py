@@ -152,6 +152,7 @@ def test_production_app_observability_smoke(tmp_path: Path) -> None:
         "tool.completed": 1,
         "llm.completed": 2,
         "citation.verification.completed": 1,
+        "semantic.verification.completed": 1,
     }
     assert "Application shutdown complete" in stderr
     for sentinel in (
@@ -173,6 +174,7 @@ def test_production_app_observability_smoke(tmp_path: Path) -> None:
             "tool.completed",
             "llm.completed",
             "citation.verification.completed",
+            "semantic.verification.completed",
         }
     ]
     assert all(e["request_id"] == "smoke-mission" and e["mission_id"] == mid for e in execution)
@@ -210,6 +212,9 @@ def test_production_app_observability_smoke(tmp_path: Path) -> None:
         citation["findings_retained"],
         citation["findings_removed"],
     ) == (0, 0, 0)
+    semantic = next(e for e in events if e["event"] == "semantic.verification.completed")
+    assert semantic["verifier_id"] == "conservative-rules-v1"
+    assert semantic["findings_checked"] == semantic["accepted_count"] == 0
     assert '"GET /' not in stdout and '"GET /' not in stderr
     stdout_path.unlink()
     stderr_path.unlink()

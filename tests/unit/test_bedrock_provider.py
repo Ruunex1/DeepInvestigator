@@ -194,7 +194,9 @@ def test_incomplete_bedrock_stop_reasons_cannot_complete_mission(
 
     assert mission.status is MissionStatus.FAILED
     assert mission.report is not None
-    assert mission.report.summary == "Investigation ended with partial results."
+    assert mission.report.summary == "Insufficient verified evidence to establish a conclusion."
+    assert "Provider failure prevented completion." in mission.report.limitations
+    assert mission.error is not None and stop_reason in mission.error
 
 
 def test_bedrock_rejects_malformed_response_before_tool_execution() -> None:

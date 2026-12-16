@@ -20,6 +20,8 @@ from deepinvestigator.observability import configure_logging, emit, request_id, 
 from deepinvestigator.retrieval.ingestion import ingest_stored_document
 from deepinvestigator.retrieval.models import IngestedDocument, RetrievedPassage
 from deepinvestigator.retrieval.service import IngestionError, RetrievalService
+from deepinvestigator.semantic import SemanticVerifier
+from deepinvestigator.semantic_config import create_semantic_verifier
 from deepinvestigator.services.missions import MissionNotFoundError, MissionService
 from deepinvestigator.storage.config import create_document_storage
 from deepinvestigator.storage.models import (
@@ -38,6 +40,7 @@ def create_app(
     service: MissionService | None = None,
     retrieval_service: RetrievalService | None = None,
     document_storage: DocumentStorage | None = None,
+    semantic_verifier: SemanticVerifier | None = None,
 ) -> FastAPI:
     """Construct an API with an injected service or safe deterministic defaults."""
     settings = LLMSettings.from_environment()
@@ -46,6 +49,7 @@ def create_app(
         provider=create_llm_provider(settings),
         tools=ToolRegistry([EchoObjectiveTool(), SearchDocumentsTool(retrieval)]),
         model=settings.model_id,
+        semantic_verifier=semantic_verifier or create_semantic_verifier(),
     )
     storage = document_storage or create_document_storage()
 
