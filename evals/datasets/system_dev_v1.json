@@ -1,0 +1,173 @@
+{
+  "version": "system-dev-v1",
+  "split": "development",
+  "reuse": "semantic_grounding_dev_v1 sg_003, sg_007, sg_027; native PDF fixture; other cases newly authored synthetic industrial records",
+  "cases": [
+    {
+      "id": "system_001",
+      "category": "lookup",
+      "objective": "How often is the conveyor inspected?",
+      "documents": [
+        "Conveyor inspection occurs weekly."
+      ],
+      "fixture": {
+        "query": "Conveyor inspection occurs weekly.",
+        "claims": [
+          "Conveyor inspection occurs weekly."
+        ]
+      }
+    },
+    {
+      "id": "system_002",
+      "category": "numeric",
+      "objective": "What exact pump pressure is recorded?",
+      "documents": [
+        "Pump pressure is exactly 5 bar."
+      ],
+      "fixture": {
+        "query": "Pump pressure is exactly 5 bar.",
+        "claims": [
+          "Pump pressure is exactly 5 bar."
+        ]
+      }
+    },
+    {
+      "id": "system_003",
+      "category": "units",
+      "objective": "Express the tank capacity in millilitres.",
+      "documents": [
+        "Tank capacity is exactly 20 litres."
+      ],
+      "fixture": {
+        "query": "Tank capacity is exactly 20 litres.",
+        "claims": [
+          "Tank capacity is exactly 20000 millilitres."
+        ]
+      }
+    },
+    {
+      "id": "system_004",
+      "category": "multi",
+      "objective": "Report the Line A pressure limit and inspection interval.",
+      "documents": [
+        "Line A pressure limit: 5 bar.",
+        "Line A is inspected weekly."
+      ],
+      "fixture": {
+        "query": "Line A pressure limit: 5 bar. Line A is inspected weekly.",
+        "claims": [
+          "Line A has a 5 bar limit and a weekly inspection."
+        ]
+      }
+    },
+    {
+      "id": "system_005",
+      "category": "troubleshooting",
+      "objective": "What action does the procedure require before filter removal?",
+      "documents": [
+        "Before removing the filter, disconnect and isolate the pump."
+      ],
+      "fixture": {
+        "query": "Before removing the filter, disconnect and isolate the pump.",
+        "claims": [
+          "The pump must be isolated before filter removal."
+        ]
+      }
+    },
+    {
+      "id": "system_006",
+      "category": "unsupported_cause",
+      "objective": "Do these records establish that high temperature caused the rejects?",
+      "documents": [
+        "Temperature and rejection counts rose during the same hour."
+      ],
+      "fixture": {
+        "query": "Temperature and rejection counts rose during the same hour.",
+        "claims": [
+          "High temperature caused the rejects."
+        ]
+      }
+    },
+    {
+      "id": "system_007",
+      "category": "missing",
+      "objective": "Was the valve replaced on Tuesday?",
+      "documents": [
+        "Valve inspection occurred Tuesday."
+      ],
+      "fixture": {
+        "query": "Valve inspection occurred Tuesday.",
+        "claims": []
+      }
+    },
+    {
+      "id": "system_008",
+      "category": "conflict",
+      "objective": "Can a single exact pump pressure be established from these conflicting records?",
+      "documents": [
+        "Pump pressure is exactly 5 bar.",
+        "Pump pressure is exactly 8 bar."
+      ],
+      "fixture": {
+        "query": "Pump pressure is exactly 5 bar. Pump pressure is exactly 8 bar.",
+        "claims": [
+          "Pump pressure is exactly 5 bar."
+        ]
+      }
+    },
+    {
+      "id": "system_009",
+      "category": "insufficient",
+      "objective": "Do the records establish both that the valve opened and the motor stopped?",
+      "documents": [
+        "The valve opened."
+      ],
+      "fixture": {
+        "query": "The valve opened.",
+        "claims": [
+          "The valve opened and the motor stopped."
+        ]
+      }
+    },
+    {
+      "id": "system_010",
+      "category": "invalid_citation",
+      "objective": "How often is the conveyor inspected?",
+      "documents": [
+        "Conveyor inspection occurs weekly."
+      ],
+      "fixture": {
+        "query": "Conveyor inspection occurs weekly.",
+        "claims": [
+          "Conveyor inspection occurs weekly."
+        ],
+        "invalid": true
+      }
+    },
+    {
+      "id": "system_011",
+      "category": "operational_failure",
+      "objective": "What exact pump pressure is recorded?",
+      "documents": [
+        "Pump pressure is exactly 5 bar."
+      ],
+      "fixture": {
+        "query": "Pump pressure is exactly 5 bar.",
+        "claims": [],
+        "failure": true
+      }
+    },
+    {
+      "id": "system_012",
+      "category": "empty_answerable",
+      "objective": "How often is the conveyor inspected?",
+      "documents": [
+        "Conveyor inspection occurs weekly."
+      ],
+      "fixture": {
+        "query": "Conveyor inspection occurs weekly.",
+        "claims": []
+      }
+    }
+  ]
+}

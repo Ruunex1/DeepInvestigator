@@ -264,3 +264,12 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
 - [x] Offline integration/failure/provenance/checkpoint tests and one final five-mode PDF comparison.
 - [x] Document measured trade-offs and limitations in the [R4c report](docs/branch-reports/m5-r4c-cross-encoder-reranking.md).
 - Reranking is not the recommended default: no coverage gain, worse MRR and higher latency on this split. Generalization and abstention remain unresolved.
+
+## M5-R5a - System evaluation
+
+- [x] Offline real API/native retrieval/production Rules evaluation with 12 development cases.
+- [x] Separate references, independent metrics, provenance, fresh ignored outputs and focused tests.
+- [x] Deterministic baseline: technical 11/12; functional 7/12; expected answers 3/8.
+- [ ] Later: reviewed realistic manual references and real-LLM evaluation (not run here).
+
+See [branch report](docs/branch-reports/m5-r5a-system-evaluation.md) for reproduction and limitations.

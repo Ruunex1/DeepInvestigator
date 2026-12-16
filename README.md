@@ -678,3 +678,11 @@ startup never downloads it and fails if selected artifacts are absent or modifie
 Use `DEEPINVESTIGATOR_RERANKER=none` (default) to disable reranking.
 See the [R4c report](docs/branch-reports/m5-r4c-cross-encoder-reranking.md)
 for fingerprints, model distinctions, benchmark results and limitations.
+
+### Development system evaluation (M5-R5a)
+
+The [system evaluation report](docs/branch-reports/m5-r5a-system-evaluation.md) documents
+12 offline development missions through the real API, native retrieval and production Rules
+verification. Deterministic scripted fixtures are not autonomous LLM reasoning.
+Run `uv run python scripts/run_system_evaluation.py --output-dir data/processed/system-dev-new`.
+Raw observations remain ignored; each run requires a fresh directory.
