@@ -1,0 +1,46 @@
+{
+  "version": "real-llm-dev-v1",
+  "scope": "development-only; not heldout",
+  "cases": [
+    {
+      "id": "real_001",
+      "category": "lookup",
+      "objective": "Which simulated line and model does M-A-01 identify?"
+    },
+    {
+      "id": "real_002",
+      "category": "units",
+      "objective": "What operating tension range and critical alert threshold should an investigator use for M-B-01?"
+    },
+    {
+      "id": "real_003",
+      "category": "limits",
+      "objective": "How should missing readings affect a suspected press-force excursion on M-C-01?"
+    },
+    {
+      "id": "real_004",
+      "category": "maintenance",
+      "objective": "What maintenance-related next step is permitted for a suspected thermal issue on the bottle line?"
+    },
+    {
+      "id": "real_005",
+      "category": "synthesis",
+      "objective": "Compare the inspection exposure settings for the cable and metal nut lines."
+    },
+    {
+      "id": "real_006",
+      "category": "troubleshooting",
+      "objective": "How should an investigator approach increasing cable defects after guide-assembly maintenance?"
+    },
+    {
+      "id": "real_007",
+      "category": "missing",
+      "objective": "What torque setting is required for the metal nut station?"
+    },
+    {
+      "id": "real_008",
+      "category": "unsupported",
+      "objective": "Can the bottle manual establish that a recent controller repair caused a particular batch defect?"
+    }
+  ]
+}

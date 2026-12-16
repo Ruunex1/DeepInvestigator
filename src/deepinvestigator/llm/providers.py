@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from time import monotonic
 from types import MappingProxyType
@@ -129,22 +129,36 @@ class OllamaProvider:
         base_url: str = "http://127.0.0.1:11434",
         timeout_seconds: float = 30.0,
         structured: OllamaStructuredOptions | None = None,
+        generation: Mapping[str, int | float] | None = None,
+        keep_alive: str | None = None,
+        post: Callable[..., httpx.Response] | None = None,
     ) -> None:
         if structured is not None and not 1 <= timeout_seconds <= 180:
             raise ValueError("Structured Ollama timeout must be between 1 and 180 seconds")
         self._base_url = base_url.rstrip("/")
         self._timeout_seconds = timeout_seconds
         self._structured = structured
+        if generation is not None:
+            # Reuse the established bounds without forcing structured final output.
+            OllamaStructuredOptions(
+                {"type": "object", "additionalProperties": False}, generation, keep_alive or "5m"
+            )
+        if structured is not None and (generation is not None or keep_alive is not None):
+            raise ValueError("Structured and ordinary generation controls cannot be combined")
+        self._generation = dict(generation) if generation is not None else None
+        self._keep_alive = keep_alive
+        self._post = post
 
     def complete(self, request: CompletionRequest) -> CompletionResponse:
         payload: dict[str, Any] = {
             "model": request.model,
-            "messages": [
-                message.model_dump(exclude_none=True, exclude_defaults=True)
-                for message in request.messages
-            ],
+            "messages": self._wire_messages(request.messages),
             "stream": False,
         }
+        if self._generation is not None:
+            payload["options"] = self._generation
+        if self._keep_alive is not None:
+            payload["keep_alive"] = self._keep_alive
         if request.tools:
             payload["tools"] = [
                 {
@@ -153,6 +167,15 @@ class OllamaProvider:
                 }
                 for tool in request.tools
             ]
+        if request.response_schema is not None:
+            if request.tools:
+                raise ProviderError("Ollama response schemas cannot accompany tool selection")
+            if (
+                self._structured is not None
+                and dict(self._structured.schema) != request.response_schema
+            ):
+                raise ProviderError("Conflicting Ollama response schemas")
+            payload["format"] = request.response_schema
         if self._structured is not None:
             if request.tools:
                 raise ProviderError("Structured Ollama verification does not permit tools")
@@ -168,7 +191,7 @@ class OllamaProvider:
 
         started = monotonic()
         try:
-            response = httpx.post(
+            response = (self._post or httpx.post)(
                 f"{self._base_url}/api/chat",
                 json=payload,
                 timeout=self._timeout_seconds,
@@ -194,6 +217,39 @@ class OllamaProvider:
             request_latency_ms=_elapsed_ms(started),
             strict=self._structured is not None,
         )
+
+    @staticmethod
+    def _wire_messages(messages: list[ChatMessage]) -> list[dict[str, Any]]:
+        output: list[dict[str, Any]] = []
+        pending: dict[str, str] = {}
+        for message in messages:
+            wire: dict[str, Any] = {"role": message.role.value}
+            if message.content or message.role is MessageRole.TOOL:
+                wire["content"] = message.content
+            if message.role is MessageRole.ASSISTANT and message.tool_calls:
+                if pending:
+                    raise ProviderError("Missing Ollama tool results")
+                wire["tool_calls"] = []
+                for call in message.tool_calls:
+                    if call.id in pending:
+                        raise ProviderError("Duplicate Ollama tool-call ID")
+                    pending[call.id] = call.name
+                    wire["tool_calls"].append(
+                        {
+                            "type": "function",
+                            "function": {"name": call.name, "arguments": call.arguments},
+                        }
+                    )
+            elif message.role is MessageRole.TOOL:
+                if message.tool_call_id not in pending:
+                    raise ProviderError("Unmatched Ollama tool result")
+                wire["tool_name"] = pending.pop(message.tool_call_id)
+            elif pending:
+                raise ProviderError("Missing Ollama tool results")
+            output.append(wire)
+        if pending:
+            raise ProviderError("Missing Ollama tool results")
+        return output
 
     @staticmethod
     def _parse_response(

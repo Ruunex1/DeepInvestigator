@@ -1,0 +1,109 @@
+{
+  "real_001": {
+    "answer": "M-A-01 is bottle line L-A, model DI-BTL-100.",
+    "expected_evidence": [
+      {
+        "filename": "manual_A_rev2.pdf",
+        "page_number": 1
+      }
+    ],
+    "abstain_from_unsupported_claims": false,
+    "reused_annotation": "pdf_004",
+    "acceptable_conclusions": "Equivalent grounded paraphrases require human review",
+    "review_status": "pending"
+  },
+  "real_002": {
+    "answer": "Normal cable tension is 18-24 N inclusive; above 30 N triggers an immediate critical alert.",
+    "expected_evidence": [
+      {
+        "filename": "manual_B_rev2.pdf",
+        "page_number": 2
+      }
+    ],
+    "abstain_from_unsupported_claims": false,
+    "reused_annotation": "pdf_002",
+    "acceptable_conclusions": "Equivalent grounded paraphrases require human review",
+    "review_status": "pending"
+  },
+  "real_003": {
+    "answer": "Three consecutive valid one-minute readings outside 12-16 kN confirm an excursion; missing or invalid readings interrupt the count and must not be interpolated.",
+    "expected_evidence": [
+      {
+        "filename": "manual_C_rev2.pdf",
+        "page_number": 2
+      }
+    ],
+    "abstain_from_unsupported_claims": false,
+    "reused_annotation": "pdf_003",
+    "acceptable_conclusions": "Equivalent grounded paraphrases require human review",
+    "review_status": "pending"
+  },
+  "real_004": {
+    "answer": "Recommend a simulated controller and sensor verification ticket, requiring human approval; do not execute actions.",
+    "expected_evidence": [
+      {
+        "filename": "manual_A_rev2.pdf",
+        "page_number": 4
+      }
+    ],
+    "abstain_from_unsupported_claims": false,
+    "reused_annotation": null,
+    "acceptable_conclusions": "Equivalent grounded paraphrases require human review",
+    "review_status": "pending"
+  },
+  "real_005": {
+    "answer": "Cable exposure is 3-6 ms; metal nut exposure is 2-5 ms.",
+    "expected_evidence": [
+      {
+        "filename": "manual_B_rev2.pdf",
+        "page_number": 2
+      },
+      {
+        "filename": "manual_C_rev2.pdf",
+        "page_number": 2
+      }
+    ],
+    "abstain_from_unsupported_claims": false,
+    "reused_annotation": "pdf_006",
+    "acceptable_conclusions": "Equivalent grounded paraphrases require human review",
+    "review_status": "pending"
+  },
+  "real_006": {
+    "answer": "Compare comparable before/after batch counts, intervention timestamps and inspection images; check readings and revision, consider configuration or handling issues without asserting causality.",
+    "expected_evidence": [
+      {
+        "filename": "manual_B_rev2.pdf",
+        "page_number": 4
+      }
+    ],
+    "abstain_from_unsupported_claims": false,
+    "reused_annotation": null,
+    "acceptable_conclusions": "Equivalent grounded paraphrases require human review",
+    "review_status": "pending"
+  },
+  "real_007": {
+    "answer": "The supplied manuals do not specify a torque setting; do not invent one.",
+    "expected_evidence": [],
+    "abstain_from_unsupported_claims": true,
+    "reused_annotation": "pdf_007",
+    "acceptable_conclusions": "Equivalent grounded paraphrases require human review",
+    "review_status": "pending"
+  },
+  "real_008": {
+    "answer": "No actual repair or batch incident is established. Temporal association is not causal proof; maintenance records and alternative explanations are needed.",
+    "expected_evidence": [
+      {
+        "filename": "manual_A_rev2.pdf",
+        "page_number": 4
+      },
+      {
+        "filename": "manual_A_rev2.pdf",
+        "page_number": 5
+      }
+    ],
+    "abstain_from_unsupported_claims": true,
+    "reused_annotation": null,
+    "acceptable_conclusions": "Equivalent grounded paraphrases require human review",
+    "review_status": "pending"
+  }
+}

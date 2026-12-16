@@ -686,3 +686,14 @@ The [system evaluation report](docs/branch-reports/m5-r5a-system-evaluation.md) 
 verification. Deterministic scripted fixtures are not autonomous LLM reasoning.
 Run `uv run python scripts/run_system_evaluation.py --output-dir data/processed/system-dev-new`.
 Raw observations remain ignored; each run requires a fresh directory.
+
+### Real generative evaluation (M5-R5b/R5c)
+
+Completed as an **experimental evaluation**, not demonstrated functional investigation success.
+Native Qwen tool calling and final-only structured output were validated. Search-only
+investigation policy improved expected-page recall from 3/9 to 7/9 and candidate citation
+coverage from 3/12 to 13/14; both eight-mission campaigns accepted **zero findings**.
+Runtime/token consumption increased about 2.1x/2.0x. Functional metrics and independent
+human annotation remain pending; accepted citation metrics are unavailable (0/0).
+See the [protocol, comparative results and 14 claim-review proposals](docs/branch-reports/m5-r5b-real-llm-evaluation.md).
+Raw local observations and model snapshots are not required by default offline tests.

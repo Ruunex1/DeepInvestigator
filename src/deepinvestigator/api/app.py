@@ -34,8 +34,7 @@ from deepinvestigator.storage.models import (
     DocumentStorageError,
     StoredDocument,
 )
-from deepinvestigator.tools.documents import SearchDocumentsTool
-from deepinvestigator.tools.registry import EchoObjectiveTool, ToolRegistry
+from deepinvestigator.tools.documents import ToolPolicy, create_mission_tools
 
 
 def create_app(
@@ -43,13 +42,17 @@ def create_app(
     retrieval_service: RetrievalService | None = None,
     document_storage: DocumentStorage | None = None,
     semantic_verifier: SemanticVerifier | None = None,
+    tool_policy: ToolPolicy | None = None,
 ) -> FastAPI:
     """Construct an API with an injected service or safe deterministic defaults."""
     settings = LLMSettings.from_environment()
     retrieval = retrieval_service if retrieval_service is not None else create_retrieval_service()
     mission_service = service or MissionService(
         provider=create_llm_provider(settings),
-        tools=ToolRegistry([EchoObjectiveTool(), SearchDocumentsTool(retrieval)]),
+        tools=create_mission_tools(
+            retrieval,
+            policy=tool_policy or ("mock" if settings.provider == "mock" else "investigation"),
+        ),
         model=settings.model_id,
         semantic_verifier=semantic_verifier or create_semantic_verifier(),
     )

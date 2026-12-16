@@ -270,6 +270,25 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
 - [x] Offline real API/native retrieval/production Rules evaluation with 12 development cases.
 - [x] Separate references, independent metrics, provenance, fresh ignored outputs and focused tests.
 - [x] Deterministic baseline: technical 11/12; functional 7/12; expected answers 3/8.
-- [ ] Later: reviewed realistic manual references and real-LLM evaluation (not run here).
+- [x] Later real-LLM experimental campaigns completed in R5b/R5c; independent review remains pending.
 
 See [branch report](docs/branch-reports/m5-r5a-system-evaluation.md) for reproduction and limitations.
+
+## M5-R5b/R5c - Completed experimental implementation/evaluation
+
+- [x] Native Qwen tool calling and structured final-output smoke validation.
+- [x] Eight-mission real-01/real-02 campaigns, provenance and comparative analysis.
+- [x] Investigation/diagnostic registry policy and UTF-8 checkpoint correction.
+- [x] Experimental closure: recall 3/9 -> 7/9; complete page sets 2/7 -> 5/7.
+- [x] Document zero accepted findings in both campaigns; no functional-success claim.
+- [ ] Independent human annotation; functional metrics remain pending.
+- Report: [R5b/R5c experimental benchmark](docs/branch-reports/m5-r5b-real-llm-evaluation.md).
+
+### R7 backlog
+
+- [ ] Atomic claim generation.
+- [ ] Contextual retrieval and evidence selection.
+- [ ] Multi-passage semantic verification.
+- [ ] Verifier diagnostics and confidence/margin observability.
+- [ ] Independent human review and heldout evaluation.
+- [ ] Evaluator optional-confidence normalization.
