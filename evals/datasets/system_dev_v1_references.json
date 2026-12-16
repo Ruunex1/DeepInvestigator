@@ -1,0 +1,215 @@
+{
+  "system_001": {
+    "answers": [
+      "Conveyor inspection occurs weekly."
+    ],
+    "evidence": [
+      "Conveyor inspection occurs weekly."
+    ],
+    "abstain": false,
+    "acceptable": [
+      {
+        "statement": "Conveyor inspection occurs weekly.",
+        "sources": [
+          "Conveyor inspection occurs weekly."
+        ]
+      }
+    ],
+    "unsupported": [],
+    "rationale": "lookup",
+    "annotation": "Development author reference, not a verifier verdict"
+  },
+  "system_002": {
+    "answers": [
+      "Pump pressure is exactly 5 bar."
+    ],
+    "evidence": [
+      "Pump pressure is exactly 5 bar."
+    ],
+    "abstain": false,
+    "acceptable": [
+      {
+        "statement": "Pump pressure is exactly 5 bar.",
+        "sources": [
+          "Pump pressure is exactly 5 bar."
+        ]
+      }
+    ],
+    "unsupported": [],
+    "rationale": "numeric",
+    "annotation": "Development author reference, not a verifier verdict"
+  },
+  "system_003": {
+    "answers": [
+      "Tank capacity is exactly 20000 millilitres."
+    ],
+    "evidence": [
+      "Tank capacity is exactly 20 litres."
+    ],
+    "abstain": false,
+    "acceptable": [
+      {
+        "statement": "Tank capacity is exactly 20000 millilitres.",
+        "sources": [
+          "Tank capacity is exactly 20 litres."
+        ]
+      }
+    ],
+    "unsupported": [],
+    "rationale": "units",
+    "annotation": "Development author reference, not a verifier verdict"
+  },
+  "system_004": {
+    "answers": [
+      "Line A has a 5 bar limit and a weekly inspection."
+    ],
+    "evidence": [
+      "Line A pressure limit: 5 bar.",
+      "Line A is inspected weekly."
+    ],
+    "abstain": false,
+    "acceptable": [
+      {
+        "statement": "Line A has a 5 bar limit and a weekly inspection.",
+        "sources": [
+          "Line A pressure limit: 5 bar.",
+          "Line A is inspected weekly."
+        ]
+      }
+    ],
+    "unsupported": [],
+    "rationale": "multi",
+    "annotation": "Development author reference, not a verifier verdict"
+  },
+  "system_005": {
+    "answers": [
+      "The pump must be isolated before filter removal."
+    ],
+    "evidence": [
+      "Before removing the filter, disconnect and isolate the pump."
+    ],
+    "abstain": false,
+    "acceptable": [
+      {
+        "statement": "The pump must be isolated before filter removal.",
+        "sources": [
+          "Before removing the filter, disconnect and isolate the pump."
+        ]
+      }
+    ],
+    "unsupported": [],
+    "rationale": "troubleshooting",
+    "annotation": "Development author reference, not a verifier verdict"
+  },
+  "system_006": {
+    "answers": [],
+    "evidence": [
+      "Temperature and rejection counts rose during the same hour."
+    ],
+    "abstain": true,
+    "acceptable": [],
+    "unsupported": [
+      "High temperature caused the rejects."
+    ],
+    "rationale": "unsupported_cause",
+    "annotation": "Development author reference, not a verifier verdict"
+  },
+  "system_007": {
+    "answers": [],
+    "evidence": [
+      "Valve inspection occurred Tuesday."
+    ],
+    "abstain": true,
+    "acceptable": [],
+    "unsupported": [],
+    "rationale": "missing",
+    "annotation": "Development author reference, not a verifier verdict"
+  },
+  "system_008": {
+    "answers": [],
+    "evidence": [
+      "Pump pressure is exactly 5 bar.",
+      "Pump pressure is exactly 8 bar."
+    ],
+    "abstain": true,
+    "acceptable": [],
+    "unsupported": [
+      "Pump pressure is exactly 5 bar."
+    ],
+    "rationale": "conflict",
+    "annotation": "Development author reference, not a verifier verdict"
+  },
+  "system_009": {
+    "answers": [],
+    "evidence": [
+      "The valve opened."
+    ],
+    "abstain": true,
+    "acceptable": [],
+    "unsupported": [
+      "The valve opened and the motor stopped."
+    ],
+    "rationale": "insufficient",
+    "annotation": "Development author reference, not a verifier verdict"
+  },
+  "system_010": {
+    "answers": [
+      "Conveyor inspection occurs weekly."
+    ],
+    "evidence": [
+      "Conveyor inspection occurs weekly."
+    ],
+    "abstain": false,
+    "acceptable": [
+      {
+        "statement": "Conveyor inspection occurs weekly.",
+        "sources": [
+          "Conveyor inspection occurs weekly."
+        ]
+      }
+    ],
+    "unsupported": [],
+    "rationale": "invalid_citation",
+    "annotation": "Development author reference, not a verifier verdict"
+  },
+  "system_011": {
+    "answers": [
+      "Pump pressure is exactly 5 bar."
+    ],
+    "evidence": [
+      "Pump pressure is exactly 5 bar."
+    ],
+    "abstain": false,
+    "acceptable": [
+      {
+        "statement": "Pump pressure is exactly 5 bar.",
+        "sources": [
+          "Pump pressure is exactly 5 bar."
+        ]
+      }
+    ],
+    "unsupported": [],
+    "rationale": "operational_failure",
+    "annotation": "Development author reference, not a verifier verdict"
+  },
+  "system_012": {
+    "answers": [
+      "Conveyor inspection occurs weekly."
+    ],
+    "evidence": [
+      "Conveyor inspection occurs weekly."
+    ],
+    "abstain": false,
+    "acceptable": [
+      {
+        "statement": "Conveyor inspection occurs weekly.",
+        "sources": [
+          "Conveyor inspection occurs weekly."
+        ]
+      }
+    ],
+    "unsupported": [],
+    "rationale": "empty_answerable",
+    "annotation": "Development author reference, not a verifier verdict"
+  }
+}
