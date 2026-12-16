@@ -3,8 +3,9 @@
 import hashlib
 import math
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from io import BytesIO
+from typing import Protocol
 
 from pypdf import PdfReader
 
@@ -19,6 +20,17 @@ class IngestionError(ValueError):
     """A PDF cannot safely be accepted into the local corpus."""
 
 
+class EmbeddingError(RuntimeError):
+    """The configured encoder failed or returned an incompatible vector."""
+
+
+class EmbeddingEncoder(Protocol):
+    identity: str
+    dimensions: int
+
+    def embed_many(self, texts: Sequence[str]) -> list[list[float]]: ...
+
+
 class HashingDenseEmbedder:
     """Offline dense-vector baseline with a fixed, reproducible feature space.
 
@@ -27,7 +39,13 @@ class HashingDenseEmbedder:
     """
 
     def __init__(self, dimensions: int = 256) -> None:
+        if dimensions < 1:
+            raise ValueError("Embedding dimensions must be positive")
+        self.identity = EMBEDDING_MODEL_VERSION
         self.dimensions = dimensions
+
+    def embed_many(self, texts: Sequence[str]) -> list[list[float]]:
+        return [self.embed(text) for text in texts]
 
     def embed(self, text: str) -> list[float]:
         vector = [0.0] * self.dimensions
@@ -47,7 +65,7 @@ class RetrievalService:
         self,
         *,
         extractor: Callable[[bytes], list[str]] | None = None,
-        embedder: HashingDenseEmbedder | None = None,
+        embedder: EmbeddingEncoder | None = None,
         max_file_bytes: int = 10 * 1024 * 1024,
         chunk_words: int = 80,
     ) -> None:
@@ -58,6 +76,40 @@ class RetrievalService:
         self._documents: dict[str, IngestedDocument] = {}
         self._chunks: list[DocumentChunk] = []
         self._vectors: dict[str, list[float]] = {}
+        self._index_identity: tuple[str, int] | None = None
+
+    @property
+    def embedding_identity(self) -> str:
+        return self._embedder.identity
+
+    @property
+    def embedding_dimensions(self) -> int:
+        return self._embedder.dimensions
+
+    def _check_index(self) -> tuple[str, int]:
+        identity = (self.embedding_identity, self.embedding_dimensions)
+        if self._index_identity is not None and identity != self._index_identity:
+            raise EmbeddingError("Index embedding backend or dimensions changed; re-index required")
+        return identity
+
+    def _encode(self, texts: Sequence[str]) -> list[list[float]]:
+        try:
+            vectors = self._embedder.embed_many(texts)
+            if len(vectors) != len(texts):
+                raise ValueError("Unexpected embedding batch size")
+            for vector in vectors:
+                if len(vector) != self.embedding_dimensions or not all(
+                    isinstance(value, (int, float)) and math.isfinite(value) for value in vector
+                ):
+                    raise ValueError("Invalid embedding vector")
+                norm = math.sqrt(sum(value * value for value in vector))
+                if not 0.999 <= norm <= 1.001 and not (
+                    norm == 0 and self.embedding_identity == EMBEDDING_MODEL_VERSION
+                ):
+                    raise ValueError("Embedding vector must be L2-normalized and nonzero")
+            return vectors
+        except Exception as error:
+            raise EmbeddingError("Embedding encoding failed or returned invalid vectors") from error
 
     def ingest_pdf(
         self, filename: str, content: bytes, *, source_reference: str | None = None
@@ -67,6 +119,7 @@ class RetrievalService:
             raise IngestionError("Only PDF uploads are supported")
         if not content or len(content) > self._max_file_bytes:
             raise IngestionError("PDF size is invalid")
+        identity = self._check_index()
         content_hash = hashlib.sha256(content).hexdigest()
         if content_hash in self._documents:
             return self._documents[content_hash]
@@ -83,8 +136,9 @@ class RetrievalService:
             source_reference=source_reference,
         )
         chunks = _chunk_pages(document, pages, self._chunk_words)
-        for chunk in chunks:
-            self._vectors[chunk.id] = self._embedder.embed(chunk.content)
+        vectors = self._encode([chunk.content for chunk in chunks])
+        self._vectors.update(zip((chunk.id for chunk in chunks), vectors, strict=True))
+        self._index_identity = identity
         document.chunk_count = len(chunks)
         self._documents[content_hash] = document
         self._chunks.extend(chunks)
@@ -96,12 +150,19 @@ class RetrievalService:
             raise ValueError("Query must not be empty")
         if not 1 <= limit <= 20:
             raise ValueError("Limit must be between 1 and 20")
-        query_vector = self._embedder.embed(query)
+        self._check_index()
+        if not self._chunks:
+            return []
+        query_vector = self._encode([query])[0]
         scored_chunks = [
             (chunk, _dot(query_vector, self._vectors[chunk.id])) for chunk in self._chunks
         ]
         ranked = sorted(
-            ((chunk, score) for chunk, score in scored_chunks if score > 0),
+            (
+                (chunk, score)
+                for chunk, score in scored_chunks
+                if self.embedding_identity != EMBEDDING_MODEL_VERSION or score > 0
+            ),
             key=lambda item: item[1],
             reverse=True,
         )[:limit]

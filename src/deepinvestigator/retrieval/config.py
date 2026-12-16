@@ -1,0 +1,32 @@
+"""Environment-selected embedding backend; hashing remains the offline default."""
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from deepinvestigator.retrieval.service import EmbeddingEncoder, HashingDenseEmbedder
+
+
+@dataclass(frozen=True)
+class EmbeddingSettings:
+    backend: str = "hashing-dense-v1"
+    snapshot: Path | None = None
+
+    @classmethod
+    def from_environment(cls) -> "EmbeddingSettings":
+        value = os.getenv("DEEPINVESTIGATOR_EMBEDDING_SNAPSHOT")
+        return cls(
+            backend=os.getenv("DEEPINVESTIGATOR_EMBEDDING_BACKEND", "hashing-dense-v1").lower(),
+            snapshot=Path(value) if value else None,
+        )
+
+
+def create_embedder(settings: EmbeddingSettings | None = None) -> EmbeddingEncoder:
+    resolved = settings or EmbeddingSettings.from_environment()
+    if resolved.backend == "hashing-dense-v1":
+        return HashingDenseEmbedder()
+    if resolved.backend == "minilm-l6-v2":
+        from deepinvestigator.retrieval.minilm import DEFAULT_SNAPSHOT, MiniLMEmbedder
+
+        return MiniLMEmbedder(resolved.snapshot or DEFAULT_SNAPSHOT)
+    raise ValueError("DEEPINVESTIGATOR_EMBEDDING_BACKEND must be hashing-dense-v1 or minilm-l6-v2")

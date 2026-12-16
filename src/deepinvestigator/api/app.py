@@ -17,9 +17,10 @@ from deepinvestigator.api.schemas import (
 from deepinvestigator.domain.models import InvestigationReport, Mission
 from deepinvestigator.llm.config import LLMSettings, create_llm_provider
 from deepinvestigator.observability import configure_logging, emit, request_id, safe_request_id
+from deepinvestigator.retrieval.config import create_embedder
 from deepinvestigator.retrieval.ingestion import ingest_stored_document
 from deepinvestigator.retrieval.models import IngestedDocument, RetrievedPassage
-from deepinvestigator.retrieval.service import IngestionError, RetrievalService
+from deepinvestigator.retrieval.service import EmbeddingError, IngestionError, RetrievalService
 from deepinvestigator.semantic import SemanticVerifier
 from deepinvestigator.semantic_config import create_semantic_verifier
 from deepinvestigator.services.missions import MissionNotFoundError, MissionService
@@ -44,7 +45,11 @@ def create_app(
 ) -> FastAPI:
     """Construct an API with an injected service or safe deterministic defaults."""
     settings = LLMSettings.from_environment()
-    retrieval = retrieval_service or RetrievalService()
+    retrieval = (
+        retrieval_service
+        if retrieval_service is not None
+        else RetrievalService(embedder=create_embedder())
+    )
     mission_service = service or MissionService(
         provider=create_llm_provider(settings),
         tools=ToolRegistry([EchoObjectiveTool(), SearchDocumentsTool(retrieval)]),
@@ -121,6 +126,18 @@ def create_app(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=str(error),
             ) from error
+        except EmbeddingError as error:
+            emit(
+                "document.ingestion.completed",
+                storage_backend="upload",
+                status="failure",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                error_type="ingestion_error",
+            )
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Embedding backend unavailable",
+            ) from error
         except Exception:
             emit(
                 "document.ingestion.completed",
@@ -170,6 +187,18 @@ def create_app(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=str(error),
             ) from error
+        except EmbeddingError as error:
+            emit(
+                "document.ingestion.completed",
+                storage_backend=type(storage).__name__,
+                status="failure",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                error_type="ingestion_error",
+            )
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Embedding backend unavailable",
+            ) from error
         except DocumentStorageError as error:
             emit(
                 "document.ingestion.completed",
@@ -208,9 +237,25 @@ def create_app(
                 duration_ms=round((monotonic() - started) * 1000, 3),
                 requested_top_k=limit,
                 retrieved_count=len(results),
-                strategy="hashing-dense-v1",
+                strategy=(
+                    "hashing-dense-v1"
+                    if retrieval.embedding_identity == "hashing-dense-v1"
+                    else "minilm-l6-v2"
+                ),
             )
             return results
+        except EmbeddingError as error:
+            emit(
+                "retrieval.completed",
+                status="failure",
+                duration_ms=round((monotonic() - started) * 1000, 3),
+                requested_top_k=limit,
+                error_type="retrieval_error",
+            )
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Embedding backend unavailable",
+            ) from error
         except Exception:
             emit(
                 "retrieval.completed",

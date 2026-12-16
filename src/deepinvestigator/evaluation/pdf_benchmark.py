@@ -15,7 +15,7 @@ from deepinvestigator.retrieval.models import RetrievedPassage
 from deepinvestigator.retrieval.service import (
     CHUNKING_VERSION,
     EMBEDDING_MODEL_VERSION,
-    HashingDenseEmbedder,
+    EmbeddingEncoder,
     RetrievalService,
 )
 
@@ -104,12 +104,13 @@ def build_pdf_corpus_index(
     directory: Path,
     *,
     extractor: Callable[[bytes], list[str]] | None = None,
+    embedder: EmbeddingEncoder | None = None,
 ) -> PdfCorpusIndex:
     """Read every PDF in a directory into a fresh in-memory retrieval index."""
     paths = sorted(directory.glob("*.pdf"))
     if not paths:
         raise PdfBenchmarkError(f"no PDFs found in {directory}")
-    service = RetrievalService(extractor=extractor)
+    service = RetrievalService(extractor=extractor, embedder=embedder)
     documents: list[PdfCorpusDocument] = []
     aggregate = hashlib.sha256()
     for path in paths:
@@ -128,13 +129,13 @@ def build_pdf_corpus_index(
             )
         )
         aggregate.update(f"{document.filename}:{document.content_hash}\n".encode())
-    embedder = HashingDenseEmbedder()
     return PdfCorpusIndex(
         service=service,
         manifest=PdfCorpusManifest(
             corpus_content_hash=aggregate.hexdigest(),
             documents=documents,
-            embedding_dimensions=embedder.dimensions,
+            embedding_model=service.embedding_identity,
+            embedding_dimensions=service.embedding_dimensions,
         ),
     )
 
@@ -209,7 +210,7 @@ def run_pdf_benchmark(
                 "The index is rebuilt in memory for each run; no cache or persistent "
                 "vector store is used."
             ),
-            "The hashing embedder is a deterministic baseline, not a semantic embedding model.",
+            "Similarity is not calibrated confidence; abstention requires a separate policy.",
         ],
     )
 
