@@ -138,6 +138,9 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
 - [x] M5-R3c: integrate conservative Rules by default and opt-in experimental
   Guarded MiniLM V2 into mission citation gating, grounded summaries, and
   failure-aware reporting. See the [integration report](docs/branch-reports/m5-r3c-semantic-integration.md).
+- [x] M5-R4a: add optional pinned CPU MiniLM retrieval embeddings to the shared
+  index and run one PDF held-out comparison. Hashing stays default; re-indexing
+  is required when changing encoders. See the [report](docs/branch-reports/m5-r4a-semantic-embeddings.md).
 - [ ] Complete broader held-out, semantic-grounding, multimodal and reliability evaluation.
 
 - [x] Create a versioned reference set of 20–30 missions, including ambiguity, missing evidence, failures, and injection attempts.

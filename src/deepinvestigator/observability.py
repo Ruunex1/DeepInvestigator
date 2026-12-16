@@ -93,7 +93,7 @@ _CATEGORIES = {
         "checkpoint_error",
     },
     "storage_backend": {"upload", "LocalDocumentStorage", "S3DocumentStorage"},
-    "strategy": {"hashing-dense-v1"},
+    "strategy": {"hashing-dense-v1", "minilm-l6-v2"},
     "status": {
         "success",
         "failure",

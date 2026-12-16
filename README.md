@@ -402,6 +402,38 @@ reuse an API index or cache. See
 [pdf_manuals_v1_report.md](evals/reports/pdf_manuals_v1_report.md) for the
 actual held-out result and limitations.
 
+### Optional semantic retrieval embeddings (M5-R4a)
+
+`hashing-dense-v1` remains the default in local runs, CI, Docker, and AWS.
+To opt in to `sentence-transformers/all-MiniLM-L6-v2`, install the existing
+`semantic-nli` extra (CPU Torch and Transformers), download only the pinned
+revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` into the ignored
+`data/processed/model-cache/all-minilm-l6-v2/<revision>/` directory, and set:
+
+```powershell
+$env:DEEPINVESTIGATOR_EMBEDDING_BACKEND = "minilm-l6-v2"
+$env:DEEPINVESTIGATOR_EMBEDDING_SNAPSHOT = "data/processed/model-cache/all-minilm-l6-v2/1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+uv run --no-sync uvicorn deepinvestigator.api.app:create_app --factory
+```
+
+One explicit public snapshot download command (never run at application startup):
+
+```powershell
+uv sync --locked --extra semantic-nli
+uv run --no-sync python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/all-MiniLM-L6-v2', revision='1110a243fdf4706b3f48f1d95db1a4f5529b4d41', local_dir='data/processed/model-cache/all-minilm-l6-v2/1110a243fdf4706b3f48f1d95db1a4f5529b4d41', allow_patterns=['config.json','model.safetensors','tokenizer.json','tokenizer_config.json','special_tokens_map.json','vocab.txt','1_Pooling/config.json','modules.json','sentence_bert_config.json'])"
+```
+
+The loader verifies SHA-256 fingerprints, uses safetensors, CPU float32 and
+four intra-op threads, and refuses missing or modified artifacts without a
+hashing fallback. It records inputs truncated beyond 256 word pieces. The
+same encoder serves upload/stored-PDF ingestion, search API, and mission
+`search_documents`; changing backend or model revision requires **re-indexing**
+all documents because vectors are not interchangeable. The index is currently
+process-local and in-memory. MiniLM retrieval embeddings rank passages; they
+are distinct from the optional NLI semantic verifier that evaluates claims.
+Similarity scores are not calibrated confidence or safe-abstention scores.
+See the [M5-R4a report](docs/branch-reports/m5-r4a-semantic-embeddings.md).
+
 ### Local and optional S3 document storage
 
 The document API uses local storage by default: PDF uploads continue to work as
