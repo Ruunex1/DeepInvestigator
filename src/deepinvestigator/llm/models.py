@@ -48,6 +48,9 @@ class CompletionRequest(BaseModel):
     model: str = Field(min_length=1, max_length=256)
     messages: list[ChatMessage] = Field(min_length=1, max_length=32)
     tools: list[ToolDefinition] = Field(default_factory=list, max_length=8)
+    # Optional capability hint: local Ollama enforces it; other adapters currently
+    # ignore it and retain their existing prompt-only behavior.
+    response_schema: dict[str, Any] | None = None
 
 
 class CompletionResponse(BaseModel):
