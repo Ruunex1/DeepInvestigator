@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from deepinvestigator.retrieval.reranking import Reranker
 from deepinvestigator.retrieval.service import (
     EmbeddingEncoder,
     HashingDenseEmbedder,
@@ -41,4 +42,21 @@ def create_retrieval_service() -> RetrievalService:
     mode = os.getenv("DEEPINVESTIGATOR_RETRIEVAL_MODE", "dense").lower()
     if mode not in {"dense", "sparse", "hybrid"}:
         raise ValueError("DEEPINVESTIGATOR_RETRIEVAL_MODE must be dense, sparse or hybrid")
-    return RetrievalService(mode=mode, embedder=create_embedder() if mode != "sparse" else None)
+    return RetrievalService(
+        mode=mode,
+        embedder=create_embedder() if mode != "sparse" else None,
+        reranker=create_reranker(),
+    )
+
+
+def create_reranker() -> Reranker | None:
+    """Disabled by default, with no neural imports or downloads."""
+    backend = os.getenv("DEEPINVESTIGATOR_RERANKER", "none").lower()
+    if backend == "none":
+        return None
+    if backend != "minilm-ms-marco":
+        raise ValueError("DEEPINVESTIGATOR_RERANKER must be none or minilm-ms-marco")
+    from deepinvestigator.retrieval.cross_encoder import DEFAULT_SNAPSHOT, CrossEncoderReranker
+
+    snapshot = os.getenv("DEEPINVESTIGATOR_RERANKER_SNAPSHOT")
+    return CrossEncoderReranker(Path(snapshot) if snapshot else DEFAULT_SNAPSHOT)

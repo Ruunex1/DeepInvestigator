@@ -20,6 +20,7 @@ from deepinvestigator.observability import configure_logging, emit, request_id, 
 from deepinvestigator.retrieval.config import create_retrieval_service
 from deepinvestigator.retrieval.ingestion import ingest_stored_document
 from deepinvestigator.retrieval.models import IngestedDocument, RetrievedPassage
+from deepinvestigator.retrieval.reranking import RerankingError
 from deepinvestigator.retrieval.service import EmbeddingError, IngestionError, RetrievalService
 from deepinvestigator.semantic import SemanticVerifier
 from deepinvestigator.semantic_config import create_semantic_verifier
@@ -122,7 +123,7 @@ def create_app(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=str(error),
             ) from error
-        except EmbeddingError as error:
+        except (EmbeddingError, RerankingError) as error:
             emit(
                 "document.ingestion.completed",
                 storage_backend="upload",
@@ -183,7 +184,7 @@ def create_app(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=str(error),
             ) from error
-        except EmbeddingError as error:
+        except (EmbeddingError, RerankingError) as error:
             emit(
                 "document.ingestion.completed",
                 storage_backend=type(storage).__name__,
@@ -243,7 +244,7 @@ def create_app(
                 ),
             )
             return results
-        except EmbeddingError as error:
+        except (EmbeddingError, RerankingError) as error:
             emit(
                 "retrieval.completed",
                 status="failure",

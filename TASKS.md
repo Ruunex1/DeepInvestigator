@@ -257,3 +257,10 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
 
 - [x] Finalize M0 documentation and CI in a separate commit.
 - [x] Merge the reviewed M0 branch into `main`.
+
+## M5-R4c ? Advanced RAG completion
+
+- [x] Optional pinned local cross-encoder in the shared retrieval pipeline; defaults unchanged.
+- [x] Offline integration/failure/provenance/checkpoint tests and one final five-mode PDF comparison.
+- [x] Document measured trade-offs and limitations in the [R4c report](docs/branch-reports/m5-r4c-cross-encoder-reranking.md).
+- Reranking is not the recommended default: no coverage gain, worse MRR and higher latency on this split. Generalization and abstention remain unresolved.

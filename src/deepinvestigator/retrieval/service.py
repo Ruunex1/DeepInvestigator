@@ -10,6 +10,7 @@ from typing import Protocol
 from pypdf import PdfReader
 
 from deepinvestigator.retrieval.models import DocumentChunk, IngestedDocument, RetrievedPassage
+from deepinvestigator.retrieval.reranking import Reranker, RerankingError, rerank
 from deepinvestigator.retrieval.sparse import SPARSE_VERSION, BM25Index, reciprocal_rank_fusion
 
 TOKEN_PATTERN = re.compile(r"[a-z0-9]{2,}")
@@ -68,12 +69,18 @@ class RetrievalService:
         extractor: Callable[[bytes], list[str]] | None = None,
         embedder: EmbeddingEncoder | None = None,
         mode: str = "dense",
+        reranker: Reranker | None = None,
+        candidate_depth: int = 20,
         max_file_bytes: int = 10 * 1024 * 1024,
         chunk_words: int = 80,
     ) -> None:
         self._extractor = extractor or _extract_pdf_pages
         if mode not in {"dense", "sparse", "hybrid"}:
             raise ValueError("Retrieval mode must be dense, sparse or hybrid")
+        if candidate_depth < 1:
+            raise ValueError("Candidate depth must be positive")
+        self.reranker = reranker
+        self.candidate_depth = candidate_depth
         self.mode = mode
         self._embedder = (embedder or HashingDenseEmbedder()) if mode != "sparse" else None
         self._max_file_bytes = max_file_bytes
@@ -164,6 +171,18 @@ class RetrievalService:
         self._check_index()
         if not self._chunks:
             return []
+        depth = max(self.candidate_depth, limit) if self.reranker else limit
+        candidates = self._candidates(query, depth)
+        if self.reranker is None:
+            return candidates[:limit]
+        try:
+            return rerank(self.reranker, query, candidates)[:limit]
+        except RerankingError:
+            raise
+        except Exception as error:
+            raise RerankingError("Reranking failed") from error
+
+    def _candidates(self, query: str, limit: int) -> list[RetrievedPassage]:
         if self.mode == "sparse":
             return self._search_sparse(query, limit)
         if self.mode == "hybrid":
