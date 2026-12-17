@@ -131,6 +131,13 @@ specialized CV candidate for R6e, not a production default. See the
 approximation, provenance, resource scope and limitations. No production mission
 integration, redistribution permission or cross-domain generalization is implied.
 
+R6b closes the opt-in local SmolVLM2-500M experiment: 30/30 requests attempted,
+23/30 accepted structured outputs, but zero anomaly recall on 12 decided anomalies
+and pervasive prompt-example reproduction. Human semantic correctness was not evaluated.
+PatchCore remains the selected experimental detector; VLM outputs must not be promoted
+to trusted visual evidence. See the [aggregate closure](docs/branch-reports/m5-r6b-vlm-closure.md)
+and [architecture decision](docs/architecture/visual-language-status.md). Defaults are unchanged.
+
 M4 adds a controlled `analyze_image` tool. It accepts only an opaque MVTec asset
 ID from the restricted local manifest, returns structured image-level evidence,
 and writes its JSON artifact under ignored `data/processed/vision/`. It never
