@@ -10,6 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageStat
 
 from deepinvestigator.datasets.manifest import AssetManifestEntry, validate_asset_manifest
+from deepinvestigator.vision.detector import DetectionResult, DetectorMetadata, fingerprint
 from deepinvestigator.vision.models import (
     BinaryClassificationMetrics,
     ImageObservation,
@@ -33,6 +34,27 @@ class ImageBaseline:
     standard_deviation: float
     anomaly_threshold: float = 3.0
     model_version: str = MODEL_VERSION
+
+    @property
+    def metadata(self) -> DetectorMetadata:
+        identity = fingerprint(self.as_dict())
+        return DetectorMetadata(
+            detector_id=self.model_version,
+            configuration_fingerprint=identity,
+            threshold=self.anomaly_threshold,
+            calibration_id=identity,
+        )
+
+    def predict(self, decoded_image: Image.Image) -> DetectionResult:
+        luminance = float(ImageStat.Stat(decoded_image.convert("L")).mean[0])
+        score = abs(luminance - self.mean_luminance) / self.standard_deviation
+        return DetectionResult(
+            metadata=self.metadata,
+            anomaly_score=score,
+            image_width=decoded_image.width,
+            image_height=decoded_image.height,
+            limitations=["Image-level luminance distance; no localization or probability."],
+        )
 
     def __post_init__(self) -> None:
         if self.standard_deviation <= 0:
@@ -101,12 +123,11 @@ class ImageInspectionService:
         path = self._catalog.image_path(asset_id)
         try:
             with Image.open(path) as image:
-                grayscale = image.convert("L")
-                width, height = grayscale.size
-                luminance = float(ImageStat.Stat(grayscale).mean[0])
+                result = self._baseline.predict(image)
+                width, height = result.image_width, result.image_height
         except OSError as error:
             raise VisionError("visual asset could not be decoded") from error
-        score = abs(luminance - self._baseline.mean_luminance) / self._baseline.standard_deviation
+        score = result.anomaly_score
         prediction = "anomalous" if score >= self._baseline.anomaly_threshold else "normal"
         observation = ImageObservation(
             asset_id=asset_id,

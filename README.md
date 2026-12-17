@@ -119,6 +119,18 @@ supported recall (2/9). See the [R3c integration report](docs/branch-reports/m5-
 
 ## M4 multimodal evidence baseline
 
+Offline interchangeable detectors and the bounded CPU ResNet-18 PatchCore-style variant
+are described in [the detector ADR](docs/adr/0016-bounded-cpu-patchcore.md).
+The optional `vision` extra is locked but is not required by the default environment.
+A real-backbone pilot and one frozen three-category MVTec campaign completed: PatchCore
+macro image AUROC **0.984120**, AP **0.992405**, recall **0.898668**, F1 **0.937718**;
+luminance AUROC **0.426664**. All 696 detector/image predictions completed without
+operational failures, but PatchCore missed 25 Cable anomalies. PatchCore is the experimental
+specialized CV candidate for R6e, not a production default. See the
+[audited R6a closure](docs/branch-reports/m5-r6a-industrial-anomaly-detection.md) for pixel
+approximation, provenance, resource scope and limitations. No production mission
+integration, redistribution permission or cross-domain generalization is implied.
+
 M4 adds a controlled `analyze_image` tool. It accepts only an opaque MVTec asset
 ID from the restricted local manifest, returns structured image-level evidence,
 and writes its JSON artifact under ignored `data/processed/vision/`. It never

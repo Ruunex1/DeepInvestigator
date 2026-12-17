@@ -284,6 +284,18 @@ See [branch report](docs/branch-reports/m5-r5a-system-evaluation.md) for reprodu
 - [ ] Independent human annotation; functional metrics remain pending.
 - Report: [R5b/R5c experimental benchmark](docs/branch-reports/m5-r5b-real-llm-evaluation.md).
 
+## M5-R6a - Industrial anomaly detection experimental closure
+
+- [x] Typed interchangeable detector contract, historical luminance compatibility and optional CPU vision extra.
+- [x] Bounded local-only ResNet-18 PatchCore-style detector; synthetic tests and real CPU pilot.
+- [x] One frozen normal-only fit/calibration campaign across Bottle, Cable and Metal Nut.
+- [x] Audit 696/696 predictions, zero operational failures; independently recompute image metrics and pixel denominators.
+- [x] Document approximate pixel scores as recorded, not independently reconstructed full-map metrics.
+- [x] Select PatchCore as the experimental specialized CV candidate for R6e; preserve production defaults.
+- [x] Resolve historical CRLF checkout validation via explicit allowlisted LF text views; retain raw-byte contracts and hashes. Full offline suite: 536 passed, 3 skipped; 1,370 protected files unchanged.
+- [ ] R6e multimodal integration and independently reviewed domain/generalization evaluation (not part of R6a).
+- Report: [R6a closure](docs/branch-reports/m5-r6a-industrial-anomaly-detection.md).
+
 ### R7 backlog
 
 - [ ] Atomic claim generation.

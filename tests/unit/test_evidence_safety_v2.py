@@ -15,6 +15,7 @@ from deepinvestigator.evaluation.evidence_safety_v2_runner import (
     write_paired,
 )
 from deepinvestigator.evaluation.semantic_dataset import load_semantic_dataset
+from deepinvestigator.evaluation.text_provenance import LF_CHECKOUT_ARTIFACTS, HistoricalLFTextPath
 from deepinvestigator.semantic import (
     EvidenceExcerpt,
     SemanticVerdict,
@@ -181,7 +182,8 @@ def test_v1_fingerprints_are_frozen() -> None:
         ),
     }
     for path, digest in expected.items():
-        assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest
+        source = HistoricalLFTextPath(path) if path in LF_CHECKOUT_ARTIFACTS else Path(path)
+        assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
 
 
 def _assert_optional_report_hash(path: Path, expected_sha256: str) -> None:
@@ -220,7 +222,9 @@ def test_optional_report_hash_rejects_mismatched_fixture(tmp_path: Path) -> None
 
 
 def test_v2_runner_uses_only_request_fields_and_fresh_calls() -> None:
-    challenge, _ = load_challenge(Path("evals/datasets/semantic_evidence_safety_dev_v1.json"))
+    challenge, _ = load_challenge(
+        HistoricalLFTextPath("evals/datasets/semantic_evidence_safety_dev_v1.json")
+    )
     original = load_semantic_dataset(Path("evals/datasets/semantic_grounding_dev_v1.json"))
     backend = _Backend(
         VerificationResult(
