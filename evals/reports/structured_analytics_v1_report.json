@@ -1,0 +1,305 @@
+{
+  "case_count": 25,
+  "case_pass": {
+    "passed": 25,
+    "total": 25
+  },
+  "cases": [
+    {
+      "checks": {
+        "provenance": true,
+        "selection": true
+      },
+      "id": "record_machine_page",
+      "kind": "record",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "provenance": true,
+        "selection": true
+      },
+      "id": "record_second_page",
+      "kind": "record",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "provenance": true,
+        "selection": true
+      },
+      "id": "record_time_window",
+      "kind": "record",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "provenance": true,
+        "selection": true
+      },
+      "id": "record_batch_inspection",
+      "kind": "record",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "missing_empty": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "record_empty",
+      "kind": "record",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "mean_a",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "median_b",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "minimum_c",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "maximum_a",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "pstdev_b",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "group_line_count",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "group_sensor_valid",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "missing_empty": true,
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "missing_a",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "violation_a",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "violation_rate_b",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "threshold_equality",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "inspection_rate_group",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "inspection_small_denominator",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "missing_empty": true,
+        "numeric": true,
+        "provenance": true,
+        "selection": true
+      },
+      "id": "empty_mean",
+      "kind": "numeric",
+      "passed": true,
+      "status": "success"
+    },
+    {
+      "checks": {
+        "rejection": true
+      },
+      "id": "reject_mixed_units",
+      "kind": "reject",
+      "passed": true,
+      "status": "failure"
+    },
+    {
+      "checks": {
+        "rejection": true
+      },
+      "id": "reject_wrong_unit",
+      "kind": "reject",
+      "passed": true,
+      "status": "failure"
+    },
+    {
+      "checks": {
+        "rejection": true
+      },
+      "id": "reject_sql_injection",
+      "kind": "reject",
+      "passed": true,
+      "status": "failure"
+    },
+    {
+      "checks": {
+        "rejection": true
+      },
+      "id": "reject_unsupported_filter",
+      "kind": "reject",
+      "passed": true,
+      "status": "failure"
+    },
+    {
+      "checks": {
+        "rejection": true
+      },
+      "id": "reject_excessive_limit",
+      "kind": "reject",
+      "passed": true,
+      "status": "failure"
+    },
+    {
+      "checks": {
+        "rejection": true
+      },
+      "id": "reject_extra_path",
+      "kind": "reject",
+      "passed": true,
+      "status": "failure"
+    }
+  ],
+  "dataset_version": "factory-operational-v1",
+  "evaluation_version": "structured-analytics-v1",
+  "latency_ms": {
+    "n": 25,
+    "p50": 13.0196,
+    "p95_nearest_rank": 47.3899,
+    "scope": "warm isolated-registry tool executions, including rejections"
+  },
+  "manifest_sha256": "76f0e90fb98bbff157fcf13ae19d4d2148f63d99a96d4f14fb13cc1adcff7ae5",
+  "metrics": {
+    "missing_empty": {
+      "passed": 3,
+      "total": 3
+    },
+    "numeric": {
+      "passed": 14,
+      "total": 14
+    },
+    "provenance": {
+      "passed": 19,
+      "total": 19
+    },
+    "rejection": {
+      "passed": 6,
+      "total": 6
+    },
+    "selection": {
+      "passed": 19,
+      "total": 19
+    }
+  },
+  "numeric_tolerance": {
+    "absolute": 1e-10,
+    "relative": 1e-10
+  }
+}

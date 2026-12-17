@@ -18,6 +18,23 @@ uv sync --all-groups
 uv run uvicorn deepinvestigator.api.app:app --reload
 ```
 
+## Fictional factory analytics (R6d, opt-in)
+
+The structured factory dataset is generated locally and ignored by Git. With
+the three fictional manuals present under `data/corpus/`, reproduce it in a
+*new* output directory and validate it:
+
+```powershell
+uv run python scripts/generate_factory.py --output data/synthetic/factory-operational-v1
+uv run python scripts/validate_factory.py --input data/synthetic/factory-operational-v1
+uv run python evals/run_structured_analytics.py
+```
+
+Generation refuses overwrite. The evaluation uses independent CSV references
+and an isolated registry; it does not invoke an LLM or add analytics tools to
+the default mission. See the [architecture note](docs/architecture/structured-factory-dataset.md)
+and [R6d branch report](docs/branch-reports/m5-r6d-structured-analytics.md).
+
 ### Windows: `uv` is not recognized
 
 The `uv` installer adds itself to `PATH`, but PowerShell terminals already open

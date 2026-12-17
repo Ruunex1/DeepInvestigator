@@ -1,0 +1,32 @@
+{
+  "version": "structured-analytics-v1",
+  "dataset_version": "factory-operational-v1",
+  "manifest_sha256": "76f0e90fb98bbff157fcf13ae19d4d2148f63d99a96d4f14fb13cc1adcff7ae5",
+  "cases": [
+    {"id":"record_machine_page","tool":"query_dataset","arguments":{"table":"machines","limit":2},"kind":"record"},
+    {"id":"record_second_page","tool":"query_dataset","arguments":{"table":"sensor_readings","filters":{"machine_id":"M-A-01"},"limit":3,"offset":3},"kind":"record"},
+    {"id":"record_time_window","tool":"query_dataset","arguments":{"table":"sensor_readings","filters":{"machine_id":"M-A-01","start_at":"2026-02-01T04:59:00Z","end_at":"2026-02-01T05:02:00Z"},"limit":10},"kind":"record"},
+    {"id":"record_batch_inspection","tool":"query_dataset","arguments":{"table":"inspections","filters":{"batch_id":"B-A-001"}},"kind":"record"},
+    {"id":"record_empty","tool":"query_dataset","arguments":{"table":"incidents","filters":{"machine_id":"M-X-01"}},"kind":"record"},
+    {"id":"mean_a","tool":"calculate_statistics","arguments":{"metric":"mean","filters":{"machine_id":"M-A-01"}},"kind":"numeric"},
+    {"id":"median_b","tool":"calculate_statistics","arguments":{"metric":"median","filters":{"machine_id":"M-B-01"}},"kind":"numeric"},
+    {"id":"minimum_c","tool":"calculate_statistics","arguments":{"metric":"min","filters":{"machine_id":"M-C-01"}},"kind":"numeric"},
+    {"id":"maximum_a","tool":"calculate_statistics","arguments":{"metric":"max","filters":{"machine_id":"M-A-01"}},"kind":"numeric"},
+    {"id":"pstdev_b","tool":"calculate_statistics","arguments":{"metric":"pstdev","filters":{"machine_id":"M-B-01"}},"kind":"numeric"},
+    {"id":"group_line_count","tool":"calculate_statistics","arguments":{"metric":"count","group_by":"line_id"},"kind":"numeric"},
+    {"id":"group_sensor_valid","tool":"calculate_statistics","arguments":{"metric":"valid_count","group_by":"sensor_type"},"kind":"numeric"},
+    {"id":"missing_a","tool":"calculate_statistics","arguments":{"metric":"missing_count","filters":{"machine_id":"M-A-01"}},"kind":"numeric"},
+    {"id":"violation_a","tool":"calculate_statistics","arguments":{"metric":"violation_count","threshold":80,"unit":"degC","filters":{"machine_id":"M-A-01"}},"kind":"numeric"},
+    {"id":"violation_rate_b","tool":"calculate_statistics","arguments":{"metric":"violation_rate","threshold":24,"unit":"N","filters":{"machine_id":"M-B-01"}},"kind":"numeric"},
+    {"id":"threshold_equality","tool":"calculate_statistics","arguments":{"metric":"violation_count","threshold":85.5,"unit":"degC","filters":{"machine_id":"M-A-01"}},"kind":"numeric"},
+    {"id":"inspection_rate_group","tool":"calculate_statistics","arguments":{"metric":"defect_rate","group_by":"machine_id"},"kind":"numeric"},
+    {"id":"inspection_small_denominator","tool":"calculate_statistics","arguments":{"metric":"defect_rate","filters":{"batch_id":"B-A-001"}},"kind":"numeric"},
+    {"id":"empty_mean","tool":"calculate_statistics","arguments":{"metric":"mean","filters":{"machine_id":"M-X-01"}},"kind":"numeric"},
+    {"id":"reject_mixed_units","tool":"calculate_statistics","arguments":{"metric":"mean"},"kind":"reject"},
+    {"id":"reject_wrong_unit","tool":"calculate_statistics","arguments":{"metric":"violation_rate","threshold":80,"unit":"N","filters":{"machine_id":"M-A-01"}},"kind":"reject"},
+    {"id":"reject_sql_injection","tool":"query_dataset","arguments":{"table":"sensor_readings; DROP TABLE machines"},"kind":"reject"},
+    {"id":"reject_unsupported_filter","tool":"query_dataset","arguments":{"table":"machines","filters":{"batch_id":"B-A-001"}},"kind":"reject"},
+    {"id":"reject_excessive_limit","tool":"query_dataset","arguments":{"table":"sensor_readings","limit":501},"kind":"reject"},
+    {"id":"reject_extra_path","tool":"query_dataset","arguments":{"table":"documents","dataset_path":"../untrusted"},"kind":"reject"}
+  ]
+}
