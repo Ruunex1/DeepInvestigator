@@ -296,6 +296,19 @@ See [branch report](docs/branch-reports/m5-r5a-system-evaluation.md) for reprodu
 - [ ] R6e multimodal integration and independently reviewed domain/generalization evaluation (not part of R6a).
 - Report: [R6a closure](docs/branch-reports/m5-r6a-industrial-anomaly-detection.md).
 
+## M5-R6b — Local visual observation experimental closure
+
+- [x] Typed interchangeable visual observation contracts and metadata-isolated service.
+- [x] Optional pinned local SmolVLM2-500M adapter and bounded resident CPU worker.
+- [x] Frozen 30-image automatic-only evaluation; preserve labels outside inference.
+- [x] Isolate healthy request-level output rejection without retries or schema repair.
+- [x] Independently audit both executions: final 30 attempted, 23 valid, seven schema failures;
+  decided anomaly recall 0/12; human semantics not evaluated.
+- [x] Document example reproduction and reject promotion to trusted visual evidence.
+- [ ] Production multimodal integration and independently reviewed semantic/generalization
+  evaluation remain outside this experimental closure.
+- Report: [R6b closure](docs/branch-reports/m5-r6b-vlm-closure.md).
+
 ### R7 backlog
 
 - [ ] Atomic claim generation.

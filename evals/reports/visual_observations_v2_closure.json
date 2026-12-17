@@ -1,0 +1,200 @@
+{
+  "audit_version": "vlm-closure-audit-v1",
+  "audit_source_sha256": "b6cd780acebd9ff9849731ba2d7d19f71c622daec65155ae0f14c9015f33b301",
+  "original": {
+    "run_id": "e14ce9e605dd459f91d5c65ca15376c0",
+    "identities": {
+      "freeze_id": "d1c68a64c20cb122bd8906b9e3b1cd3676e9424033249295d6d69d496db84285",
+      "sample_id": "f5176924b48e40331c6eb72d76a338d880ff518d94fca89b68deef5edbf9a9a9",
+      "configuration_id": "786da3ee28d8b93bc2dbfe2408f2641fcc4d9800f10c439d055c23b3a7740f1b",
+      "parent_freeze_id": "878811d17c6199a72c1e52fdd421b00836ef1eebe32932e3c5814f1d90ddc44c",
+      "matching_rules_hash": "6f4c218282cdf86ff0ad8f02112abaefd2a79c8ec863d348c25527ff293c9225"
+    },
+    "metrics_independently_recomputed": {
+      "scheduled": 30,
+      "attempted": 10,
+      "valid": 9,
+      "schema_validity_scheduled": 0.3,
+      "schema_validity_attempted": 0.9,
+      "operational_coverage": 0.3,
+      "appearance_confusion_decided_only": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 4,
+        "fn": 5
+      },
+      "balanced_accuracy_decided_only": 0.5,
+      "decision_coverage": 0.3,
+      "indeterminate_count": 0,
+      "indeterminate_rate_valid": 0.0,
+      "abstained_count": 0,
+      "abstention_rate_valid": 0.0,
+      "observations": 13,
+      "duplicate_excess_observations": 4,
+      "exact_normalized_duplicate_rate": 0.3076923076923077,
+      "warm_attempt_p50_seconds": 13.664000000004307,
+      "warm_attempt_p95_seconds": 20.857949999998525,
+      "tokens": {
+        "input_tokens": 3100,
+        "output_tokens": 1062,
+        "visual_tokens": 640
+      },
+      "categories": {
+        "bottle": 10,
+        "metal_nut": 10,
+        "cable": 10
+      },
+      "lexical_label_agreement": {
+        "rules_hash": "6f4c218282cdf86ff0ad8f02112abaefd2a79c8ec863d348c25527ff293c9225",
+        "interpretation": "lexical agreement proxy; not semantic correctness",
+        "objects_scheduled": 30,
+        "objects_matched": 0,
+        "object_coverage": 0.0,
+        "object_agreement_matched": null,
+        "object_agreement_scheduled": 0.0,
+        "anomalous_scheduled": 15,
+        "defect_types_matched": 0,
+        "defect_type_coverage": 0.0,
+        "defect_type_agreement_matched": null,
+        "defect_type_agreement_anomalous_scheduled": 0.0,
+        "normal_scheduled": 15,
+        "normal_positive_defect_assertion_rate": 0.0
+      }
+    },
+    "anomaly_recall_decided_only": 0.0,
+    "failure_classification": {
+      "schema_incomplete_json_with_eos": 1
+    },
+    "verified_source_images": 30,
+    "peak_working_set_from_rows": 2308669440,
+    "missing_required_field_counts": {
+      "limitations": 1,
+      "appearance": 1
+    },
+    "failures_followed_by_another_attempt": 0,
+    "reproduction": {
+      "valid_outputs": 9,
+      "exact_descriptions": 9,
+      "exact_observation_occurrences": 13,
+      "observation_occurrences": 13,
+      "whole_parsed_example_matches": 5,
+      "near_example_only_extra_duplicate": 4
+    },
+    "recorded_not_independently_retimed": {
+      "cold_load_seconds": 17.156000000002678,
+      "cold_start_end_to_end_seconds": 17.859000000011292,
+      "worker_memory": {
+        "available_bytes": 7714373632,
+        "resident_bytes": 2277285888,
+        "peak_bytes": 2308669440,
+        "method": "Windows working set; process-lifetime PeakWorkingSetSize"
+      },
+      "cleanup_complete": true
+    },
+    "human_semantic_metrics": "not_evaluated",
+    "artifact_hashes": {
+      "records": "dbbae0b2a758f4a81bfc8e2b58deb0a7cad8d002155d5b4c617241f40c6ec516",
+      "summary": "d3f392190633a15ec733e3e7599f84d94ee76856585b1e96f5dd65317445fa1f",
+      "freeze": "b76224e107c5d537949dd8d7a2cc2258922ea6018ec16223903c42d018337ad2"
+    }
+  },
+  "final": {
+    "run_id": "3c44496dda474d94b067561aa9159830",
+    "identities": {
+      "freeze_id": "4b39d02392a051e063a6295d8499188d89c9e7a6f9f86a81796b0095a3811978",
+      "sample_id": "f5176924b48e40331c6eb72d76a338d880ff518d94fca89b68deef5edbf9a9a9",
+      "configuration_id": "786da3ee28d8b93bc2dbfe2408f2641fcc4d9800f10c439d055c23b3a7740f1b",
+      "parent_freeze_id": "d1c68a64c20cb122bd8906b9e3b1cd3676e9424033249295d6d69d496db84285",
+      "matching_rules_hash": "6f4c218282cdf86ff0ad8f02112abaefd2a79c8ec863d348c25527ff293c9225"
+    },
+    "metrics_independently_recomputed": {
+      "scheduled": 30,
+      "attempted": 30,
+      "valid": 23,
+      "schema_validity_scheduled": 0.7666666666666667,
+      "schema_validity_attempted": 0.7666666666666667,
+      "operational_coverage": 0.7666666666666667,
+      "appearance_confusion_decided_only": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 11,
+        "fn": 12
+      },
+      "balanced_accuracy_decided_only": 0.5,
+      "decision_coverage": 0.7666666666666667,
+      "indeterminate_count": 0,
+      "indeterminate_rate_valid": 0.0,
+      "abstained_count": 0,
+      "abstention_rate_valid": 0.0,
+      "observations": 32,
+      "duplicate_excess_observations": 9,
+      "exact_normalized_duplicate_rate": 0.28125,
+      "warm_attempt_p50_seconds": 13.140999999995984,
+      "warm_attempt_p95_seconds": 16.35225000000355,
+      "tokens": {
+        "input_tokens": 9300,
+        "output_tokens": 3110,
+        "visual_tokens": 1920
+      },
+      "categories": {
+        "bottle": 10,
+        "metal_nut": 10,
+        "cable": 10
+      },
+      "lexical_label_agreement": {
+        "rules_hash": "6f4c218282cdf86ff0ad8f02112abaefd2a79c8ec863d348c25527ff293c9225",
+        "interpretation": "lexical agreement proxy; not semantic correctness",
+        "objects_scheduled": 30,
+        "objects_matched": 0,
+        "object_coverage": 0.0,
+        "object_agreement_matched": null,
+        "object_agreement_scheduled": 0.0,
+        "anomalous_scheduled": 15,
+        "defect_types_matched": 0,
+        "defect_type_coverage": 0.0,
+        "defect_type_agreement_matched": null,
+        "defect_type_agreement_anomalous_scheduled": 0.0,
+        "normal_scheduled": 15,
+        "normal_positive_defect_assertion_rate": 0.0
+      }
+    },
+    "anomaly_recall_decided_only": 0.0,
+    "failure_classification": {
+      "schema_incomplete_json_with_eos": 7
+    },
+    "verified_source_images": 30,
+    "peak_working_set_from_rows": 2316566528,
+    "missing_required_field_counts": {
+      "limitations": 7,
+      "appearance": 7
+    },
+    "failures_followed_by_another_attempt": 7,
+    "reproduction": {
+      "valid_outputs": 23,
+      "exact_descriptions": 23,
+      "exact_observation_occurrences": 32,
+      "observation_occurrences": 32,
+      "whole_parsed_example_matches": 14,
+      "near_example_only_extra_duplicate": 9
+    },
+    "recorded_not_independently_retimed": {
+      "cold_load_seconds": 14.328999999997905,
+      "cold_start_end_to_end_seconds": 14.828999999997905,
+      "worker_memory": {
+        "available_bytes": 6440185856,
+        "resident_bytes": 2285395968,
+        "peak_bytes": 2316566528,
+        "method": "Windows working set; process-lifetime PeakWorkingSetSize"
+      },
+      "cleanup_complete": true
+    },
+    "human_semantic_metrics": "not_evaluated",
+    "artifact_hashes": {
+      "records": "fed44a486e6a41a0a2f57d2709912f1789e7a6de3ac4ca3a2210d48bb27815e9",
+      "summary": "d5f481b25e77846048ae958525e2de63d54821d001cf4e77ee89ac0e5f8c58c5",
+      "freeze": "a6c03f30d6401b72b00d8d39880a14bd601e93001e59fee9d410ff011306cc35"
+    }
+  },
+  "decision": "PatchCore selected experimental detector; SmolVLM2 opt-in observations only; no trusted visual evidence or production-readiness claim",
+  "semantic_correctness": "not independently evaluated"
+}

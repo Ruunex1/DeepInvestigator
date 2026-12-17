@@ -1,0 +1,149 @@
+{
+  "freeze_id": "d1c68a64c20cb122bd8906b9e3b1cd3676e9424033249295d6d69d496db84285",
+  "sample_id": "f5176924b48e40331c6eb72d76a338d880ff518d94fca89b68deef5edbf9a9a9",
+  "configuration_id": "786da3ee28d8b93bc2dbfe2408f2641fcc4d9800f10c439d055c23b3a7740f1b",
+  "version": "visual-observations-v2-auto",
+  "seed": 42,
+  "procedure": "sorted-paths; Random(42); sample-5-normal; shuffled-type-round-robin-5; shuffle-30-v1",
+  "configuration": {
+    "model_id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+    "weight_hashes": [
+      "b9bfd456c9472c0acd5719d6e514c4b859891af205ee1a736552fd3497b8b0c3"
+    ],
+    "processor_hash": "4e58a5d92f1403afe448065fdcdeeaec1a70fd5f1465a2bebb9b4313fbf61c57",
+    "prompt_hash": "19fdbc1b79360a5f42466d9deffb5b5c830a4d0a5e927f942d62d5afe2d8b0d0",
+    "generation_hash": "5dd0e7b4878077202858c4984c1c3ebb6a08622967e3f329465c61af865c399e",
+    "runtime_hash": "91d83034768c8bfba3e64e7008344eea71a5a67bd72708443df895430afe2f98",
+    "device": "cpu",
+    "dtype": "float32"
+  },
+  "service_configuration_hash": "ab5e9d34adf1f7ff452a75509adf61bb3025db1966db5c1b3718a3ee6ef033d1",
+  "schema_hash": "98a47f9deaba36beb7c3d886c1b85fead8ec84571bada1d9cf05e3d9f8030950",
+  "assets": [
+    {
+      "asset_id": "asset_000280",
+      "sha256": "7d3036445dcce53d746e8e1804eca5e2acaa2646c85eb574782c74a940a72921"
+    },
+    {
+      "asset_id": "asset_000260",
+      "sha256": "35b9af10eaa1fe5525d6fb54ed3ddb069391d7dff93e8c6a6140272431115b00"
+    },
+    {
+      "asset_id": "asset_000957",
+      "sha256": "d7ca543f04733fb91ac02e18d0fbf06dcff554a1b1ad754173c42d10bb026bb6"
+    },
+    {
+      "asset_id": "asset_000658",
+      "sha256": "be9567b15a3a093ec7af14ea3c67d46833ecadb863aa62da6f9d4fa6b0e25f66"
+    },
+    {
+      "asset_id": "asset_000966",
+      "sha256": "8053b24c2fef17e040cb18f81eafaef33959991332df717783300905e525d97a"
+    },
+    {
+      "asset_id": "asset_000247",
+      "sha256": "437b1c2b5f0c055ee250ba1c4266725eae7c4e21293b0b13141e672f42a2d55b"
+    },
+    {
+      "asset_id": "asset_000563",
+      "sha256": "9547f7d098250babaf2f085f27b795e6c3e057db41c0e5eaa3a8362f01af5003"
+    },
+    {
+      "asset_id": "asset_000601",
+      "sha256": "d9fb6b561b81fbd96c04d7e2b825c253342bbc0652544547b364888f71e969e7"
+    },
+    {
+      "asset_id": "asset_000897",
+      "sha256": "aeeb8141c7dcbdac4a4dda19b8ddd23a8cf3be7c1b60b0f26ab2a465adb976c3"
+    },
+    {
+      "asset_id": "asset_000594",
+      "sha256": "2fd384698478bd258435fe55e33bc016b5ae5b3fed7619817eb89b835a9abedb"
+    },
+    {
+      "asset_id": "asset_000968",
+      "sha256": "79283964b757e67af9699abc3ffc26ad45d4aeed5de0b0f9b7fb6cac3d2dae0d"
+    },
+    {
+      "asset_id": "asset_000289",
+      "sha256": "5ff7596e9a7fec2b34166dba196022c09282d9b45df671aac6759bbc2995e561"
+    },
+    {
+      "asset_id": "asset_000630",
+      "sha256": "d1b90eaccb9c64579414daf4cd50d45cd4cb8ac4a8cbe3792acdaccddd2f9354"
+    },
+    {
+      "asset_id": "asset_000997",
+      "sha256": "ea3d0bb29b54e1d6d2737119e36db55b927d96f33574072714554013d10687fe"
+    },
+    {
+      "asset_id": "asset_000656",
+      "sha256": "290f19cbd78f37645b9e1020153e85e75d5c0034d02c5f44297cba8d0ceeec11"
+    },
+    {
+      "asset_id": "asset_000960",
+      "sha256": "fb910df812448b4afe02ed8319ca1f6a41551b2715117b67a8b20aca97de20e2"
+    },
+    {
+      "asset_id": "asset_000981",
+      "sha256": "7af3ba2320c1e556b9cef658ab7cdc8fb4deed8d47046e88bedca416963dd10d"
+    },
+    {
+      "asset_id": "asset_000606",
+      "sha256": "8c797fc28b4ddb2b84619905f5dab54572030ecb5c906a8b21697993d5b946e7"
+    },
+    {
+      "asset_id": "asset_000270",
+      "sha256": "71c18397def5e402077a127a882dc3c871053b2796cf158aad1ff1a149a465dc"
+    },
+    {
+      "asset_id": "asset_000933",
+      "sha256": "1ec6c85707b72aac19a6b860bf1f5ea3b58c259126a1e65945db15d9809128d2"
+    },
+    {
+      "asset_id": "asset_000528",
+      "sha256": "8f46af648cd3dfe2d8508a1ef1b1e6c069deedf5501b15c96aa0e23056de044d"
+    },
+    {
+      "asset_id": "asset_000617",
+      "sha256": "5dd06dddb6aee435e9de22266ff854cfd7465f548201a236be0c5f4122794c2e"
+    },
+    {
+      "asset_id": "asset_000251",
+      "sha256": "8fd65fc5519cf685764d5f87f3ad1cfe088e7c54e3a54ad68b5ab3df120a084d"
+    },
+    {
+      "asset_id": "asset_000227",
+      "sha256": "32a2c9cf43301567ccbb7c2e9a4eccff5a8e464de8a9c545885d6bfb28ab0315"
+    },
+    {
+      "asset_id": "asset_000281",
+      "sha256": "c87eba626d55a28bcf5d046f8c1f5abf543d9eb9dd6c647181a26a29a58582b7"
+    },
+    {
+      "asset_id": "asset_000276",
+      "sha256": "08c6a6cbeecb25f84c1a8a6fbc1437228980076075058550eedd2f7e1d172978"
+    },
+    {
+      "asset_id": "asset_000948",
+      "sha256": "1f16db5836d878b184f52fd1c9830b3686a62c9cc4302b0ae8e1d7030dc1a11e"
+    },
+    {
+      "asset_id": "asset_000573",
+      "sha256": "e8776f468ba0eaec953a8d92aa40b205afae4f06df41b16df565d65dec295fd9"
+    },
+    {
+      "asset_id": "asset_000972",
+      "sha256": "47b88274eaa02f09a4ae3dd79637556b1481f338522b2d633e85bf5db9527bf4"
+    },
+    {
+      "asset_id": "asset_000273",
+      "sha256": "9e7bfe658efe9b6db2607a96405b4ac6880936eaf93b89c85bcd311122ceb57b"
+    }
+  ],
+  "human_references": "optional; semantic correctness not_evaluated without human review",
+  "prior_exposure": "R6a official test exposure; not pristine project-wide held-out data",
+  "parent_freeze_id": "878811d17c6199a72c1e52fdd421b00836ef1eebe32932e3c5814f1d90ddc44c",
+  "matching_rules_hash": "6f4c218282cdf86ff0ad8f02112abaefd2a79c8ec863d348c25527ff293c9225"
+}
