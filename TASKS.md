@@ -311,6 +311,15 @@ See [branch report](docs/branch-reports/m5-r5a-system-evaluation.md) for reprodu
 
 ### R7 backlog
 
+## M5-R6c/R6d structured analytics
+
+- [x] Defer R6c Video Understanding: no actual video dataset or validated temporal use case exists; no video-derived claims are authorized.
+- [x] R6d.1: deterministic, offline, versioned synthetic operational CSV foundation with validation and manual-aligned limits.
+- [ ] R6e: integrate reviewed analytics evidence into missions; private answers remain inaccessible to tools.
+- [x] R6d.2: isolated in-memory SQLite ingestion, typed read-only record and statistical analytics, bounded provenance and offline reference tests; no agent integration.
+- [x] R6d.3: opt-in native query_dataset and calculate_statistics adapters with strict schemas, sanitized failures, isolated-registry tests and provenance; default mission registry unchanged.
+- [x] R6d.4: 25-case independent CSV-reference tool evaluation, closure audit, CI-safe fixtures and publication inventory; R6c remains deferred.
+
 - [ ] Atomic claim generation.
 - [ ] Contextual retrieval and evidence selection.
 - [ ] Multi-passage semantic verification.

@@ -1,5 +1,31 @@
 # Data card: factory-v1 (D0 foundation)
 
+## R6d.1 synthetic operational tables
+
+`factory-operational-v1` is generated offline from a fixed UTC reference time
+(2026-02-01) and seed 42. It contains three fictional production lines and
+machine IDs already used by the revision-2 manuals: M-A-01, M-B-01, M-C-01.
+The operational source tables are ignored CSV files under `data/synthetic/`;
+the manifest stores SHA-256 per table, row counts, seed, reference time and
+generator version. No MVTec image is linked to these operational records.
+`asset_id` in inspections is null; this avoids implying an actual industrial
+relationship. No defect labels or private scenario answers are in the output.
+
+Reproduce and validate from the repository root:
+
+```bash
+uv run python scripts/generate_factory.py --output data/synthetic/factory-operational-v1
+uv run python scripts/validate_factory.py --input data/synthetic/factory-operational-v1
+```
+
+Generation refuses an existing output directory. Use a fresh directory for a
+different seed. Manual PDF bytes are not reproduced by this generator; their
+current hashes are recorded in the document table and rechecked on validation.
+The synthetic sensor excursions, missing values, sampled defects, maintenance,
+small-denominator batches and unrelated deviations permit investigation
+exercises, but cannot establish causal relationships or real defect rates.
+These records do not constitute evaluation missions or reviewed ground truth.
+
 ## Purpose
 
 `factory-v1` will combine fictional factory records with real benchmark images for
