@@ -15,6 +15,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+vision = [
+    "torch>=2.14,<3",
+    "torchvision==0.29.2",
+    "numpy>=2,<3",
+]
 semantic-nli = [
     "torch>=2.6,<3",
     "transformers>=4.51,<5",
@@ -22,6 +27,7 @@ semantic-nli = [
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
 
 [[tool.uv.index]]
 name = "pytorch-cpu"

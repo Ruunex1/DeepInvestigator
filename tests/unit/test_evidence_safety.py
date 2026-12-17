@@ -16,6 +16,7 @@ from deepinvestigator.evaluation.evidence_safety_runner import (
     write_paired,
 )
 from deepinvestigator.evaluation.semantic_dataset import load_semantic_dataset
+from deepinvestigator.evaluation.text_provenance import HistoricalLFTextPath
 from deepinvestigator.semantic import (
     EvidenceExcerpt,
     SemanticVerdict,
@@ -24,7 +25,7 @@ from deepinvestigator.semantic import (
     VerificationStatus,
 )
 
-CHALLENGE = Path("evals/datasets/semantic_evidence_safety_dev_v1.json")
+CHALLENGE = HistoricalLFTextPath("evals/datasets/semantic_evidence_safety_dev_v1.json")
 
 
 def _request(content: str, *, claim: str = "The pump should be replaced.") -> VerificationRequest:
