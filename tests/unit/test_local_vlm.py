@@ -184,6 +184,24 @@ def adapter() -> LocalSmolVLM:
     )
 
 
+@pytest.mark.parametrize("missing", ["torch", "transformers"])
+def test_missing_optional_dependency_is_sanitized(
+    monkeypatch: pytest.MonkeyPatch, missing: str
+) -> None:
+    import deepinvestigator.vision.local_vlm as module
+
+    monkeypatch.setattr(module, "verify_snapshot", lambda _: {name: "a" * 64 for name in FILES})
+
+    def optional_import(name: str) -> Any:
+        if name == missing:
+            raise ModuleNotFoundError("Optional package unavailable")
+        return SimpleNamespace()
+
+    monkeypatch.setattr(module.importlib, "import_module", optional_import)
+    with pytest.raises(VisualOperationError, match="incompatible_model"):
+        LocalSmolVLM.load(LocalVLMSettings(snapshot="unused"))
+
+
 @pytest.mark.parametrize("case", ["json", "truncated", "visual", "pixels", "tokens", "spatial"])
 def test_generation_rejections(case: str) -> None:
     instance = adapter()

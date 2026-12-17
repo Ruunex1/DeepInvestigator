@@ -222,3 +222,29 @@ The curated publication scope remains 29 files; the final documentation-only mac
 redaction does not change model, prompt, schema, generation or evaluation fingerprints.
 Private data/cache directories remain ignored; unrelated user changes are excluded.
 Remote CI and PR creation are not claimed by this local publication preparation.
+
+## PR 27 typing-only follow-up
+
+The optional VLM loader now uses function-local importlib.import_module calls with an
+explicit Any adapter boundary, matching the NLI/PatchCore patterns. The environment-
+dependent no-untyped-call ignore was removed. Lazy loading and sanitized missing-package
+handling remain unchanged; no workflow extras, global mypy suppression, dependency,
+prompt, model/schema/generation setting or frozen artifact was changed.
+
+The evaluated local_vlm.py at commit ad38ef5 has SHA256
+`22708cc517aba9be9fe4574aef0fa9f6c445a3dc5caa0bbefad4d75b9dbb90f1`.
+The typing-corrected source has SHA256
+`776cd25d9616eadce760aca07bb54547e75042929c06ec55e9c7e092821e6e66`.
+Historical results still describe the evaluated source, not a new inference campaign.
+Strict historical source-fingerprint checks will reject the corrected file; this is
+expected and must not be bypassed or "fixed" by changing frozen fingerprints. Recompute
+historical audits against the evaluated source revision/byte representation, or explicitly
+version any future experiment. No historical results are attributed to the corrected source.
+
+Validation: fresh nonincremental mypy passed on 75 source files in both the current ML
+environment and a separate locked default-dependency environment (uv sync --locked
+--all-groups, no extras). Torch/Transformers were verified absent in the latter. Focused
+offline tests: 115 passed with extras; 114 passed/one processor-only test skipped without
+extras. Ruff and scoped formatting passed. The temporary environment uses Windows and
+the CI dependency selection; Linux execution is not claimed. Current .venv configuration,
+frozen files and unrelated user changes were preserved. No inference or model download.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import importlib.metadata
 import json
 from pathlib import Path
@@ -191,8 +192,8 @@ class LocalSmolVLM:
     def load(cls, settings: LocalVLMSettings) -> LocalSmolVLM:
         hashes = verify_snapshot(settings)
         try:
-            import torch
-            from transformers import AutoProcessor, SmolVLMForConditionalGeneration
+            torch: Any = importlib.import_module("torch")
+            transformers: Any = importlib.import_module("transformers")
 
             if importlib.metadata.version("transformers") != "4.57.6":
                 raise ValueError("unsupported Transformers")
@@ -200,14 +201,14 @@ class LocalSmolVLM:
             torch.set_num_interop_threads(1)
             torch.use_deterministic_algorithms(True)
             common = {"local_files_only": True, "trust_remote_code": False}
-            processor = AutoProcessor.from_pretrained(  # type: ignore[no-untyped-call]
+            processor = transformers.AutoProcessor.from_pretrained(
                 settings.snapshot, use_fast=False, **common
             )
             # SmolVLMProcessor's typed kwargs omit do_image_splitting; configure the
             # underlying image processor, as the installed implementation documents.
             processor.image_processor.do_image_splitting = False
             model = (
-                SmolVLMForConditionalGeneration.from_pretrained(
+                transformers.SmolVLMForConditionalGeneration.from_pretrained(
                     settings.snapshot,
                     use_safetensors=True,
                     dtype=torch.float32,
