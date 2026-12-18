@@ -163,6 +163,21 @@ def test_operational_failure_passes_through_and_guard_failure_is_not_abstention(
     assert trace.result.verdict is None and not trace.backend_called
 
 
+def test_backend_exception_uses_sanitized_execution_code() -> None:
+    class BrokenBackend:
+        def verify(self, request: VerificationRequest) -> VerificationResult:
+            raise RuntimeError("private model details")
+
+    request = VerificationRequest(
+        claim="The normal range is 70–80 °C.",
+        evidence=(EvidenceExcerpt(evidence_id="ev", content="Normal range 70–80 °C."),),
+    )
+    result = GuardedMiniLMV2Verifier(BrokenBackend()).verify(request)
+    assert result.status is VerificationStatus.ERROR
+    assert result.diagnostic == "semantic_execution_error"
+    assert "private" not in result.model_dump_json()
+
+
 def test_v1_fingerprints_are_frozen() -> None:
     expected = {
         "docs/branch-reports/m5-r3b5b-a-evidence-safety-design.md": (

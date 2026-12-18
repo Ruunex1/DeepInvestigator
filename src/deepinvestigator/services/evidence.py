@@ -194,6 +194,23 @@ def execute_native_evidence(
     if type(tool) not in (QueryDatasetTool, CalculateStatisticsTool, InspectPatchCoreTool):
         return None
     assert isinstance(tool, (QueryDatasetTool, CalculateStatisticsTool, InspectPatchCoreTool))
+    if type(tool) is CalculateStatisticsTool:
+        try:
+            AnalysisQuery.model_validate(dict(arguments))
+        except (ValueError, TypeError):
+            metric = arguments.get("metric")
+            if metric not in ("violation_count", "violation_rate") and (
+                arguments.get("unit") is not None or arguments.get("threshold") is not None
+            ):
+                reason = (
+                    "Invalid statistics arguments: omit unit and threshold for count "
+                    "and other non-violation metrics"
+                )
+            else:
+                reason = "Invalid statistics arguments: check metric, filters, unit, and threshold"
+            return ToolResult(
+                tool_name=tool.definition.name, status=ToolResultStatus.FAILURE, error=reason
+            )
     try:
         batch = (
             tool.inspect(arguments)

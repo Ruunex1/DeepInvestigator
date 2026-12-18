@@ -374,4 +374,39 @@ See [branch report](docs/branch-reports/m5-r5a-system-evaluation.md) for reprodu
 - Evaluation: [multimodal development v1](evals/reports/multimodal_dev_v1.md).
 - Closure: [R6e audit](docs/branch-reports/m5-r6e-multimodal-closure.md).
 - R7 retains real generative evaluation, independent annotation and generalization validation.
+
+## M5-R7.1 final real multimodal evaluation preparation
+
+- [x] Branch, split 12-case objectives/references, offline runner and typed iterative finalization.
+- [x] Read-only local metadata inventory for pinned MiniLM, factory, PDFs and PatchCore weight/banks.
+- [x] Local Qwen digest and approved private bottle catalog/asset ID identified; real development artifacts recorded.
+- [x] Review the partial development campaign and corrected smoke; freeze R7.3 protocol with limitations disclosed.
+- Protocol and blockers: [R7.1 preparation](docs/branch-reports/m5-r7-1-final-evaluation-preparation.md).
+
+## M5-R7.2c targeted reliability correction
+
+- [x] Preserve original development-01 artifacts; document aliased request/response traces and recoverable checkpoints.
+- [x] Snapshot new per-case traces; reuse valid assessment candidates; bound schema-only conversion and reserve finalization capacity.
+- [x] Clarify native analytics count/unit guidance and sanitized validation feedback.
+- [x] Add development-only `--case-id` smoke selection and label its output separately from full metrics.
+- [x] Run and review one `dev_doc_a` real smoke; do not present it as a complete development rerun.
+
+## M5-R7.2g semantic runtime integration
+
+- [x] Reproduced complete-app Torch inter-op initialization conflict without Qwen.
+- [x] Coordinated one-time CPU inter-op policy across embeddings, PatchCore and NLI; retained fail-closed diagnostics.
+- [x] Fresh composed runtime initialized native components and returned an explicit semantic verdict for the saved claim.
+- [x] Eight requested focused regression files, optional-ML-import denial, Ruff, mypy, formatting and whitespace checks passed.
+- [x] Document the saved supported claim's `insufficient_evidence` verdict as a semantic false-rejection candidate; do not tune thresholds for it.
+- [x] Freeze the final protocol and interpretation rules after agent-assisted development review; independent human annotation remains unavailable and must not be claimed.
+- [x] Run and close the reserved-final campaign as partial: three attempts, two technical completions, one persisted provider failure, three unexecuted; no replay.
 - [x] Final full offline suite once: 782 passed, 3 skipped; lint, mypy, scoped formatting, whitespace and historical compatibility passed.
+
+## M5-R7.3 partial final campaign and R7.4 closure
+
+- [x] Preserve both R7.3 invocations and their predefined RAM/failure stops; audit three unique results against individual checkpoints and frozen hashes.
+- [x] Score attempted cases against frozen references with explicit denominators, null undefined metrics and AI-assisted-review disclosure.
+- [x] Publish [partial R7 final report](evals/reports/real_multimodal_r7_final_partial.md); no unexecuted visual/combined/abstention results or detector-generalization claim.
+- [x] Run the full offline suite once for closure, Ruff lint, scoped formatting, mypy and Git whitespace checks; all passed (three skips in suite).
+- [x] Prepare exact PR 30 scope while excluding unrelated worktree changes and ignored private outputs.
+- [x] Close M5 as evaluation evidence, not production readiness; transition to M7 portfolio documentation and case study.

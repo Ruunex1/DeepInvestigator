@@ -115,11 +115,21 @@ class RecordQuery(BaseModel):
 
 class AnalysisQuery(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    metric: Metric
+    metric: Metric = Field(
+        description=(
+            "Count is total rows, including missing readings; valid_count counts non-null "
+            "readings. Unit and threshold are only valid for violation_count/violation_rate."
+        )
+    )
     filters: Filters = Field(default_factory=Filters)
     group_by: Group | None = None
     threshold: float | None = None
-    unit: Literal["degC", "N", "kN"] | None = None
+    unit: Literal["degC", "N", "kN"] | None = Field(
+        default=None,
+        description=(
+            "Required for violation_count/violation_rate; omit for count and all other metrics."
+        ),
+    )
     direction: Literal["above", "below"] = "above"
 
     @model_validator(mode="after")

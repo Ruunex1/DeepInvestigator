@@ -66,7 +66,11 @@ class CalculateStatisticsTool:
         description=(
             "Calculate descriptive sensor statistics, valid/missing counts, sampled-inspection "
             "defect rates, or strict threshold violation counts/rates on fictional records. "
-            "Optional grouping by machine, line or sensor. Threshold requests require a unit. "
+            "Optional grouping by machine, line or sensor. Use exact machine_id/line_id "
+            "identifiers returned by records or documents, not descriptive names. "
+            "Count includes missing readings; valid_count excludes them. "
+            "Omit unit and threshold for count and other non-violation metrics; "
+            "violation_count/violation_rate require both. "
             "Returns numerator, denominator, units, dataset identity and provenance. "
             "Inspection rates are sample rates, not population reject rates or causal conclusions."
         ),
