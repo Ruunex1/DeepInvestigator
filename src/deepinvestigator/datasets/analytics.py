@@ -7,6 +7,7 @@ import sqlite3
 import statistics
 from datetime import datetime, timedelta
 from pathlib import Path
+from threading import Lock
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -180,7 +181,7 @@ class FactoryAnalytics:
         manifest = validate(dataset)
         self.dataset_version = str(manifest["dataset_version"])
         self.manifest_sha256 = hashlib.sha256((dataset / "manifest.json").read_bytes()).hexdigest()
-        db = sqlite3.connect(":memory:")
+        db = sqlite3.connect(":memory:", check_same_thread=False)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
         try:
@@ -214,6 +215,11 @@ class FactoryAnalytics:
             db.close()
             raise
         self._db = db
+        self._lock = Lock()
+
+    def close(self) -> None:
+        with self._lock:
+            self._db.close()
 
     def _select(self, table: Table, filters: Filters) -> list[sqlite3.Row]:
         clauses: list[str] = []
@@ -256,7 +262,8 @@ class FactoryAnalytics:
             f"SELECT t.*, {line_expr} AS _line_id{machine_select} "
             f"FROM {table} t{joins}{where} ORDER BY t.{ID_COLUMN[table]}"
         )
-        return list(self._db.execute(sql, params))
+        with self._lock:
+            return list(self._db.execute(sql, params))
 
     def _provenance(
         self,

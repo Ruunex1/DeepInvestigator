@@ -1,0 +1,186 @@
+{
+  "version": "multimodal-dev-v1",
+  "scope": "scripted development integration, not held-out or LLM reasoning evaluation",
+  "cases": [
+    {
+      "id": "document",
+      "script": "document",
+      "reference": {
+        "accepted": 1,
+        "status": "completed",
+        "stratum": "success"
+      }
+    },
+    {
+      "id": "analytics",
+      "script": "analytics",
+      "reference": {
+        "accepted": 1,
+        "status": "completed",
+        "stratum": "success"
+      }
+    },
+    {
+      "id": "visual",
+      "script": "visual",
+      "reference": {
+        "accepted": 1,
+        "status": "completed",
+        "stratum": "success"
+      }
+    },
+    {
+      "id": "combined",
+      "script": "combined",
+      "reference": {
+        "accepted": 3,
+        "status": "completed",
+        "stratum": "success"
+      }
+    },
+    {
+      "id": "dependent",
+      "script": "dependent",
+      "reference": {
+        "accepted": 1,
+        "status": "completed",
+        "stratum": "success"
+      }
+    },
+    {
+      "id": "grouped",
+      "script": "grouped",
+      "reference": {
+        "accepted": 1,
+        "status": "completed",
+        "stratum": "success"
+      }
+    },
+    {
+      "id": "empty",
+      "script": "empty",
+      "reference": {
+        "accepted": 0,
+        "status": "completed",
+        "stratum": "abstention"
+      }
+    },
+    {
+      "id": "wrong_value",
+      "script": "wrong_value",
+      "reference": {
+        "accepted": 0,
+        "status": "completed",
+        "stratum": "abstention"
+      }
+    },
+    {
+      "id": "wrong_unit",
+      "script": "wrong_unit",
+      "reference": {
+        "accepted": 0,
+        "status": "completed",
+        "stratum": "abstention"
+      }
+    },
+    {
+      "id": "wrong_denominator",
+      "script": "wrong_denominator",
+      "reference": {
+        "accepted": 0,
+        "status": "completed",
+        "stratum": "abstention"
+      }
+    },
+    {
+      "id": "wrong_score",
+      "script": "wrong_score",
+      "reference": {
+        "accepted": 0,
+        "status": "completed",
+        "stratum": "abstention"
+      }
+    },
+    {
+      "id": "wrong_threshold",
+      "script": "wrong_threshold",
+      "reference": {
+        "accepted": 0,
+        "status": "completed",
+        "stratum": "abstention"
+      }
+    },
+    {
+      "id": "wrong_asset",
+      "script": "wrong_asset",
+      "reference": {
+        "accepted": 0,
+        "status": "completed",
+        "stratum": "abstention"
+      }
+    },
+    {
+      "id": "unsafe_interpretations",
+      "script": "unsafe_interpretations",
+      "reference": {
+        "accepted": 0,
+        "status": "completed",
+        "stratum": "abstention"
+      }
+    },
+    {
+      "id": "association",
+      "script": "association",
+      "reference": {
+        "accepted": 0,
+        "status": "completed",
+        "stratum": "abstention"
+      }
+    },
+    {
+      "id": "invalid_citation",
+      "script": "invalid_citation",
+      "reference": {
+        "accepted": 0,
+        "status": "completed",
+        "stratum": "abstention"
+      }
+    },
+    {
+      "id": "malicious_prose",
+      "script": "malicious_prose",
+      "reference": {
+        "accepted": 1,
+        "status": "completed",
+        "stratum": "success"
+      }
+    },
+    {
+      "id": "budget",
+      "script": "budget",
+      "reference": {
+        "accepted": 0,
+        "status": "budget_exhausted",
+        "stratum": "fault"
+      }
+    },
+    {
+      "id": "tool_failure",
+      "script": "tool_failure",
+      "reference": {
+        "accepted": 0,
+        "status": "completed",
+        "stratum": "fault"
+      }
+    },
+    {
+      "id": "recovery",
+      "script": "recovery",
+      "reference": {
+        "accepted": 1,
+        "status": "completed",
+        "stratum": "fault"
+      }
+    }
+  ]
+}

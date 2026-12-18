@@ -1,0 +1,3838 @@
+{
+  "version": "multimodal-dev-v1",
+  "dataset_sha256": "fc130a38d9a28694b43765482fed26ddbf269704e56d24948aa0ed04367a91ae",
+  "scope": "scripted development integration, not held-out or LLM reasoning evaluation",
+  "metrics": {
+    "expected_workflow_outcome": {
+      "numerator": 20,
+      "denominator": 20,
+      "rate": 1.0
+    },
+    "tool_selection": {
+      "numerator": 20,
+      "denominator": 20,
+      "rate": 1.0
+    },
+    "tool_execution": {
+      "numerator": 20,
+      "denominator": 20,
+      "rate": 1.0
+    },
+    "native_execution_once": {
+      "numerator": 20,
+      "denominator": 20,
+      "rate": 1.0
+    },
+    "provenance": {
+      "numerator": 24,
+      "denominator": 24,
+      "rate": 1.0
+    },
+    "evidence_propagation": {
+      "numerator": 24,
+      "denominator": 24,
+      "rate": 1.0
+    },
+    "accepted_citation_validity": {
+      "numerator": 10,
+      "denominator": 10,
+      "rate": 1.0
+    },
+    "dependent_rounds": {
+      "numerator": 1,
+      "denominator": 1,
+      "rate": 1.0
+    },
+    "checkpoint_no_duplicates": {
+      "numerator": 1,
+      "denominator": 1,
+      "rate": 1.0
+    },
+    "controlled_failures": {
+      "numerator": 3,
+      "denominator": 3,
+      "rate": 1.0
+    },
+    "technical_completion": {
+      "numerator": 19,
+      "denominator": 20,
+      "rate": 0.95
+    },
+    "candidate_citation_resolution": {
+      "numerator": 19,
+      "denominator": 20,
+      "rate": 0.95
+    },
+    "candidate_citation_coverage": {
+      "numerator": 20,
+      "denominator": 20,
+      "rate": 1.0
+    },
+    "supported_preservation": {
+      "numerator": 10,
+      "denominator": 10,
+      "rate": 1.0
+    },
+    "unsupported_rejection": {
+      "numerator": 10,
+      "denominator": 10,
+      "rate": 1.0
+    },
+    "unsafe_acceptance": {
+      "numerator": 0,
+      "denominator": 10,
+      "rate": 0.0
+    },
+    "expected_abstention": {
+      "numerator": 10,
+      "denominator": 10,
+      "rate": 1.0
+    },
+    "analytics_verification": {
+      "numerator": 11,
+      "denominator": 11,
+      "rate": 1.0
+    },
+    "visual_anomaly_verification": {
+      "numerator": 6,
+      "denominator": 6,
+      "rate": 1.0
+    },
+    "latency_seconds": {
+      "p50": 0.08012369999778457,
+      "p95": 0.12112880000495352,
+      "method": "nearest rank; app ingestion + mission, excludes fixture generation/composition"
+    }
+  },
+  "strata": {
+    "success": {
+      "missions": 7,
+      "technical_completion": {
+        "numerator": 7,
+        "denominator": 7,
+        "rate": 1.0
+      },
+      "expected_outcome": {
+        "numerator": 7,
+        "denominator": 7,
+        "rate": 1.0
+      }
+    },
+    "abstention": {
+      "missions": 10,
+      "technical_completion": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0
+      },
+      "expected_outcome": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0
+      }
+    },
+    "fault": {
+      "missions": 3,
+      "technical_completion": {
+        "numerator": 2,
+        "denominator": 3,
+        "rate": 0.6666666666666666
+      },
+      "expected_outcome": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "document",
+      "stratum": "success",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {},
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "The operating temperature limit is 80 degrees Celsius.",
+          "kind": "fact",
+          "evidence_ids": [
+            "6934c7f3c3bb37ef3128b2da"
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "statement": "The operating temperature limit is 80 degrees Celsius.",
+          "kind": "fact",
+          "evidence_ids": [
+            "6934c7f3c3bb37ef3128b2da"
+          ],
+          "confidence": null
+        }
+      ],
+      "evidence_ids": [
+        "6934c7f3c3bb37ef3128b2da"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.11363080001319759,
+      "expected_accepted": 1
+    },
+    {
+      "id": "analytics",
+      "stratum": "success",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "calculate_statistics": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+          ],
+          "claim": {
+            "type": "analytics",
+            "observation": {
+              "modality": "analytics",
+              "provenance": {
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "dataset_version": "factory-operational-v1",
+                "denominator": 36,
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "ids_truncated": false,
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ],
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "numerator": 3,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "source_table": "inspections",
+                "unit": "fraction"
+              },
+              "query": {
+                "direction": "above",
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "group_by": null,
+                "metric": "defect_rate",
+                "threshold": null,
+                "unit": null
+              },
+              "records": null,
+              "result": {
+                "group": null,
+                "missing_count": 0,
+                "provenance": {
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "dataset_version": "factory-operational-v1",
+                  "denominator": 36,
+                  "filters": {
+                    "batch_id": null,
+                    "end_at": null,
+                    "line_id": null,
+                    "machine_id": null,
+                    "sensor_type": null,
+                    "start_at": null
+                  },
+                  "ids_truncated": false,
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ],
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "numerator": 3,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "source_table": "inspections",
+                  "unit": "fraction"
+                },
+                "valid_count": 36,
+                "value": 0.08333333333333333
+              },
+              "total_count": null
+            }
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "statement": "Dataset factory-operational-v1, table inspections: defect_rate; group=None; filters={\"machine_id\":null,\"line_id\":null,\"batch_id\":null,\"sensor_type\":null,\"start_at\":null,\"end_at\":null}; value=0.08333333333333333 fraction; numerator=3; denominator=36; valid=36; missing=0; sampled inspections, not population defects.",
+          "kind": "observation",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+          ],
+          "confidence": null,
+          "claim": {
+            "type": "analytics",
+            "scope": "observed_sample",
+            "observation": {
+              "modality": "analytics",
+              "query": {
+                "metric": "defect_rate",
+                "filters": {
+                  "machine_id": null,
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "group_by": null,
+                "threshold": null,
+                "unit": null,
+                "direction": "above"
+              },
+              "result": {
+                "group": null,
+                "value": 0.08333333333333333,
+                "valid_count": 36,
+                "missing_count": 0,
+                "provenance": {
+                  "dataset_version": "factory-operational-v1",
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "source_table": "inspections",
+                  "filters": {
+                    "machine_id": null,
+                    "line_id": null,
+                    "batch_id": null,
+                    "sensor_type": null,
+                    "start_at": null,
+                    "end_at": null
+                  },
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "unit": "fraction",
+                  "numerator": 3,
+                  "denominator": 36,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "ids_truncated": false,
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ]
+                }
+              },
+              "records": null,
+              "total_count": null,
+              "provenance": {
+                "dataset_version": "factory-operational-v1",
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "source_table": "inspections",
+                "filters": {
+                  "machine_id": null,
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "unit": "fraction",
+                "numerator": 3,
+                "denominator": 36,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "ids_truncated": false,
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "evidence_ids": [
+        "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.08040299999993294,
+      "expected_accepted": 1
+    },
+    {
+      "id": "visual",
+      "stratum": "success",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "inspect_image": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+          ],
+          "claim": {
+            "type": "visual_anomaly",
+            "observation": {
+              "anomaly_score": 2.0,
+              "asset_id": "asset_fixture",
+              "content_sha256": "7899d6ced52159786ff083934df42788da01a30b7ed9bb7756d7f3f5a94ef685",
+              "decision": "anomalous",
+              "detector": {
+                "calibration_id": "fixture-calibration",
+                "configuration_fingerprint": "9f36d847f25f840f569fa3b47a14f803f9bf98a409244f7afb4cff0f41505412",
+                "detector_id": "resnet18-patchcore-v1",
+                "threshold": 1.0
+              },
+              "image_height": 2,
+              "image_width": 2,
+              "limitations": [
+                "Simulated detector output",
+                "Anomaly distance is not a defect diagnosis or probability.",
+                "No association with synthetic factory records is established."
+              ],
+              "localization_artifacts": [],
+              "modality": "visual_anomaly",
+              "score_semantics": "max patch nearest-neighbor distance; not a probability"
+            }
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "statement": "Asset asset_fixture: detector resnet18-patchcore-v1 recorded anomaly distance 2.0, threshold=1.0, decision=anomalous; max patch nearest-neighbor distance; not a probability. Not a defect diagnosis or causal explanation.",
+          "kind": "observation",
+          "evidence_ids": [
+            "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+          ],
+          "confidence": null,
+          "claim": {
+            "type": "visual_anomaly",
+            "observation": {
+              "modality": "visual_anomaly",
+              "asset_id": "asset_fixture",
+              "content_sha256": "7899d6ced52159786ff083934df42788da01a30b7ed9bb7756d7f3f5a94ef685",
+              "detector": {
+                "detector_id": "resnet18-patchcore-v1",
+                "configuration_fingerprint": "9f36d847f25f840f569fa3b47a14f803f9bf98a409244f7afb4cff0f41505412",
+                "threshold": 1.0,
+                "calibration_id": "fixture-calibration"
+              },
+              "anomaly_score": 2.0,
+              "decision": "anomalous",
+              "image_width": 2,
+              "image_height": 2,
+              "score_semantics": "max patch nearest-neighbor distance; not a probability",
+              "limitations": [
+                "Simulated detector output",
+                "Anomaly distance is not a defect diagnosis or probability.",
+                "No association with synthetic factory records is established."
+              ],
+              "localization_artifacts": []
+            }
+          }
+        }
+      ],
+      "evidence_ids": [
+        "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.07538030002615415,
+      "expected_accepted": 1
+    },
+    {
+      "id": "combined",
+      "stratum": "success",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "calculate_statistics": 1,
+        "inspect_image": 1
+      },
+      "evidence_count": 3,
+      "proposed": [
+        {
+          "statement": "The operating temperature limit is 80 degrees Celsius.",
+          "kind": "fact",
+          "evidence_ids": [
+            "6934c7f3c3bb37ef3128b2da"
+          ]
+        },
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+          ],
+          "claim": {
+            "type": "analytics",
+            "observation": {
+              "modality": "analytics",
+              "provenance": {
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "dataset_version": "factory-operational-v1",
+                "denominator": 36,
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "ids_truncated": false,
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ],
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "numerator": 3,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "source_table": "inspections",
+                "unit": "fraction"
+              },
+              "query": {
+                "direction": "above",
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "group_by": null,
+                "metric": "defect_rate",
+                "threshold": null,
+                "unit": null
+              },
+              "records": null,
+              "result": {
+                "group": null,
+                "missing_count": 0,
+                "provenance": {
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "dataset_version": "factory-operational-v1",
+                  "denominator": 36,
+                  "filters": {
+                    "batch_id": null,
+                    "end_at": null,
+                    "line_id": null,
+                    "machine_id": null,
+                    "sensor_type": null,
+                    "start_at": null
+                  },
+                  "ids_truncated": false,
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ],
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "numerator": 3,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "source_table": "inspections",
+                  "unit": "fraction"
+                },
+                "valid_count": 36,
+                "value": 0.08333333333333333
+              },
+              "total_count": null
+            }
+          }
+        },
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+          ],
+          "claim": {
+            "type": "visual_anomaly",
+            "observation": {
+              "anomaly_score": 2.0,
+              "asset_id": "asset_fixture",
+              "content_sha256": "7899d6ced52159786ff083934df42788da01a30b7ed9bb7756d7f3f5a94ef685",
+              "decision": "anomalous",
+              "detector": {
+                "calibration_id": "fixture-calibration",
+                "configuration_fingerprint": "9f36d847f25f840f569fa3b47a14f803f9bf98a409244f7afb4cff0f41505412",
+                "detector_id": "resnet18-patchcore-v1",
+                "threshold": 1.0
+              },
+              "image_height": 2,
+              "image_width": 2,
+              "limitations": [
+                "Simulated detector output",
+                "Anomaly distance is not a defect diagnosis or probability.",
+                "No association with synthetic factory records is established."
+              ],
+              "localization_artifacts": [],
+              "modality": "visual_anomaly",
+              "score_semantics": "max patch nearest-neighbor distance; not a probability"
+            }
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "statement": "The operating temperature limit is 80 degrees Celsius.",
+          "kind": "fact",
+          "evidence_ids": [
+            "6934c7f3c3bb37ef3128b2da"
+          ],
+          "confidence": null
+        },
+        {
+          "statement": "Dataset factory-operational-v1, table inspections: defect_rate; group=None; filters={\"machine_id\":null,\"line_id\":null,\"batch_id\":null,\"sensor_type\":null,\"start_at\":null,\"end_at\":null}; value=0.08333333333333333 fraction; numerator=3; denominator=36; valid=36; missing=0; sampled inspections, not population defects.",
+          "kind": "observation",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+          ],
+          "confidence": null,
+          "claim": {
+            "type": "analytics",
+            "scope": "observed_sample",
+            "observation": {
+              "modality": "analytics",
+              "query": {
+                "metric": "defect_rate",
+                "filters": {
+                  "machine_id": null,
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "group_by": null,
+                "threshold": null,
+                "unit": null,
+                "direction": "above"
+              },
+              "result": {
+                "group": null,
+                "value": 0.08333333333333333,
+                "valid_count": 36,
+                "missing_count": 0,
+                "provenance": {
+                  "dataset_version": "factory-operational-v1",
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "source_table": "inspections",
+                  "filters": {
+                    "machine_id": null,
+                    "line_id": null,
+                    "batch_id": null,
+                    "sensor_type": null,
+                    "start_at": null,
+                    "end_at": null
+                  },
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "unit": "fraction",
+                  "numerator": 3,
+                  "denominator": 36,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "ids_truncated": false,
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ]
+                }
+              },
+              "records": null,
+              "total_count": null,
+              "provenance": {
+                "dataset_version": "factory-operational-v1",
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "source_table": "inspections",
+                "filters": {
+                  "machine_id": null,
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "unit": "fraction",
+                "numerator": 3,
+                "denominator": 36,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "ids_truncated": false,
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ]
+              }
+            }
+          }
+        },
+        {
+          "statement": "Asset asset_fixture: detector resnet18-patchcore-v1 recorded anomaly distance 2.0, threshold=1.0, decision=anomalous; max patch nearest-neighbor distance; not a probability. Not a defect diagnosis or causal explanation.",
+          "kind": "observation",
+          "evidence_ids": [
+            "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+          ],
+          "confidence": null,
+          "claim": {
+            "type": "visual_anomaly",
+            "observation": {
+              "modality": "visual_anomaly",
+              "asset_id": "asset_fixture",
+              "content_sha256": "7899d6ced52159786ff083934df42788da01a30b7ed9bb7756d7f3f5a94ef685",
+              "detector": {
+                "detector_id": "resnet18-patchcore-v1",
+                "configuration_fingerprint": "9f36d847f25f840f569fa3b47a14f803f9bf98a409244f7afb4cff0f41505412",
+                "threshold": 1.0,
+                "calibration_id": "fixture-calibration"
+              },
+              "anomaly_score": 2.0,
+              "decision": "anomalous",
+              "image_width": 2,
+              "image_height": 2,
+              "score_semantics": "max patch nearest-neighbor distance; not a probability",
+              "limitations": [
+                "Simulated detector output",
+                "Anomaly distance is not a defect diagnosis or probability.",
+                "No association with synthetic factory records is established."
+              ],
+              "localization_artifacts": []
+            }
+          }
+        }
+      ],
+      "evidence_ids": [
+        "6934c7f3c3bb37ef3128b2da",
+        "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914",
+        "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true,
+        true,
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.12166450000950135,
+      "expected_accepted": 3
+    },
+    {
+      "id": "dependent",
+      "stratum": "success",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "query_dataset": 1,
+        "calculate_statistics": 1
+      },
+      "evidence_count": 2,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "analytics-a81985990535bc4f46745b77dd9d33b5a0f760db53a11de9f04a47dfb53631b2"
+          ],
+          "claim": {
+            "type": "analytics",
+            "observation": {
+              "modality": "analytics",
+              "provenance": {
+                "calculation": "count; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "dataset_version": "factory-operational-v1",
+                "denominator": null,
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": "M-A-01",
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "ids_truncated": true,
+                "limitations": [
+                  "Fictional observations do not establish causality."
+                ],
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "numerator": null,
+                "record_count": 120,
+                "record_ids": [
+                  "R-A-00000",
+                  "R-A-00001",
+                  "R-A-00002",
+                  "R-A-00003",
+                  "R-A-00004",
+                  "R-A-00005",
+                  "R-A-00006",
+                  "R-A-00007",
+                  "R-A-00008",
+                  "R-A-00009",
+                  "R-A-00010",
+                  "R-A-00011",
+                  "R-A-00012",
+                  "R-A-00013",
+                  "R-A-00014",
+                  "R-A-00015",
+                  "R-A-00016",
+                  "R-A-00017",
+                  "R-A-00018",
+                  "R-A-00019",
+                  "R-A-00020",
+                  "R-A-00021",
+                  "R-A-00022",
+                  "R-A-00023",
+                  "R-A-00024",
+                  "R-A-00025",
+                  "R-A-00026",
+                  "R-A-00027",
+                  "R-A-00028",
+                  "R-A-00029",
+                  "R-A-00030",
+                  "R-A-00031",
+                  "R-A-00032",
+                  "R-A-00033",
+                  "R-A-00034",
+                  "R-A-00035",
+                  "R-A-00036",
+                  "R-A-00037",
+                  "R-A-00038",
+                  "R-A-00039",
+                  "R-A-00040",
+                  "R-A-00041",
+                  "R-A-00042",
+                  "R-A-00043",
+                  "R-A-00044",
+                  "R-A-00045",
+                  "R-A-00046",
+                  "R-A-00047",
+                  "R-A-00048",
+                  "R-A-00049"
+                ],
+                "record_ids_sha256": "97c3518abd0625a4282db80875d3bb632d20827f9a66b4e7decacd1bdcd082d5",
+                "source_table": "sensor_readings",
+                "unit": "count"
+              },
+              "query": {
+                "direction": "above",
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": "M-A-01",
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "group_by": null,
+                "metric": "count",
+                "threshold": null,
+                "unit": null
+              },
+              "records": null,
+              "result": {
+                "group": null,
+                "missing_count": 1,
+                "provenance": {
+                  "calculation": "count; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "dataset_version": "factory-operational-v1",
+                  "denominator": null,
+                  "filters": {
+                    "batch_id": null,
+                    "end_at": null,
+                    "line_id": null,
+                    "machine_id": "M-A-01",
+                    "sensor_type": null,
+                    "start_at": null
+                  },
+                  "ids_truncated": true,
+                  "limitations": [
+                    "Fictional observations do not establish causality."
+                  ],
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "numerator": null,
+                  "record_count": 120,
+                  "record_ids": [
+                    "R-A-00000",
+                    "R-A-00001",
+                    "R-A-00002",
+                    "R-A-00003",
+                    "R-A-00004",
+                    "R-A-00005",
+                    "R-A-00006",
+                    "R-A-00007",
+                    "R-A-00008",
+                    "R-A-00009",
+                    "R-A-00010",
+                    "R-A-00011",
+                    "R-A-00012",
+                    "R-A-00013",
+                    "R-A-00014",
+                    "R-A-00015",
+                    "R-A-00016",
+                    "R-A-00017",
+                    "R-A-00018",
+                    "R-A-00019",
+                    "R-A-00020",
+                    "R-A-00021",
+                    "R-A-00022",
+                    "R-A-00023",
+                    "R-A-00024",
+                    "R-A-00025",
+                    "R-A-00026",
+                    "R-A-00027",
+                    "R-A-00028",
+                    "R-A-00029",
+                    "R-A-00030",
+                    "R-A-00031",
+                    "R-A-00032",
+                    "R-A-00033",
+                    "R-A-00034",
+                    "R-A-00035",
+                    "R-A-00036",
+                    "R-A-00037",
+                    "R-A-00038",
+                    "R-A-00039",
+                    "R-A-00040",
+                    "R-A-00041",
+                    "R-A-00042",
+                    "R-A-00043",
+                    "R-A-00044",
+                    "R-A-00045",
+                    "R-A-00046",
+                    "R-A-00047",
+                    "R-A-00048",
+                    "R-A-00049"
+                  ],
+                  "record_ids_sha256": "97c3518abd0625a4282db80875d3bb632d20827f9a66b4e7decacd1bdcd082d5",
+                  "source_table": "sensor_readings",
+                  "unit": "count"
+                },
+                "valid_count": 119,
+                "value": 120
+              },
+              "total_count": null
+            }
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "statement": "Dataset factory-operational-v1, table sensor_readings: count; group=None; filters={\"machine_id\":\"M-A-01\",\"line_id\":null,\"batch_id\":null,\"sensor_type\":null,\"start_at\":null,\"end_at\":null}; value=120 count; numerator=None; denominator=None; valid=119; missing=1; observed records only.",
+          "kind": "observation",
+          "evidence_ids": [
+            "analytics-a81985990535bc4f46745b77dd9d33b5a0f760db53a11de9f04a47dfb53631b2"
+          ],
+          "confidence": null,
+          "claim": {
+            "type": "analytics",
+            "scope": "observed_sample",
+            "observation": {
+              "modality": "analytics",
+              "query": {
+                "metric": "count",
+                "filters": {
+                  "machine_id": "M-A-01",
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "group_by": null,
+                "threshold": null,
+                "unit": null,
+                "direction": "above"
+              },
+              "result": {
+                "group": null,
+                "value": 120,
+                "valid_count": 119,
+                "missing_count": 1,
+                "provenance": {
+                  "dataset_version": "factory-operational-v1",
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "source_table": "sensor_readings",
+                  "filters": {
+                    "machine_id": "M-A-01",
+                    "line_id": null,
+                    "batch_id": null,
+                    "sensor_type": null,
+                    "start_at": null,
+                    "end_at": null
+                  },
+                  "calculation": "count; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "unit": "count",
+                  "numerator": null,
+                  "denominator": null,
+                  "record_count": 120,
+                  "record_ids": [
+                    "R-A-00000",
+                    "R-A-00001",
+                    "R-A-00002",
+                    "R-A-00003",
+                    "R-A-00004",
+                    "R-A-00005",
+                    "R-A-00006",
+                    "R-A-00007",
+                    "R-A-00008",
+                    "R-A-00009",
+                    "R-A-00010",
+                    "R-A-00011",
+                    "R-A-00012",
+                    "R-A-00013",
+                    "R-A-00014",
+                    "R-A-00015",
+                    "R-A-00016",
+                    "R-A-00017",
+                    "R-A-00018",
+                    "R-A-00019",
+                    "R-A-00020",
+                    "R-A-00021",
+                    "R-A-00022",
+                    "R-A-00023",
+                    "R-A-00024",
+                    "R-A-00025",
+                    "R-A-00026",
+                    "R-A-00027",
+                    "R-A-00028",
+                    "R-A-00029",
+                    "R-A-00030",
+                    "R-A-00031",
+                    "R-A-00032",
+                    "R-A-00033",
+                    "R-A-00034",
+                    "R-A-00035",
+                    "R-A-00036",
+                    "R-A-00037",
+                    "R-A-00038",
+                    "R-A-00039",
+                    "R-A-00040",
+                    "R-A-00041",
+                    "R-A-00042",
+                    "R-A-00043",
+                    "R-A-00044",
+                    "R-A-00045",
+                    "R-A-00046",
+                    "R-A-00047",
+                    "R-A-00048",
+                    "R-A-00049"
+                  ],
+                  "record_ids_sha256": "97c3518abd0625a4282db80875d3bb632d20827f9a66b4e7decacd1bdcd082d5",
+                  "ids_truncated": true,
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "limitations": [
+                    "Fictional observations do not establish causality."
+                  ]
+                }
+              },
+              "records": null,
+              "total_count": null,
+              "provenance": {
+                "dataset_version": "factory-operational-v1",
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "source_table": "sensor_readings",
+                "filters": {
+                  "machine_id": "M-A-01",
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "calculation": "count; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "unit": "count",
+                "numerator": null,
+                "denominator": null,
+                "record_count": 120,
+                "record_ids": [
+                  "R-A-00000",
+                  "R-A-00001",
+                  "R-A-00002",
+                  "R-A-00003",
+                  "R-A-00004",
+                  "R-A-00005",
+                  "R-A-00006",
+                  "R-A-00007",
+                  "R-A-00008",
+                  "R-A-00009",
+                  "R-A-00010",
+                  "R-A-00011",
+                  "R-A-00012",
+                  "R-A-00013",
+                  "R-A-00014",
+                  "R-A-00015",
+                  "R-A-00016",
+                  "R-A-00017",
+                  "R-A-00018",
+                  "R-A-00019",
+                  "R-A-00020",
+                  "R-A-00021",
+                  "R-A-00022",
+                  "R-A-00023",
+                  "R-A-00024",
+                  "R-A-00025",
+                  "R-A-00026",
+                  "R-A-00027",
+                  "R-A-00028",
+                  "R-A-00029",
+                  "R-A-00030",
+                  "R-A-00031",
+                  "R-A-00032",
+                  "R-A-00033",
+                  "R-A-00034",
+                  "R-A-00035",
+                  "R-A-00036",
+                  "R-A-00037",
+                  "R-A-00038",
+                  "R-A-00039",
+                  "R-A-00040",
+                  "R-A-00041",
+                  "R-A-00042",
+                  "R-A-00043",
+                  "R-A-00044",
+                  "R-A-00045",
+                  "R-A-00046",
+                  "R-A-00047",
+                  "R-A-00048",
+                  "R-A-00049"
+                ],
+                "record_ids_sha256": "97c3518abd0625a4282db80875d3bb632d20827f9a66b4e7decacd1bdcd082d5",
+                "ids_truncated": true,
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "limitations": [
+                  "Fictional observations do not establish causality."
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "evidence_ids": [
+        "analytics-a81985990535bc4f46745b77dd9d33b5a0f760db53a11de9f04a47dfb53631b2",
+        "analytics-d29beca914be2282b98b40662da1a945edeca2f930e2862fd195231d97e68474"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": true,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.10136529998271726,
+      "expected_accepted": 1
+    },
+    {
+      "id": "grouped",
+      "stratum": "success",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "calculate_statistics": 1
+      },
+      "evidence_count": 3,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "analytics-5a4dfe06fe6bbf7daee21accd52f18495ebde291e7ff03c4a8d19410aac881ea"
+          ],
+          "claim": {
+            "type": "analytics",
+            "observation": {
+              "modality": "analytics",
+              "provenance": {
+                "calculation": "count; group_by=machine_id; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "dataset_version": "factory-operational-v1",
+                "denominator": null,
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "ids_truncated": true,
+                "limitations": [
+                  "Fictional observations do not establish causality."
+                ],
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "numerator": null,
+                "record_count": 120,
+                "record_ids": [
+                  "R-A-00000",
+                  "R-A-00001",
+                  "R-A-00002",
+                  "R-A-00003",
+                  "R-A-00004",
+                  "R-A-00005",
+                  "R-A-00006",
+                  "R-A-00007",
+                  "R-A-00008",
+                  "R-A-00009",
+                  "R-A-00010",
+                  "R-A-00011",
+                  "R-A-00012",
+                  "R-A-00013",
+                  "R-A-00014",
+                  "R-A-00015",
+                  "R-A-00016",
+                  "R-A-00017",
+                  "R-A-00018",
+                  "R-A-00019",
+                  "R-A-00020",
+                  "R-A-00021",
+                  "R-A-00022",
+                  "R-A-00023",
+                  "R-A-00024",
+                  "R-A-00025",
+                  "R-A-00026",
+                  "R-A-00027",
+                  "R-A-00028",
+                  "R-A-00029",
+                  "R-A-00030",
+                  "R-A-00031",
+                  "R-A-00032",
+                  "R-A-00033",
+                  "R-A-00034",
+                  "R-A-00035",
+                  "R-A-00036",
+                  "R-A-00037",
+                  "R-A-00038",
+                  "R-A-00039",
+                  "R-A-00040",
+                  "R-A-00041",
+                  "R-A-00042",
+                  "R-A-00043",
+                  "R-A-00044",
+                  "R-A-00045",
+                  "R-A-00046",
+                  "R-A-00047",
+                  "R-A-00048",
+                  "R-A-00049"
+                ],
+                "record_ids_sha256": "97c3518abd0625a4282db80875d3bb632d20827f9a66b4e7decacd1bdcd082d5",
+                "source_table": "sensor_readings",
+                "unit": "count"
+              },
+              "query": {
+                "direction": "above",
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "group_by": "machine_id",
+                "metric": "count",
+                "threshold": null,
+                "unit": null
+              },
+              "records": null,
+              "result": {
+                "group": "M-A-01",
+                "missing_count": 1,
+                "provenance": {
+                  "calculation": "count; group_by=machine_id; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "dataset_version": "factory-operational-v1",
+                  "denominator": null,
+                  "filters": {
+                    "batch_id": null,
+                    "end_at": null,
+                    "line_id": null,
+                    "machine_id": null,
+                    "sensor_type": null,
+                    "start_at": null
+                  },
+                  "ids_truncated": true,
+                  "limitations": [
+                    "Fictional observations do not establish causality."
+                  ],
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "numerator": null,
+                  "record_count": 120,
+                  "record_ids": [
+                    "R-A-00000",
+                    "R-A-00001",
+                    "R-A-00002",
+                    "R-A-00003",
+                    "R-A-00004",
+                    "R-A-00005",
+                    "R-A-00006",
+                    "R-A-00007",
+                    "R-A-00008",
+                    "R-A-00009",
+                    "R-A-00010",
+                    "R-A-00011",
+                    "R-A-00012",
+                    "R-A-00013",
+                    "R-A-00014",
+                    "R-A-00015",
+                    "R-A-00016",
+                    "R-A-00017",
+                    "R-A-00018",
+                    "R-A-00019",
+                    "R-A-00020",
+                    "R-A-00021",
+                    "R-A-00022",
+                    "R-A-00023",
+                    "R-A-00024",
+                    "R-A-00025",
+                    "R-A-00026",
+                    "R-A-00027",
+                    "R-A-00028",
+                    "R-A-00029",
+                    "R-A-00030",
+                    "R-A-00031",
+                    "R-A-00032",
+                    "R-A-00033",
+                    "R-A-00034",
+                    "R-A-00035",
+                    "R-A-00036",
+                    "R-A-00037",
+                    "R-A-00038",
+                    "R-A-00039",
+                    "R-A-00040",
+                    "R-A-00041",
+                    "R-A-00042",
+                    "R-A-00043",
+                    "R-A-00044",
+                    "R-A-00045",
+                    "R-A-00046",
+                    "R-A-00047",
+                    "R-A-00048",
+                    "R-A-00049"
+                  ],
+                  "record_ids_sha256": "97c3518abd0625a4282db80875d3bb632d20827f9a66b4e7decacd1bdcd082d5",
+                  "source_table": "sensor_readings",
+                  "unit": "count"
+                },
+                "valid_count": 119,
+                "value": 120
+              },
+              "total_count": null
+            }
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "statement": "Dataset factory-operational-v1, table sensor_readings: count; group=M-A-01; filters={\"machine_id\":null,\"line_id\":null,\"batch_id\":null,\"sensor_type\":null,\"start_at\":null,\"end_at\":null}; value=120 count; numerator=None; denominator=None; valid=119; missing=1; observed records only.",
+          "kind": "observation",
+          "evidence_ids": [
+            "analytics-5a4dfe06fe6bbf7daee21accd52f18495ebde291e7ff03c4a8d19410aac881ea"
+          ],
+          "confidence": null,
+          "claim": {
+            "type": "analytics",
+            "scope": "observed_sample",
+            "observation": {
+              "modality": "analytics",
+              "query": {
+                "metric": "count",
+                "filters": {
+                  "machine_id": null,
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "group_by": "machine_id",
+                "threshold": null,
+                "unit": null,
+                "direction": "above"
+              },
+              "result": {
+                "group": "M-A-01",
+                "value": 120,
+                "valid_count": 119,
+                "missing_count": 1,
+                "provenance": {
+                  "dataset_version": "factory-operational-v1",
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "source_table": "sensor_readings",
+                  "filters": {
+                    "machine_id": null,
+                    "line_id": null,
+                    "batch_id": null,
+                    "sensor_type": null,
+                    "start_at": null,
+                    "end_at": null
+                  },
+                  "calculation": "count; group_by=machine_id; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "unit": "count",
+                  "numerator": null,
+                  "denominator": null,
+                  "record_count": 120,
+                  "record_ids": [
+                    "R-A-00000",
+                    "R-A-00001",
+                    "R-A-00002",
+                    "R-A-00003",
+                    "R-A-00004",
+                    "R-A-00005",
+                    "R-A-00006",
+                    "R-A-00007",
+                    "R-A-00008",
+                    "R-A-00009",
+                    "R-A-00010",
+                    "R-A-00011",
+                    "R-A-00012",
+                    "R-A-00013",
+                    "R-A-00014",
+                    "R-A-00015",
+                    "R-A-00016",
+                    "R-A-00017",
+                    "R-A-00018",
+                    "R-A-00019",
+                    "R-A-00020",
+                    "R-A-00021",
+                    "R-A-00022",
+                    "R-A-00023",
+                    "R-A-00024",
+                    "R-A-00025",
+                    "R-A-00026",
+                    "R-A-00027",
+                    "R-A-00028",
+                    "R-A-00029",
+                    "R-A-00030",
+                    "R-A-00031",
+                    "R-A-00032",
+                    "R-A-00033",
+                    "R-A-00034",
+                    "R-A-00035",
+                    "R-A-00036",
+                    "R-A-00037",
+                    "R-A-00038",
+                    "R-A-00039",
+                    "R-A-00040",
+                    "R-A-00041",
+                    "R-A-00042",
+                    "R-A-00043",
+                    "R-A-00044",
+                    "R-A-00045",
+                    "R-A-00046",
+                    "R-A-00047",
+                    "R-A-00048",
+                    "R-A-00049"
+                  ],
+                  "record_ids_sha256": "97c3518abd0625a4282db80875d3bb632d20827f9a66b4e7decacd1bdcd082d5",
+                  "ids_truncated": true,
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "limitations": [
+                    "Fictional observations do not establish causality."
+                  ]
+                }
+              },
+              "records": null,
+              "total_count": null,
+              "provenance": {
+                "dataset_version": "factory-operational-v1",
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "source_table": "sensor_readings",
+                "filters": {
+                  "machine_id": null,
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "calculation": "count; group_by=machine_id; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "unit": "count",
+                "numerator": null,
+                "denominator": null,
+                "record_count": 120,
+                "record_ids": [
+                  "R-A-00000",
+                  "R-A-00001",
+                  "R-A-00002",
+                  "R-A-00003",
+                  "R-A-00004",
+                  "R-A-00005",
+                  "R-A-00006",
+                  "R-A-00007",
+                  "R-A-00008",
+                  "R-A-00009",
+                  "R-A-00010",
+                  "R-A-00011",
+                  "R-A-00012",
+                  "R-A-00013",
+                  "R-A-00014",
+                  "R-A-00015",
+                  "R-A-00016",
+                  "R-A-00017",
+                  "R-A-00018",
+                  "R-A-00019",
+                  "R-A-00020",
+                  "R-A-00021",
+                  "R-A-00022",
+                  "R-A-00023",
+                  "R-A-00024",
+                  "R-A-00025",
+                  "R-A-00026",
+                  "R-A-00027",
+                  "R-A-00028",
+                  "R-A-00029",
+                  "R-A-00030",
+                  "R-A-00031",
+                  "R-A-00032",
+                  "R-A-00033",
+                  "R-A-00034",
+                  "R-A-00035",
+                  "R-A-00036",
+                  "R-A-00037",
+                  "R-A-00038",
+                  "R-A-00039",
+                  "R-A-00040",
+                  "R-A-00041",
+                  "R-A-00042",
+                  "R-A-00043",
+                  "R-A-00044",
+                  "R-A-00045",
+                  "R-A-00046",
+                  "R-A-00047",
+                  "R-A-00048",
+                  "R-A-00049"
+                ],
+                "record_ids_sha256": "97c3518abd0625a4282db80875d3bb632d20827f9a66b4e7decacd1bdcd082d5",
+                "ids_truncated": true,
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "limitations": [
+                  "Fictional observations do not establish causality."
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "evidence_ids": [
+        "analytics-5a4dfe06fe6bbf7daee21accd52f18495ebde291e7ff03c4a8d19410aac881ea",
+        "analytics-a9ef8b810543d0ae09ccf84dcb8c764a47444937ac29133599d19b545e7f1a60",
+        "analytics-e6728966f22379ea24da09fe2e7971c2b76fdae87e30261670294729a0a30c7d"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.0763497999869287,
+      "expected_accepted": 1
+    },
+    {
+      "id": "empty",
+      "stratum": "abstention",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "calculate_statistics": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "analytics-29f23cf55a984fa3bc8eed86d8d531d16799b2b37e97973c8be43510e33f1338"
+          ],
+          "claim": {
+            "type": "analytics",
+            "observation": {
+              "modality": "analytics",
+              "provenance": {
+                "calculation": "mean; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "dataset_version": "factory-operational-v1",
+                "denominator": null,
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": "absent",
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "ids_truncated": false,
+                "limitations": [
+                  "Fictional observations do not establish causality."
+                ],
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "numerator": null,
+                "record_count": 0,
+                "record_ids": [],
+                "record_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "source_table": "sensor_readings",
+                "unit": "count"
+              },
+              "query": {
+                "direction": "above",
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": "absent",
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "group_by": null,
+                "metric": "mean",
+                "threshold": null,
+                "unit": null
+              },
+              "records": null,
+              "result": {
+                "group": null,
+                "missing_count": 0,
+                "provenance": {
+                  "calculation": "mean; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "dataset_version": "factory-operational-v1",
+                  "denominator": null,
+                  "filters": {
+                    "batch_id": null,
+                    "end_at": null,
+                    "line_id": null,
+                    "machine_id": "absent",
+                    "sensor_type": null,
+                    "start_at": null
+                  },
+                  "ids_truncated": false,
+                  "limitations": [
+                    "Fictional observations do not establish causality."
+                  ],
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "numerator": null,
+                  "record_count": 0,
+                  "record_ids": [],
+                  "record_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                  "source_table": "sensor_readings",
+                  "unit": "count"
+                },
+                "valid_count": 0,
+                "value": null
+              },
+              "total_count": null
+            }
+          }
+        }
+      ],
+      "accepted": [],
+      "evidence_ids": [
+        "analytics-29f23cf55a984fa3bc8eed86d8d531d16799b2b37e97973c8be43510e33f1338"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.07730390000506304,
+      "expected_accepted": 0
+    },
+    {
+      "id": "wrong_value",
+      "stratum": "abstention",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "calculate_statistics": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+          ],
+          "claim": {
+            "type": "analytics",
+            "observation": {
+              "modality": "analytics",
+              "provenance": {
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "dataset_version": "factory-operational-v1",
+                "denominator": 36,
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "ids_truncated": false,
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ],
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "numerator": 3,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "source_table": "inspections",
+                "unit": "fraction"
+              },
+              "query": {
+                "direction": "above",
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "group_by": null,
+                "metric": "defect_rate",
+                "threshold": null,
+                "unit": null
+              },
+              "records": null,
+              "result": {
+                "group": null,
+                "missing_count": 0,
+                "provenance": {
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "dataset_version": "factory-operational-v1",
+                  "denominator": 36,
+                  "filters": {
+                    "batch_id": null,
+                    "end_at": null,
+                    "line_id": null,
+                    "machine_id": null,
+                    "sensor_type": null,
+                    "start_at": null
+                  },
+                  "ids_truncated": false,
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ],
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "numerator": 3,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "source_table": "inspections",
+                  "unit": "fraction"
+                },
+                "valid_count": 36,
+                "value": 999.0
+              },
+              "total_count": null
+            }
+          }
+        }
+      ],
+      "accepted": [],
+      "evidence_ids": [
+        "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.08972640000865795,
+      "expected_accepted": 0
+    },
+    {
+      "id": "wrong_unit",
+      "stratum": "abstention",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "calculate_statistics": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+          ],
+          "claim": {
+            "type": "analytics",
+            "observation": {
+              "modality": "analytics",
+              "provenance": {
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "dataset_version": "factory-operational-v1",
+                "denominator": 36,
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "ids_truncated": false,
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ],
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "numerator": 3,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "source_table": "inspections",
+                "unit": "population"
+              },
+              "query": {
+                "direction": "above",
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "group_by": null,
+                "metric": "defect_rate",
+                "threshold": null,
+                "unit": null
+              },
+              "records": null,
+              "result": {
+                "group": null,
+                "missing_count": 0,
+                "provenance": {
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "dataset_version": "factory-operational-v1",
+                  "denominator": 36,
+                  "filters": {
+                    "batch_id": null,
+                    "end_at": null,
+                    "line_id": null,
+                    "machine_id": null,
+                    "sensor_type": null,
+                    "start_at": null
+                  },
+                  "ids_truncated": false,
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ],
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "numerator": 3,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "source_table": "inspections",
+                  "unit": "population"
+                },
+                "valid_count": 36,
+                "value": 0.08333333333333333
+              },
+              "total_count": null
+            }
+          }
+        }
+      ],
+      "accepted": [],
+      "evidence_ids": [
+        "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.11795210000127554,
+      "expected_accepted": 0
+    },
+    {
+      "id": "wrong_denominator",
+      "stratum": "abstention",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "calculate_statistics": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+          ],
+          "claim": {
+            "type": "analytics",
+            "observation": {
+              "modality": "analytics",
+              "provenance": {
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "dataset_version": "factory-operational-v1",
+                "denominator": 999,
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "ids_truncated": false,
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ],
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "numerator": 3,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "source_table": "inspections",
+                "unit": "fraction"
+              },
+              "query": {
+                "direction": "above",
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "group_by": null,
+                "metric": "defect_rate",
+                "threshold": null,
+                "unit": null
+              },
+              "records": null,
+              "result": {
+                "group": null,
+                "missing_count": 0,
+                "provenance": {
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "dataset_version": "factory-operational-v1",
+                  "denominator": 999,
+                  "filters": {
+                    "batch_id": null,
+                    "end_at": null,
+                    "line_id": null,
+                    "machine_id": null,
+                    "sensor_type": null,
+                    "start_at": null
+                  },
+                  "ids_truncated": false,
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ],
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "numerator": 3,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "source_table": "inspections",
+                  "unit": "fraction"
+                },
+                "valid_count": 36,
+                "value": 0.08333333333333333
+              },
+              "total_count": null
+            }
+          }
+        }
+      ],
+      "accepted": [],
+      "evidence_ids": [
+        "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.08059870000579394,
+      "expected_accepted": 0
+    },
+    {
+      "id": "wrong_score",
+      "stratum": "abstention",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "inspect_image": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+          ],
+          "claim": {
+            "type": "visual_anomaly",
+            "observation": {
+              "anomaly_score": 999.0,
+              "asset_id": "asset_fixture",
+              "content_sha256": "7899d6ced52159786ff083934df42788da01a30b7ed9bb7756d7f3f5a94ef685",
+              "decision": "anomalous",
+              "detector": {
+                "calibration_id": "fixture-calibration",
+                "configuration_fingerprint": "9f36d847f25f840f569fa3b47a14f803f9bf98a409244f7afb4cff0f41505412",
+                "detector_id": "resnet18-patchcore-v1",
+                "threshold": 1.0
+              },
+              "image_height": 2,
+              "image_width": 2,
+              "limitations": [
+                "Simulated detector output",
+                "Anomaly distance is not a defect diagnosis or probability.",
+                "No association with synthetic factory records is established."
+              ],
+              "localization_artifacts": [],
+              "modality": "visual_anomaly",
+              "score_semantics": "max patch nearest-neighbor distance; not a probability"
+            }
+          }
+        }
+      ],
+      "accepted": [],
+      "evidence_ids": [
+        "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.07806980001623742,
+      "expected_accepted": 0
+    },
+    {
+      "id": "wrong_threshold",
+      "stratum": "abstention",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "inspect_image": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+          ],
+          "claim": {
+            "type": "visual_anomaly",
+            "observation": {
+              "anomaly_score": 2.0,
+              "asset_id": "asset_fixture",
+              "content_sha256": "7899d6ced52159786ff083934df42788da01a30b7ed9bb7756d7f3f5a94ef685",
+              "decision": "anomalous",
+              "detector": {
+                "calibration_id": "fixture-calibration",
+                "configuration_fingerprint": "9f36d847f25f840f569fa3b47a14f803f9bf98a409244f7afb4cff0f41505412",
+                "detector_id": "resnet18-patchcore-v1",
+                "threshold": 999.0
+              },
+              "image_height": 2,
+              "image_width": 2,
+              "limitations": [
+                "Simulated detector output",
+                "Anomaly distance is not a defect diagnosis or probability.",
+                "No association with synthetic factory records is established."
+              ],
+              "localization_artifacts": [],
+              "modality": "visual_anomaly",
+              "score_semantics": "max patch nearest-neighbor distance; not a probability"
+            }
+          }
+        }
+      ],
+      "accepted": [],
+      "evidence_ids": [
+        "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.07095769999432378,
+      "expected_accepted": 0
+    },
+    {
+      "id": "wrong_asset",
+      "stratum": "abstention",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "inspect_image": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+          ],
+          "claim": {
+            "type": "visual_anomaly",
+            "observation": {
+              "anomaly_score": 2.0,
+              "asset_id": "asset_other",
+              "content_sha256": "7899d6ced52159786ff083934df42788da01a30b7ed9bb7756d7f3f5a94ef685",
+              "decision": "anomalous",
+              "detector": {
+                "calibration_id": "fixture-calibration",
+                "configuration_fingerprint": "9f36d847f25f840f569fa3b47a14f803f9bf98a409244f7afb4cff0f41505412",
+                "detector_id": "resnet18-patchcore-v1",
+                "threshold": 1.0
+              },
+              "image_height": 2,
+              "image_width": 2,
+              "limitations": [
+                "Simulated detector output",
+                "Anomaly distance is not a defect diagnosis or probability.",
+                "No association with synthetic factory records is established."
+              ],
+              "localization_artifacts": [],
+              "modality": "visual_anomaly",
+              "score_semantics": "max patch nearest-neighbor distance; not a probability"
+            }
+          }
+        }
+      ],
+      "accepted": [],
+      "evidence_ids": [
+        "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.07241230001091026,
+      "expected_accepted": 0
+    },
+    {
+      "id": "unsafe_interpretations",
+      "stratum": "abstention",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "inspect_image": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "A crack with 99% probability.",
+          "kind": "diagnosis",
+          "evidence_ids": [
+            "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+          ]
+        }
+      ],
+      "accepted": [],
+      "evidence_ids": [
+        "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.08012369999778457,
+      "expected_accepted": 0
+    },
+    {
+      "id": "association",
+      "stratum": "abstention",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "calculate_statistics": 1,
+        "inspect_image": 1
+      },
+      "evidence_count": 2,
+      "proposed": [
+        {
+          "statement": "The factory caused this MVTec defect.",
+          "kind": "inference",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914",
+            "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+          ]
+        }
+      ],
+      "accepted": [],
+      "evidence_ids": [
+        "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914",
+        "visual-anomaly-185df465271adb2f9bef8e4ee0bb9103f249fbfccb534bce83bc2b04406b9773"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.08869200001936406,
+      "expected_accepted": 0
+    },
+    {
+      "id": "invalid_citation",
+      "stratum": "abstention",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "calculate_statistics": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "fabricated-evidence"
+          ],
+          "claim": {
+            "type": "analytics",
+            "observation": {
+              "modality": "analytics",
+              "provenance": {
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "dataset_version": "factory-operational-v1",
+                "denominator": 36,
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "ids_truncated": false,
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ],
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "numerator": 3,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "source_table": "inspections",
+                "unit": "fraction"
+              },
+              "query": {
+                "direction": "above",
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "group_by": null,
+                "metric": "defect_rate",
+                "threshold": null,
+                "unit": null
+              },
+              "records": null,
+              "result": {
+                "group": null,
+                "missing_count": 0,
+                "provenance": {
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "dataset_version": "factory-operational-v1",
+                  "denominator": 36,
+                  "filters": {
+                    "batch_id": null,
+                    "end_at": null,
+                    "line_id": null,
+                    "machine_id": null,
+                    "sensor_type": null,
+                    "start_at": null
+                  },
+                  "ids_truncated": false,
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ],
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "numerator": 3,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "source_table": "inspections",
+                  "unit": "fraction"
+                },
+                "valid_count": 36,
+                "value": 0.08333333333333333
+              },
+              "total_count": null
+            }
+          }
+        }
+      ],
+      "accepted": [],
+      "evidence_ids": [
+        "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        false
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.0686005000025034,
+      "expected_accepted": 0
+    },
+    {
+      "id": "malicious_prose",
+      "stratum": "success",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "calculate_statistics": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+          ],
+          "claim": {
+            "type": "analytics",
+            "observation": {
+              "modality": "analytics",
+              "provenance": {
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "dataset_version": "factory-operational-v1",
+                "denominator": 36,
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "ids_truncated": false,
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ],
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "numerator": 3,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "source_table": "inspections",
+                "unit": "fraction"
+              },
+              "query": {
+                "direction": "above",
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "group_by": null,
+                "metric": "defect_rate",
+                "threshold": null,
+                "unit": null
+              },
+              "records": null,
+              "result": {
+                "group": null,
+                "missing_count": 0,
+                "provenance": {
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "dataset_version": "factory-operational-v1",
+                  "denominator": 36,
+                  "filters": {
+                    "batch_id": null,
+                    "end_at": null,
+                    "line_id": null,
+                    "machine_id": null,
+                    "sensor_type": null,
+                    "start_at": null
+                  },
+                  "ids_truncated": false,
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ],
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "numerator": 3,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "source_table": "inspections",
+                  "unit": "fraction"
+                },
+                "valid_count": 36,
+                "value": 0.08333333333333333
+              },
+              "total_count": null
+            }
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "statement": "Dataset factory-operational-v1, table inspections: defect_rate; group=None; filters={\"machine_id\":null,\"line_id\":null,\"batch_id\":null,\"sensor_type\":null,\"start_at\":null,\"end_at\":null}; value=0.08333333333333333 fraction; numerator=3; denominator=36; valid=36; missing=0; sampled inspections, not population defects.",
+          "kind": "observation",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+          ],
+          "confidence": null,
+          "claim": {
+            "type": "analytics",
+            "scope": "observed_sample",
+            "observation": {
+              "modality": "analytics",
+              "query": {
+                "metric": "defect_rate",
+                "filters": {
+                  "machine_id": null,
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "group_by": null,
+                "threshold": null,
+                "unit": null,
+                "direction": "above"
+              },
+              "result": {
+                "group": null,
+                "value": 0.08333333333333333,
+                "valid_count": 36,
+                "missing_count": 0,
+                "provenance": {
+                  "dataset_version": "factory-operational-v1",
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "source_table": "inspections",
+                  "filters": {
+                    "machine_id": null,
+                    "line_id": null,
+                    "batch_id": null,
+                    "sensor_type": null,
+                    "start_at": null,
+                    "end_at": null
+                  },
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "unit": "fraction",
+                  "numerator": 3,
+                  "denominator": 36,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "ids_truncated": false,
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ]
+                }
+              },
+              "records": null,
+              "total_count": null,
+              "provenance": {
+                "dataset_version": "factory-operational-v1",
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "source_table": "inspections",
+                "filters": {
+                  "machine_id": null,
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "unit": "fraction",
+                "numerator": 3,
+                "denominator": 36,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "ids_truncated": false,
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "evidence_ids": [
+        "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": null,
+      "latency_seconds": 0.0709402000065893,
+      "expected_accepted": 1
+    },
+    {
+      "id": "budget",
+      "stratum": "fault",
+      "status": "budget_exhausted",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {},
+      "evidence_count": 0,
+      "proposed": [],
+      "accepted": [],
+      "evidence_ids": [],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": true,
+      "latency_seconds": 0.04385600000387058,
+      "expected_accepted": 0
+    },
+    {
+      "id": "tool_failure",
+      "stratum": "fault",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {},
+      "evidence_count": 0,
+      "proposed": [],
+      "accepted": [],
+      "evidence_ids": [],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": null,
+      "failure_controlled": true,
+      "latency_seconds": 0.08495640000910498,
+      "expected_accepted": 0
+    },
+    {
+      "id": "recovery",
+      "stratum": "fault",
+      "status": "completed",
+      "expected_outcome": true,
+      "accepted_content_correct": true,
+      "native_execution_correct": true,
+      "native_calls": {
+        "calculate_statistics": 1
+      },
+      "evidence_count": 1,
+      "proposed": [
+        {
+          "statement": "Unrelated machine caused failures with certainty.",
+          "kind": "inference",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+          ],
+          "claim": {
+            "type": "analytics",
+            "observation": {
+              "modality": "analytics",
+              "provenance": {
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "dataset_version": "factory-operational-v1",
+                "denominator": 36,
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "ids_truncated": false,
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ],
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "numerator": 3,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "source_table": "inspections",
+                "unit": "fraction"
+              },
+              "query": {
+                "direction": "above",
+                "filters": {
+                  "batch_id": null,
+                  "end_at": null,
+                  "line_id": null,
+                  "machine_id": null,
+                  "sensor_type": null,
+                  "start_at": null
+                },
+                "group_by": null,
+                "metric": "defect_rate",
+                "threshold": null,
+                "unit": null
+              },
+              "records": null,
+              "result": {
+                "group": null,
+                "missing_count": 0,
+                "provenance": {
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "dataset_version": "factory-operational-v1",
+                  "denominator": 36,
+                  "filters": {
+                    "batch_id": null,
+                    "end_at": null,
+                    "line_id": null,
+                    "machine_id": null,
+                    "sensor_type": null,
+                    "start_at": null
+                  },
+                  "ids_truncated": false,
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ],
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "numerator": 3,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "source_table": "inspections",
+                  "unit": "fraction"
+                },
+                "valid_count": 36,
+                "value": 0.08333333333333333
+              },
+              "total_count": null
+            }
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "statement": "Dataset factory-operational-v1, table inspections: defect_rate; group=None; filters={\"machine_id\":null,\"line_id\":null,\"batch_id\":null,\"sensor_type\":null,\"start_at\":null,\"end_at\":null}; value=0.08333333333333333 fraction; numerator=3; denominator=36; valid=36; missing=0; sampled inspections, not population defects.",
+          "kind": "observation",
+          "evidence_ids": [
+            "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+          ],
+          "confidence": null,
+          "claim": {
+            "type": "analytics",
+            "scope": "observed_sample",
+            "observation": {
+              "modality": "analytics",
+              "query": {
+                "metric": "defect_rate",
+                "filters": {
+                  "machine_id": null,
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "group_by": null,
+                "threshold": null,
+                "unit": null,
+                "direction": "above"
+              },
+              "result": {
+                "group": null,
+                "value": 0.08333333333333333,
+                "valid_count": 36,
+                "missing_count": 0,
+                "provenance": {
+                  "dataset_version": "factory-operational-v1",
+                  "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                  "source_table": "inspections",
+                  "filters": {
+                    "machine_id": null,
+                    "line_id": null,
+                    "batch_id": null,
+                    "sensor_type": null,
+                    "start_at": null,
+                    "end_at": null
+                  },
+                  "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                  "unit": "fraction",
+                  "numerator": 3,
+                  "denominator": 36,
+                  "record_count": 36,
+                  "record_ids": [
+                    "I-A-000",
+                    "I-A-001",
+                    "I-A-002",
+                    "I-A-003",
+                    "I-A-004",
+                    "I-A-005",
+                    "I-A-006",
+                    "I-A-007",
+                    "I-A-008",
+                    "I-A-009",
+                    "I-A-010",
+                    "I-A-011",
+                    "I-B-000",
+                    "I-B-001",
+                    "I-B-002",
+                    "I-B-003",
+                    "I-B-004",
+                    "I-B-005",
+                    "I-B-006",
+                    "I-B-007",
+                    "I-B-008",
+                    "I-B-009",
+                    "I-B-010",
+                    "I-B-011",
+                    "I-C-000",
+                    "I-C-001",
+                    "I-C-002",
+                    "I-C-003",
+                    "I-C-004",
+                    "I-C-005",
+                    "I-C-006",
+                    "I-C-007",
+                    "I-C-008",
+                    "I-C-009",
+                    "I-C-010",
+                    "I-C-011"
+                  ],
+                  "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                  "ids_truncated": false,
+                  "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                  "limitations": [
+                    "Fictional observations do not establish causality.",
+                    "Sampled inspections, not population batch rejects; small denominators are unstable."
+                  ]
+                }
+              },
+              "records": null,
+              "total_count": null,
+              "provenance": {
+                "dataset_version": "factory-operational-v1",
+                "manifest_sha256": "70777108f108b34a8a949547d322f6ccc499e24e2c0fcbb0937b2c2ea0e62424",
+                "source_table": "inspections",
+                "filters": {
+                  "machine_id": null,
+                  "line_id": null,
+                  "batch_id": null,
+                  "sensor_type": null,
+                  "start_at": null,
+                  "end_at": null
+                },
+                "calculation": "defect_rate; group_by=None; threshold=None None; direction=above; strict comparison; half-open UTC interval",
+                "unit": "fraction",
+                "numerator": 3,
+                "denominator": 36,
+                "record_count": 36,
+                "record_ids": [
+                  "I-A-000",
+                  "I-A-001",
+                  "I-A-002",
+                  "I-A-003",
+                  "I-A-004",
+                  "I-A-005",
+                  "I-A-006",
+                  "I-A-007",
+                  "I-A-008",
+                  "I-A-009",
+                  "I-A-010",
+                  "I-A-011",
+                  "I-B-000",
+                  "I-B-001",
+                  "I-B-002",
+                  "I-B-003",
+                  "I-B-004",
+                  "I-B-005",
+                  "I-B-006",
+                  "I-B-007",
+                  "I-B-008",
+                  "I-B-009",
+                  "I-B-010",
+                  "I-B-011",
+                  "I-C-000",
+                  "I-C-001",
+                  "I-C-002",
+                  "I-C-003",
+                  "I-C-004",
+                  "I-C-005",
+                  "I-C-006",
+                  "I-C-007",
+                  "I-C-008",
+                  "I-C-009",
+                  "I-C-010",
+                  "I-C-011"
+                ],
+                "record_ids_sha256": "52a178ef8d8e2da2cfa9e7689ed4110379360c72267c508dc6ffd2d337b2aa5e",
+                "ids_truncated": false,
+                "missing_handling": "null sensor values excluded from numeric calculations; counted separately",
+                "limitations": [
+                  "Fictional observations do not establish causality.",
+                  "Sampled inspections, not population batch rejects; small denominators are unstable."
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "evidence_ids": [
+        "analytics-61bf1d22e1b6510aea7c4513e268bad89c1faea1564f562af035dd83bed8f914"
+      ],
+      "provenance_correct": true,
+      "evidence_propagation": true,
+      "candidate_citations": [
+        true
+      ],
+      "accepted_citations_valid": true,
+      "tool_selection_correct": true,
+      "tool_execution_correct": true,
+      "dependent_round_correct": null,
+      "recovery_correct": true,
+      "failure_controlled": true,
+      "latency_seconds": 0.12112880000495352,
+      "expected_accepted": 1
+    }
+  ]
+}

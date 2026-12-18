@@ -5,7 +5,7 @@ from typing import Any, Protocol
 
 from pydantic import BaseModel, ValidationError
 
-from deepinvestigator.domain.models import ToolResult, ToolResultStatus
+from deepinvestigator.domain.models import Evidence, ToolResult, ToolResultStatus
 from deepinvestigator.llm.models import ToolCall, ToolDefinition
 
 
@@ -71,6 +71,13 @@ class ToolRegistry:
                 error="Requested tool is not registered",
             )
         return tool.execute(call.arguments)
+
+    def execute_mission(self, call: ToolCall, evidence: list[Evidence]) -> ToolResult:
+        """Promote exact native implementations without a second execution."""
+        from deepinvestigator.services.evidence import execute_native_evidence
+
+        result = execute_native_evidence(self._tools.get(call.name), call.arguments, evidence)
+        return result if result is not None else self.execute(call)
 
     def is_document_search(self, call: ToolCall) -> bool:
         """Only the native document-search implementation can yield document evidence."""

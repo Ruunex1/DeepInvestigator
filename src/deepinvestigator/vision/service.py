@@ -105,6 +105,18 @@ class VisionAssetCatalog:
             raise VisionError("visual asset is unavailable")
         return candidate
 
+    def inspection_bytes(self, asset_id: str, category: str) -> bytes:
+        """Resolve only catalog identities and verify category/content before inspection."""
+        entry = self._entries.get(asset_id)
+        if entry is None or entry.category != category:
+            raise VisionError("Unknown or incompatible visual asset")
+        path = self.image_path(asset_id)
+        with path.open("rb") as stream:
+            content = stream.read(20_000_001)
+        if len(content) > 20_000_000 or hashlib.sha256(content).hexdigest() != entry.sha256:
+            raise VisionError("Invalid visual content identity")
+        return content
+
 
 class ImageInspectionService:
     """Computes a transparent image-level baseline and writes artifacts outside prompts."""

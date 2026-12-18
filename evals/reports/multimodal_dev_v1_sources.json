@@ -1,0 +1,34 @@
+{
+  "base_revision": "8e66c06a90e019077ef8e78e4412cf8a6a9c8e36",
+  "worktree": "uncommitted R6e changes; see PR 29 scope",
+  "python": "3.12.16",
+  "packages": {
+    "fastapi": "0.165.0",
+    "pydantic": "2.14.4",
+    "pillow": "11.3.0",
+    "pypdf": "5.9.0",
+    "pytest": "8.4.2"
+  },
+  "text_hash_convention": "UTF-8 bytes with CRLF normalized to LF; raw binary/model identities are separate",
+  "source_sha256": {
+    "src/deepinvestigator/evaluation/multimodal.py": "39cdea3ebeb244190d67361fb1c4247ce48909ffc792f5cd60e245149c006e19",
+    "src/deepinvestigator/services/missions.py": "907f2ded54692431a5faca56a9f089fa81fa8bb58c4f097d443c2a427003701f",
+    "src/deepinvestigator/services/evidence.py": "7a5d378f59c1b1b1daf42e22e12f252fcc4b6beeae0d1a000a67db7b5a4b6815",
+    "src/deepinvestigator/services/claim_verification.py": "87b3ec8bec76ba385795353f95947945ccef4878c508c0afb7f2006d55fbea9f",
+    "src/deepinvestigator/services/config.py": "987a36374f8553527fcc464463ab4ff7e86fc0977fe48675cf812f8832a41f90",
+    "src/deepinvestigator/domain/models.py": "c849380faa70b1e2c8b90831cc766e083ce0b77e13a7d2e0ea2c12c6f91efb42",
+    "src/deepinvestigator/domain/provenance.py": "f00d88bb3cd760c6c2b3460eb779f6012e2ccd2604b9066be0953bcda9ecf809",
+    "src/deepinvestigator/domain/claims.py": "529fed14358c9d19015d8b333e93eb4e46eb3edfcfd51d563165ec94da0410dd",
+    "src/deepinvestigator/tools/registry.py": "c14e90561e2b43fd4212082d0320835ac8daa904d3bf413124c6eb41c18a9624",
+    "src/deepinvestigator/tools/patchcore.py": "70636fd7c0918e3fe70ccac3b996f596c8a4f4336232ca0ac0cb54bb600144b5",
+    "src/deepinvestigator/tools/structured_analytics.py": "ab20d384590e296619795a3df2ed653b8b744e621f51255850802090f29798ae",
+    "src/deepinvestigator/datasets/analytics.py": "287cad8ef44a7b6cdc4989db94e43b2eaaee71f7e2229edb052154b68131bfee",
+    "src/deepinvestigator/datasets/factory.py": "4f2c85efcb5528bcff0545fb70e6b5a39581bd82b50e39ed02f23aed506b36d4",
+    "src/deepinvestigator/vision/patchcore.py": "afaf41a2659bb7c128b8095ea68ec4da8c311f0c5e47fcc45fa09c00c5fe0a80",
+    "src/deepinvestigator/vision/service.py": "65a5043a0f41c3defdcd24041753838900ed10e932a70b7d0210e626269ac088",
+    "src/deepinvestigator/api/app.py": "3eb317d1e69a780d094b3f07c88d58c9f6e6fc75d9557c5fbd2ce7b331b1268a",
+    "scripts/run_multimodal_evaluation.py": "c2d25e58cc80a39acd5fb77eeefd9a341b71e4c2743e25bbdc8fcf087842325a",
+    "evals/datasets/multimodal_dev_v1.json": "8600173b46bf2d8da91bcc2dff26cf38fd8e7b8d71b3a7b8c8159028a20cdab9",
+    "uv.lock": "c0c1d9a5df7a2063b109b577f1a429de1ff27614105cf689d590878e0c11a204"
+  }
+}

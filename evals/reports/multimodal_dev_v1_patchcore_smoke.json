@@ -1,0 +1,21 @@
+{
+  "scope": "one approved bottle asset; native tool; CPU; no training",
+  "status": "supported",
+  "inspections": 1,
+  "weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "configuration_fingerprint": "514acc1c28e57f3525ddefbb5c6a795ea3098771793debfce6b51fa47c336705",
+  "calibration_id": "580abdfb8055519db887a905afe27ac7a3c7f39c2e4f0e3e9f21243474a02dec",
+  "fit_fingerprint": "d4f56c878ab8126d9c9a9b062fdf5443723e2654764f86e7862502782c1277aa",
+  "anomaly_score": 1.198919415473938,
+  "threshold": 1.7060140371322632,
+  "decision": "normal",
+  "content_sha256": "8a25eb07475a5102f4823fefd82662dd65f8f2a0a333bf958124ceeee38f0e38",
+  "evidence_id": "visual-anomaly-96faea1eb585978e0b7682525b80c2894acf75356cc3190ca613347051bad610",
+  "finding_provenance_preserved": true,
+  "category": "bottle",
+  "banks_inventoried": [
+    "bottle",
+    "cable",
+    "metal_nut"
+  ]
+}

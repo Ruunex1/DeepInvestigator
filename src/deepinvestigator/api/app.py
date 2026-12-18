@@ -14,7 +14,7 @@ from deepinvestigator.api.schemas import (
     HealthResponse,
     MissionAcceptedResponse,
 )
-from deepinvestigator.domain.models import InvestigationReport, Mission
+from deepinvestigator.domain.models import InvestigationReport, Mission, MissionBudget
 from deepinvestigator.llm.config import LLMSettings, create_llm_provider
 from deepinvestigator.observability import configure_logging, emit, request_id, safe_request_id
 from deepinvestigator.retrieval.config import create_retrieval_service
@@ -24,6 +24,7 @@ from deepinvestigator.retrieval.reranking import RerankingError
 from deepinvestigator.retrieval.service import EmbeddingError, IngestionError, RetrievalService
 from deepinvestigator.semantic import SemanticVerifier
 from deepinvestigator.semantic_config import create_semantic_verifier
+from deepinvestigator.services.config import MissionSettings, multimodal_tools
 from deepinvestigator.services.missions import MissionNotFoundError, MissionService
 from deepinvestigator.storage.config import create_document_storage
 from deepinvestigator.storage.models import (
@@ -43,25 +44,44 @@ def create_app(
     document_storage: DocumentStorage | None = None,
     semantic_verifier: SemanticVerifier | None = None,
     tool_policy: ToolPolicy | None = None,
+    mission_settings: MissionSettings | None = None,
 ) -> FastAPI:
     """Construct an API with an injected service or safe deterministic defaults."""
     settings = LLMSettings.from_environment()
     retrieval = retrieval_service if retrieval_service is not None else create_retrieval_service()
-    mission_service = service or MissionService(
-        provider=create_llm_provider(settings),
-        tools=create_mission_tools(
+    execution = mission_settings or MissionSettings.from_environment()
+    analytics = None
+    if service is None and (execution.analytics_directory is not None or execution.vision_enabled):
+        tools, analytics = multimodal_tools(execution, retrieval)
+    else:
+        tools = create_mission_tools(
             retrieval,
             policy=tool_policy or ("mock" if settings.provider == "mock" else "investigation"),
-        ),
-        model=settings.model_id,
-        semantic_verifier=semantic_verifier or create_semantic_verifier(),
-    )
-    storage = document_storage or create_document_storage()
+        )
+    try:
+        mission_service = service or MissionService(
+            provider=create_llm_provider(settings),
+            tools=tools,
+            iterative=execution.iterative,
+            default_budget=MissionBudget(max_steps=execution.max_steps),
+            max_rounds=execution.max_rounds,
+            model=settings.model_id,
+            semantic_verifier=semantic_verifier or create_semantic_verifier(),
+        )
+        storage = document_storage or create_document_storage()
+    except Exception:
+        if analytics is not None:
+            analytics.close()
+        raise
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         configure_logging()
-        yield
+        try:
+            yield
+        finally:
+            if analytics is not None:
+                analytics.close()
 
     application = FastAPI(
         title="DeepInvestigator AI",
@@ -69,6 +89,8 @@ def create_app(
         description="Evidence-backed multimodal investigation platform.",
         lifespan=lifespan,
     )
+
+    application.state.mission_service = mission_service
 
     @application.middleware("http")
     async def observe_request(
