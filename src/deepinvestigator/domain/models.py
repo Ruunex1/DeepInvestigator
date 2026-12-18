@@ -5,7 +5,11 @@ from enum import StrEnum
 from typing import Any
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_serializer
+
+from deepinvestigator.domain.claims import StructuredClaim
+from deepinvestigator.domain.provenance import EvidenceProvenance
+from deepinvestigator.llm.models import ChatMessage, CompletionResponse, ToolCall
 
 
 class MissionStatus(StrEnum):
@@ -70,6 +74,15 @@ class Evidence(BaseModel):
     source_reference: str | None = None
     retrieval_score: float | None = Field(default=None, allow_inf_nan=False)
 
+    provenance: EvidenceProvenance | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        payload: dict[str, Any] = handler(self)
+        if self.provenance is None:
+            payload.pop("provenance", None)
+        return payload
+
 
 class Finding(BaseModel):
     """A conclusion explicitly categorized by its strength."""
@@ -78,6 +91,15 @@ class Finding(BaseModel):
     kind: str
     evidence_ids: list[str] = Field(default_factory=list)
     confidence: float | None = Field(default=None, ge=0, le=1)
+
+    claim: StructuredClaim | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        payload: dict[str, Any] = handler(self)
+        if self.claim is None:
+            payload.pop("claim", None)
+        return payload
 
 
 class ToolResult(BaseModel):
@@ -99,6 +121,17 @@ class InvestigationReport(BaseModel):
     limitations: list[str] = Field(default_factory=list)
 
 
+class ExecutionProgress(BaseModel):
+    """Backward-compatible durable cursor for opt-in iterative execution."""
+
+    messages: list[ChatMessage] = Field(default_factory=list)
+    pending: list[ToolCall] = Field(default_factory=list)
+    rounds: int = 0
+    max_rounds: int = Field(default=4, ge=1, le=20)
+    in_flight: str | None = None
+    final: CompletionResponse | None = None
+
+
 class Mission(BaseModel):
     """State returned by the mission API."""
 
@@ -118,3 +151,4 @@ class Mission(BaseModel):
     last_stop_reason: str | None = None
     budget: MissionBudget = Field(default_factory=MissionBudget)
     report: InvestigationReport | None = None
+    execution: ExecutionProgress | None = None

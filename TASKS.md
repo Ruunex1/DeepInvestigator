@@ -326,3 +326,52 @@ See [branch report](docs/branch-reports/m5-r5a-system-evaluation.md) for reprodu
 - [ ] Verifier diagnostics and confidence/margin observability.
 - [ ] Independent human review and heldout evaluation.
 - [ ] Evaluator optional-confidence normalization.
+
+## M5-R6e.1 bounded iterative workflow
+
+- [x] Opt-in iterative tool selection with provider-neutral conversation ordering; legacy default retained.
+- [x] Bounded rounds, shared budgets, charged failures and conservative checkpoint continuation.
+- [x] Offline scripted/native-tool regressions and historical workflow compatibility checks.
+- Architecture and limitations: [iterative workflow](docs/architecture/iterative-mission-workflow.md).
+- Analytics and PatchCore mission integration remain deferred.
+
+## M5-R6e.2 typed evidence foundation
+
+- [x] Optional discriminated document/analytics/visual provenance; legacy document serialization retained.
+- [x] Native execution collectors with atomic validation, deterministic IDs and immutable conflict rejection.
+- [x] Fail-closed non-document semantic verification boundary; no mission tool registration.
+- [x] Targeted R6e.1 call-ID, capacity, cursor, finalization and legacy retry corrections.
+- Architecture: [typed evidence](docs/architecture/multimodal-evidence.md).
+- Remaining: mission integration and R6e.4 modality-specific verification; no numerical/visual finding promotion yet.
+
+## M5-R6e.3 native multimodal mission integration
+
+- [x] Explicit opt-in MissionSettings and one-time application backend composition.
+- [x] Native query_dataset/calculate_statistics and opaque-ID inspect_image integration.
+- [x] Single execution with bounded validated provider observations/evidence IDs and atomic promotion.
+- [x] Real existing factory dataset validation, API composition and deterministic PatchCore regressions.
+- [x] Preserve fail-closed numerical/visual finding policy; no cross-dataset association.
+- Configuration: [multimodal composition](docs/architecture/multimodal-mission-composition.md).
+- Remaining: R6e.4 verification; live vision requires approved weights and calibrated persisted bank.
+
+## M5-R6e.4 deterministic verification and grounded reporting
+
+- [x] Additive typed document/analytics/visual claims; legacy serialization preserved.
+- [x] Snapshot-bound deterministic verification, bounded float tolerance and exact integer checks.
+- [x] Server-rendered numeric/visual prose and limitations; no free-text or mixed-modality bypass.
+- [x] Self-contained temporary FactoryAnalytics CI fixtures and explicit separate local-data validation.
+- [x] Per-observation evidence IDs and application-failure backend cleanup.
+- Architecture: [modality verification](docs/architecture/modality-verification.md).
+- Remaining R6e.5: versioned end-to-end evaluation and actual metrics; no causal relationships or diagnoses.
+
+## M5-R6e.5 scripted integration evaluation and closure
+
+- [x] Versioned 20-mission development suite with references separate from provider scripts.
+- [x] Actual application/PDF/native analytics/tools/verification/report execution with independent CSV oracle.
+- [x] Two deterministic final evaluations; explicit metric denominators, fault/abstention strata and latencies.
+- [x] Read-only R6a artifact inventory and one successful native CPU PatchCore smoke, separate from scripted metrics.
+- [x] Public sanitized reports, reproduction commands and PR 29 scope audit.
+- Evaluation: [multimodal development v1](evals/reports/multimodal_dev_v1.md).
+- Closure: [R6e audit](docs/branch-reports/m5-r6e-multimodal-closure.md).
+- R7 retains real generative evaluation, independent annotation and generalization validation.
+- [x] Final full offline suite once: 782 passed, 3 skipped; lint, mypy, scoped formatting, whitespace and historical compatibility passed.

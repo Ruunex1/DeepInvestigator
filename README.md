@@ -733,3 +733,16 @@ Runtime/token consumption increased about 2.1x/2.0x. Functional metrics and inde
 human annotation remain pending; accepted citation metrics are unavailable (0/0).
 See the [protocol, comparative results and 14 claim-review proposals](docs/branch-reports/m5-r5b-real-llm-evaluation.md).
 Raw local observations and model snapshots are not required by default offline tests.
+
+### Multimodal scripted integration (M5-R6e)
+
+Opt-in native document/analytics/PatchCore tools, bounded iteration, typed provenance
+and deterministic numerical/visual verification are integrated. Defaults remain
+unchanged. [Configuration](docs/architecture/multimodal-mission-composition.md),
+[20-mission development evaluation](evals/reports/multimodal_dev_v1.md) and
+[closure audit](docs/branch-reports/m5-r6e-multimodal-closure.md).
+All 20 expected controlled outcomes passed; two final runs reproduced exactly
+excluding latency. This is scripted software integration, not real LLM reasoning.
+Real analytics and PDF retrieval were exercised; detector outputs were simulated
+except for one separately reported approved CPU PatchCore smoke. Real generative
+LLM evaluation and independent annotation remain R7.

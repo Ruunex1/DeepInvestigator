@@ -7,8 +7,10 @@ from uuid import UUID
 
 from pydantic import ValidationError
 
+from deepinvestigator.domain.claims import DocumentClaim
 from deepinvestigator.domain.models import (
     Evidence,
+    ExecutionProgress,
     Finding,
     InvestigationReport,
     InvestigationStage,
@@ -23,6 +25,7 @@ from deepinvestigator.llm.models import (
     CompletionRequest,
     CompletionResponse,
     MessageRole,
+    ToolCall,
 )
 from deepinvestigator.llm.providers import (
     BedrockProvider,
@@ -43,6 +46,7 @@ from deepinvestigator.semantic import (
     validate_verification,
 )
 from deepinvestigator.semantic_config import create_semantic_verifier
+from deepinvestigator.services.claim_verification import claim_instructions, verify_typed_claim
 from deepinvestigator.services.grounding import (
     FindingsOutput,
     collect_document_evidence,
@@ -111,7 +115,11 @@ class MissionService:
         checkpoint_store: FileCheckpointStore | None = None,
         default_budget: MissionBudget | None = None,
         semantic_verifier: SemanticVerifier | None = None,
+        iterative: bool = False,
+        max_rounds: int = 4,
     ) -> None:
+        self._iterative = iterative
+        self._max_rounds = ExecutionProgress(max_rounds=max_rounds).max_rounds
         self._provider, self._tools, self._model = provider, tools, model
         self._store = checkpoint_store or FileCheckpointStore(Path("data/processed/checkpoints"))
         self._default_budget = default_budget or MissionBudget()
@@ -121,6 +129,8 @@ class MissionService:
 
     def create(self, objective: str) -> Mission:
         mission = Mission(objective=objective, budget=self._default_budget.model_copy(deep=True))
+        if self._iterative:
+            mission.execution = ExecutionProgress(max_rounds=self._max_rounds)
         self._save(mission)
         return mission
 
@@ -138,6 +148,7 @@ class MissionService:
         mission.findings = []
         mission.report = None
         started = monotonic()
+        elapsed_before = mission.budget.application_elapsed_ms
         correlation_token = current_mission_id.set(str(mission.id))
         unexpected = False
         messages = [
@@ -151,59 +162,66 @@ class MissionService:
                 "Validate citations before reporting.",
             ]
             self._advance(mission, InvestigationStage.PLAN, started)
-            first = self._complete(messages, mission, tools=True)
-            self._advance(mission, InvestigationStage.SELECT_TOOL, started)
-            if first.tool_calls:
-                messages.append(
-                    ChatMessage(
-                        role=MessageRole.ASSISTANT,
-                        content=first.content,
-                        tool_calls=first.tool_calls,
+            if mission.execution is not None:
+                final = self._iterate(mission, messages, started)
+                first = final
+            else:
+                first = self._complete(messages, mission, tools=True, started=started)
+                self._advance(mission, InvestigationStage.SELECT_TOOL, started)
+                if first.tool_calls:
+                    messages.append(
+                        ChatMessage(
+                            role=MessageRole.ASSISTANT,
+                            content=first.content,
+                            tool_calls=first.tool_calls,
+                        )
                     )
-                )
-            for call in first.tool_calls:
-                if mission.budget.tool_calls_used >= mission.budget.max_tool_calls:
-                    return self._exhaust(mission, "Tool-call budget exhausted")
-                self._advance(mission, InvestigationStage.EXECUTE_TOOL, started)
-                tool_started = monotonic()
-                try:
-                    result = self._tools.execute(call)
-                except Exception:
-                    emit(
-                        "tool.completed",
-                        tool_name=call.name,
-                        status="failure",
-                        duration_ms=round((monotonic() - tool_started) * 1000, 3),
-                        error_type="tool_error",
-                    )
-                    raise
-                if self._tools.is_document_search(call):
-                    evidence_errors = collect_document_evidence(mission.evidence, result)
-                    if evidence_errors:
-                        mission.errors.extend(evidence_errors)
+                for call in first.tool_calls:
+                    if mission.budget.tool_calls_used >= mission.budget.max_tool_calls:
+                        return self._exhaust(mission, "Tool-call budget exhausted")
+                    self._advance(mission, InvestigationStage.EXECUTE_TOOL, started)
+                    self._check_budget(mission, started)
+                    mission.budget.tool_calls_used += 1
+                    self._save(mission)
+                    tool_started = monotonic()
+                    try:
+                        result = self._tools.execute_mission(call, mission.evidence)
+                    except Exception:
                         result = ToolResult(
                             tool_name=call.name,
                             status=ToolResultStatus.FAILURE,
-                            error="Document evidence validation failed",
+                            error="Tool execution failed",
                         )
-                emit(
-                    "tool.completed",
-                    tool_name=call.name,
-                    status=result.status.value,
-                    duration_ms=round((monotonic() - tool_started) * 1000, 3),
-                    error_type="tool_error" if result.error else None,
-                )
-                mission.tool_results.append(result)
-                mission.budget.tool_calls_used += 1
-                messages.append(
-                    ChatMessage(
-                        role=MessageRole.TOOL,
-                        content=json.dumps(result.model_dump(mode="json"), sort_keys=True),
-                        tool_call_id=call.id,
+                    if self._tools.is_document_search(call):
+                        evidence_errors = collect_document_evidence(mission.evidence, result)
+                        if evidence_errors:
+                            mission.errors.extend(evidence_errors)
+                            result = ToolResult(
+                                tool_name=call.name,
+                                status=ToolResultStatus.FAILURE,
+                                error="Document evidence validation failed",
+                            )
+                    emit(
+                        "tool.completed",
+                        tool_name=call.name,
+                        status=result.status.value,
+                        duration_ms=round((monotonic() - tool_started) * 1000, 3),
+                        error_type="tool_error" if result.error else None,
                     )
+                    mission.tool_results.append(result)
+                    messages.append(
+                        ChatMessage(
+                            role=MessageRole.TOOL,
+                            content=json.dumps(result.model_dump(mode="json"), sort_keys=True),
+                            tool_call_id=call.id,
+                        )
+                    )
+                self._advance(mission, InvestigationStage.ASSESS_EVIDENCE, started)
+                final = (
+                    self._complete(messages, mission, tools=False, started=started)
+                    if first.tool_calls
+                    else first
                 )
-            self._advance(mission, InvestigationStage.ASSESS_EVIDENCE, started)
-            final = self._complete(messages, mission, tools=False) if first.tool_calls else first
             self._advance(mission, InvestigationStage.FINALIZE, started)
             proposals_findings: list[Finding] = checkpoint_candidates
             if final.content.lstrip().startswith(("{", "[")):
@@ -211,17 +229,29 @@ class MissionService:
                     proposals = FindingsOutput.model_validate_json(final.content)
                 except ValidationError:
                     mission.errors.append("Malformed structured findings output.")
+                    if mission.execution is not None:
+                        mission.errors.append(
+                            "Typed claim verification: invalid_input (malformed output)."
+                        )
                 else:
                     proposals_findings += [
                         Finding.model_validate(item.model_dump()) for item in proposals.findings
                     ]
-            elif any(self._tools.is_document_search(call) for call in first.tool_calls):
+            elif (
+                mission.execution is not None
+                or any(self._tools.is_document_search(call) for call in first.tool_calls)
+                or (mission.execution is not None and mission.evidence)
+            ):
                 mission.errors.append(
                     "Structured findings unavailable: provider did not return JSON."
                 )
             citation_started = monotonic()
             checked = len(proposals_findings)
             structural = verify_findings(proposals_findings, mission.evidence)
+            if mission.execution is not None and len(structural) != checked:
+                mission.errors.append(
+                    "Citation verification: invalid_input; unresolved or empty citations."
+                )
             emit(
                 "citation.verification.completed",
                 status="success",
@@ -259,7 +289,9 @@ class MissionService:
             unexpected = True
             raise
         finally:
-            mission.budget.application_elapsed_ms = round((monotonic() - started) * 1_000)
+            mission.budget.application_elapsed_ms = elapsed_before + round(
+                (monotonic() - started) * 1_000
+            )
             persistence_status = "success"
             try:
                 self._save(mission)
@@ -324,9 +356,10 @@ class MissionService:
         return mission.report
 
     def _complete(
-        self, messages: list[ChatMessage], mission: Mission, *, tools: bool
+        self, messages: list[ChatMessage], mission: Mission, *, tools: bool, started: float
     ) -> CompletionResponse:
         for attempt in range(mission.budget.max_retries + 1):
+            self._check_budget(mission, started)
             response = None
             try:
                 provider_started = monotonic()
@@ -384,9 +417,17 @@ class MissionService:
                         attempt=attempt + 1,
                         error_type="provider_error",
                     )
-                if not error.retryable or attempt == mission.budget.max_retries:
+                if (
+                    not error.retryable
+                    or attempt == mission.budget.max_retries
+                    or (
+                        mission.execution is not None
+                        and mission.budget.provider_retry_attempts >= mission.budget.max_retries
+                    )
+                ):
                     raise
                 mission.budget.provider_retry_attempts += 1
+                self._save(mission)
             except Exception:
                 if response is None:
                     emit(
@@ -400,6 +441,123 @@ class MissionService:
                     )
                 raise
         raise AssertionError("unreachable")
+
+    def _check_budget(self, mission: Mission, started: float) -> None:
+        if mission.id in self._cancel_requested:
+            mission.status = MissionStatus.CANCELLED
+            raise MissionCancelled
+        if mission.budget.steps_used > mission.budget.max_steps or (
+            mission.execution is not None and mission.budget.steps_used == mission.budget.max_steps
+        ):
+            raise TimeoutError("Step budget exhausted")
+        if mission.budget.tokens_used >= mission.budget.max_tokens:
+            raise TimeoutError("Token budget exhausted")
+        elapsed = mission.budget.application_elapsed_ms / 1000 + monotonic() - started
+        if elapsed >= mission.budget.max_elapsed_seconds:
+            raise TimeoutError("Elapsed-time budget exhausted")
+
+    def _iterate(
+        self, mission: Mission, initial: list[ChatMessage], started: float
+    ) -> CompletionResponse:
+        progress = mission.execution
+        assert progress is not None
+        if progress.in_flight is not None:
+            raise ProviderError(
+                "Interrupted in-flight execution is ambiguous; automatic replay refused"
+            )
+        expected: list[ToolCall] = []
+        for message in progress.messages:
+            if message.role is MessageRole.ASSISTANT:
+                if expected:
+                    raise ProviderError("Inconsistent checkpoint tool cursor")
+                expected = message.tool_calls.copy()
+            elif message.role is MessageRole.TOOL:
+                if not expected or message.tool_call_id != expected[0].id:
+                    raise ProviderError("Inconsistent checkpoint tool cursor")
+                expected.pop(0)
+        if expected != progress.pending:
+            raise ProviderError("Inconsistent checkpoint tool cursor")
+        if not progress.messages:
+            initial[0].content += claim_instructions()
+            progress.messages = initial
+        while progress.final is None:
+            while progress.pending:
+                self._check_budget(mission, started)
+                if mission.budget.tool_calls_used >= mission.budget.max_tool_calls:
+                    raise TimeoutError("Tool-call budget exhausted")
+                self._advance(mission, InvestigationStage.EXECUTE_TOOL, started)
+                call = progress.pending[0]
+                progress.in_flight = "tool:" + call.id
+                mission.budget.tool_calls_used += 1
+                self._save(mission)
+                tool_started = monotonic()
+                try:
+                    result = self._tools.execute_mission(call, mission.evidence)
+                except Exception:
+                    result = ToolResult(
+                        tool_name=call.name,
+                        status=ToolResultStatus.FAILURE,
+                        error="Tool execution failed",
+                    )
+                if self._tools.is_document_search(call):
+                    errors = collect_document_evidence(mission.evidence, result)
+                    mission.errors.extend(errors)
+                    if errors:
+                        result = ToolResult(
+                            tool_name=call.name,
+                            status=ToolResultStatus.FAILURE,
+                            error="Document evidence validation failed",
+                        )
+                emit(
+                    "tool.completed",
+                    tool_name=call.name,
+                    status=result.status.value,
+                    duration_ms=round((monotonic() - tool_started) * 1000, 3),
+                    error_type="tool_error" if result.error else None,
+                )
+                mission.tool_results.append(result)
+                progress.messages.append(
+                    ChatMessage(
+                        role=MessageRole.TOOL,
+                        content=json.dumps(result.model_dump(mode="json"), sort_keys=True),
+                        tool_call_id=call.id,
+                    )
+                )
+                progress.pending.pop(0)
+                progress.in_flight = None
+                self._save(mission)
+            if progress.rounds >= progress.max_rounds:
+                raise TimeoutError("Round budget exhausted")
+            self._check_budget(mission, started)
+            if len(progress.messages) >= 32:
+                raise TimeoutError("Conversation capacity exhausted")
+            self._advance(mission, InvestigationStage.SELECT_TOOL, started)
+            progress.in_flight = "provider"
+            progress.rounds += 1
+            self._save(mission)
+            response = self._complete(progress.messages, mission, tools=True, started=started)
+            seen_ids = {call.id for message in progress.messages for call in message.tool_calls}
+            if any(call.id in seen_ids for call in response.tool_calls):
+                raise ProviderError("Tool-call identifier reused across rounds")
+            if response.tool_calls and len(progress.messages) + 1 + len(response.tool_calls) > 32:
+                raise TimeoutError("Conversation capacity exhausted")
+            if len(response.tool_calls) > 8 or (
+                len({call.id for call in response.tool_calls}) != len(response.tool_calls)
+            ):
+                raise ProviderError("Invalid tool-call batch")
+            progress.messages.append(
+                ChatMessage(
+                    role=MessageRole.ASSISTANT,
+                    content=response.content,
+                    tool_calls=response.tool_calls,
+                )
+            )
+            progress.pending = response.tool_calls.copy()
+            if not response.tool_calls:
+                progress.final = response
+            progress.in_flight = None
+            self._save(mission)
+        return progress.final
 
     def _record_provider_response(self, mission: Mission, response: CompletionResponse) -> None:
         """Persist non-sensitive provider metadata for mission observability."""
@@ -426,7 +584,31 @@ class MissionService:
         }
         started = monotonic()
         verifier_id = getattr(self._semantic_verifier, "verifier_id", "other")
+        typed_limitations: list[str] = []
+        diagnostics: dict[str, int] = {}
         for finding in findings:
+            if finding.claim is not None and not isinstance(finding.claim, DocumentClaim):
+                checked = verify_typed_claim(
+                    finding, [by_id[key] for key in finding.evidence_ids if key in by_id]
+                )
+                diagnostics[checked.status] = diagnostics.get(checked.status, 0) + 1
+                if checked.finding is not None:
+                    accepted.append(checked.finding)
+                    typed_limitations.extend(checked.limitations)
+                continue
+            if (
+                isinstance(finding.claim, DocumentClaim)
+                and finding.claim.statement != finding.statement
+            ):
+                diagnostics["invalid_input"] = diagnostics.get("invalid_input", 0) + 1
+                continue
+            if any(
+                (provenance := by_id[key].provenance) is not None
+                and provenance.modality != "document"
+                for key in finding.evidence_ids
+            ):
+                counts["insufficient_evidence"] += 1
+                continue
             try:
                 request = VerificationRequest(
                     claim=finding.statement,
@@ -465,7 +647,10 @@ class MissionService:
             unavailable_count=counts["unavailable"],
             duration_ms=round((monotonic() - started) * 1000, 3),
         )
-        limitations = []
+        limitations = list(dict.fromkeys(typed_limitations))
+        for diagnostic, count in sorted(diagnostics.items()):
+            if diagnostic != "supported":
+                limitations.append(f"Typed claim verification: {diagnostic} ({count}).")
         if counts["error"] or counts["unavailable"]:
             limitations.append(
                 "Semantic verification failed or was unavailable for some findings; "
@@ -487,7 +672,10 @@ class MissionService:
         mission.budget.steps_used += 1
         if mission.budget.steps_used > mission.budget.max_steps:
             raise TimeoutError("Step budget exhausted")
-        if monotonic() - started > mission.budget.max_elapsed_seconds:
+        if (
+            mission.budget.application_elapsed_ms / 1000 + monotonic() - started
+            > mission.budget.max_elapsed_seconds
+        ):
             raise TimeoutError("Elapsed-time budget exhausted")
         mission.stage = stage
         self._save(mission)
