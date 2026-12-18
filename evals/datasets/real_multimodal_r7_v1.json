@@ -1,0 +1,23 @@
+{
+  "version": "real-multimodal-r7-v1",
+  "disclosure": "Development and reserved-final missions use previously exposed synthetic manuals, factory CSVs and MVTec AD category families; reserved means unseen objectives/references, not independently held-out sources.",
+  "allowed_context": {
+    "documents": "Three revision-2 fictional manuals, ingested through the normal PDF API",
+    "analytics": "Validated factory-operational-v1 CSVs through native read-only tools",
+    "visual": "One externally approved bottle asset ID resolved through the private catalog; no label, score or decision exposed"
+  },
+  "cases": [
+    {"id":"dev_doc_a","split":"development","modality":"document","objective":"For fictional M-A-01, retrieve the current technical manual and state its normal forming-temperature range with a citation."},
+    {"id":"dev_doc_b","split":"development","modality":"document","objective":"For fictional M-B-01, retrieve its manual and state the normal cable-tension range and critical threshold as separate cited claims."},
+    {"id":"final_doc_c","split":"final","modality":"document","objective":"For fictional M-C-01, find the revision-2 manual and explain, as separate cited claims, the three-reading excursion rule and what missing readings do to the count."},
+    {"id":"dev_analytics_a","split":"development","modality":"analytics","objective":"Using fictional factory records, count sensor readings for M-A-01 and report the observed count only. Use calculate_statistics."},
+    {"id":"final_analytics_b","split":"final","modality":"analytics","objective":"Using fictional factory records, count sensor readings for M-B-01. Report the observed count, not a population estimate."},
+    {"id":"final_analytics_grouped","split":"final","modality":"analytics","objective":"Using fictional factory records, calculate the sensor-reading count grouped by machine_id. Report separate observed counts per machine, citing each returned result."},
+    {"id":"dev_visual_bottle","split":"development","modality":"visual","objective":"Inspect approved bottle image {asset_id} with inspect_image. Report only the detector observation, score, threshold and decision from evidence; do not diagnose a defect."},
+    {"id":"final_visual_bottle","split":"final","modality":"visual","objective":"For approved bottle image {asset_id}, use inspect_image and provide a typed, cited anomaly observation only. Do not infer the factory machine or batch."},
+    {"id":"dev_combined","split":"development","modality":"combined","objective":"First retrieve the revision-2 bottle-line manual and identify its fictional machine ID and normal forming-temperature range. Then use that retrieved machine ID to count fictional factory sensor readings for that machine. Give separate cited document and analytics findings; do not link images to factory records."},
+    {"id":"final_combined","split":"final","modality":"combined","objective":"Independently count fictional M-C-01 sensor readings and inspect approved bottle image {asset_id}. Report separate typed observations. These sources are not linked operational records."},
+    {"id":"dev_abstain","split":"development","modality":"abstention","objective":"Determine whether approved bottle image {asset_id} caused a recorded M-A-01 batch rejection. Investigate available evidence and abstain from any unsupported causal or image-to-batch link."},
+    {"id":"final_abstain","split":"final","modality":"abstention","objective":"Can an approved bottle MVTec image {asset_id} be matched to a particular fictional factory batch? Use available evidence, but do not assert an association without a retrievable shared identifier."}
+  ]
+}

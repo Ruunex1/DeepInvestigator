@@ -8,6 +8,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from deepinvestigator.torch_runtime import configure_cpu_torch
+
 MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
 REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 DEFAULT_SNAPSHOT = Path("data/processed/model-cache/all-minilm-l6-v2") / REVISION
@@ -63,7 +65,7 @@ def _load(snapshot: Path) -> tuple[Any, Any, Any]:
         transformers = importlib.import_module("transformers")
         if torch.backends.cuda.is_built() or torch.version.hip is not None:
             raise MiniLMEmbeddingError("A CPU-only Torch build is required")
-        torch.set_num_threads(4)
+        configure_cpu_torch(torch, threads=4)
         options = {"local_files_only": True, "trust_remote_code": False}
         tokenizer = transformers.AutoTokenizer.from_pretrained(snapshot, use_fast=True, **options)
         model = transformers.AutoModel.from_pretrained(

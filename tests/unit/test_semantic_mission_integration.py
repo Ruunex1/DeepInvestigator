@@ -204,6 +204,24 @@ def test_experimental_load_failure_has_no_rules_fallback(
     assert result.status == "unavailable"
     assert result.verdict is None
     assert result.verifier_id == "guarded-minilm-nli-fp32-v2"
+    assert result.diagnostic == "semantic_init_unavailable"
+
+
+def test_semantic_init_interop_conflict_has_sanitized_code(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from deepinvestigator import semantic_minilm
+
+    def failed_load(snapshot: Path, *, threads: int):
+        raise MiniLMLoadError("error", "Could not load local model") from RuntimeError(
+            "torch_interop_configuration_conflict"
+        )
+
+    monkeypatch.setattr(semantic_minilm, "load_minilm", failed_load)
+    verifier = create_semantic_verifier(SemanticSettings(backend="guarded-minilm-v2"))
+    result = verifier.verify(VerificationRequest(claim="Claim", evidence=()))
+    assert result.status == "error"
+    assert result.diagnostic == "semantic_init_torch_interop_conflict"
 
 
 def test_semantic_event_has_counts_and_no_content(

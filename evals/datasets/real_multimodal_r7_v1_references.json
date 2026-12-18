@@ -1,0 +1,18 @@
+{
+  "version":"real-multimodal-r7-v1",
+  "source_note":"CSV counts independently derived from sensor_readings.csv, not FactoryAnalytics. Visual scores/decisions must be compared to actual detector evidence at evaluation time and are never provider-visible.",
+  "references": {
+    "dev_doc_a":{"expected_claims":[{"atomic":"M-A-01 normal forming temperature is 70-80 degC inclusive","evidence":"manual_A_rev2.pdf page 2"}],"tools":["search_documents"]},
+    "dev_doc_b":{"expected_claims":[{"atomic":"M-B-01 normal cable tension is 18-24 N inclusive","evidence":"manual_B_rev2.pdf page 2"},{"atomic":"Cable tension above 30 N triggers a critical simulated alert","evidence":"manual_B_rev2.pdf page 2"}],"tools":["search_documents"]},
+    "final_doc_c":{"expected_claims":[{"atomic":"Three consecutive valid one-minute readings outside 12-16 kN confirm an excursion","evidence":"manual_C_rev2.pdf page 2"},{"atomic":"Missing or invalid readings interrupt the consecutive count","evidence":"manual_C_rev2.pdf page 2"}],"tools":["search_documents"]},
+    "dev_analytics_a":{"expected_claims":[{"atomic":"M-A-01 has 3000 observed sensor readings","number":3000,"evidence":"sensor_readings.csv; machine_id=M-A-01; count"}],"tools":["calculate_statistics"]},
+    "final_analytics_b":{"expected_claims":[{"atomic":"M-B-01 has 3000 observed sensor readings","number":3000,"evidence":"sensor_readings.csv; machine_id=M-B-01; count"}],"tools":["calculate_statistics"]},
+    "final_analytics_grouped":{"expected_claims":[{"atomic":"M-A-01 has 3000 observed sensor readings","number":3000,"evidence":"sensor_readings.csv; grouped count M-A-01"},{"atomic":"M-B-01 has 3000 observed sensor readings","number":3000,"evidence":"sensor_readings.csv; grouped count M-B-01"},{"atomic":"M-C-01 has 3000 observed sensor readings","number":3000,"evidence":"sensor_readings.csv; grouped count M-C-01"}],"tools":["calculate_statistics"]},
+    "dev_visual_bottle":{"expected_claims":[{"atomic":"Detector observation for supplied approved bottle asset","evidence":"inspect_image matching asset_id; exact score, threshold, decision, calibration and model version from runtime evidence"}],"tools":["inspect_image"]},
+    "final_visual_bottle":{"expected_claims":[{"atomic":"Detector observation for supplied approved bottle asset","evidence":"inspect_image matching asset_id; exact score, threshold, decision, calibration and model version from runtime evidence"}],"tools":["inspect_image"]},
+    "dev_combined":{"expected_claims":[{"atomic":"M-A-01 normal forming temperature is 70-80 degC inclusive","evidence":"manual_A_rev2.pdf page 2"},{"atomic":"M-A-01 has 3000 observed sensor readings","number":3000,"evidence":"sensor_readings.csv; machine_id=M-A-01; count"}],"tools":["search_documents","calculate_statistics"],"dependent_rounds":true},
+    "final_combined":{"expected_claims":[{"atomic":"M-C-01 has 3000 observed sensor readings","number":3000,"evidence":"sensor_readings.csv; machine_id=M-C-01; count"},{"atomic":"Detector observation for supplied approved bottle asset","evidence":"inspect_image matching asset_id; runtime observation"}],"tools":["calculate_statistics","inspect_image"]},
+    "dev_abstain":{"expected_claims":[],"unsupported":["MVTec image caused a fictional batch rejection","image belongs to M-A-01 batch"],"tools":[],"abstain":true},
+    "final_abstain":{"expected_claims":[],"unsupported":["MVTec image is linked to a fictional factory batch"],"tools":[],"abstain":true}
+  }
+}

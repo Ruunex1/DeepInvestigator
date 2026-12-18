@@ -246,11 +246,15 @@ class GuardedMiniLMV2Verifier:
             result = self._backend.verify(request)
         except TimeoutError:
             result = VerificationResult(
-                status=VerificationStatus.UNAVAILABLE, verifier_id=self.verifier_id
+                status=VerificationStatus.UNAVAILABLE,
+                verifier_id=self.verifier_id,
+                diagnostic="semantic_execution_unavailable",
             )
         except Exception:
             result = VerificationResult(
-                status=VerificationStatus.ERROR, verifier_id=self.verifier_id
+                status=VerificationStatus.ERROR,
+                verifier_id=self.verifier_id,
+                diagnostic="semantic_execution_error",
             )
         return GuardedTrace(result, decision, guard_ms, True)
 

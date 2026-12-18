@@ -14,6 +14,7 @@ from deepinvestigator.semantic import (
     VerificationResult,
     VerificationStatus,
 )
+from deepinvestigator.torch_runtime import configure_cpu_torch
 
 MODEL_ID = "cross-encoder/nli-MiniLM2-L6-H768"
 REVISION = "b95119ce93d3e065de6214e38cd4a97b0f2f2c6d"
@@ -162,8 +163,7 @@ def _load_nli(
         transformers: Any = importlib.import_module("transformers")
         if torch.backends.cuda.is_built() or torch.version.hip is not None:
             raise MiniLMLoadError(VerificationStatus.ERROR, "A CPU-only Torch build is required.")
-        torch.set_num_threads(threads)
-        torch.set_num_interop_threads(1)
+        configure_cpu_torch(torch, threads=threads)
         options = {"local_files_only": True, "trust_remote_code": False}
         tokenizer = transformers.AutoTokenizer.from_pretrained(snapshot, use_fast=True, **options)
         model = transformers.AutoModelForSequenceClassification.from_pretrained(

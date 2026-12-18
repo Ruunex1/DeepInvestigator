@@ -123,6 +123,8 @@ class OllamaStructuredOptions:
 class OllamaProvider:
     """Adapter for Ollama's documented local ``POST /api/chat`` endpoint."""
 
+    structured_finalization = True
+
     def __init__(
         self,
         *,

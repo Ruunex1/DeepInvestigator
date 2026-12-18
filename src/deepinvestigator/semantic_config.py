@@ -34,11 +34,14 @@ class SemanticSettings:
 class _UnavailableVerifier:
     verifier_id = "guarded-minilm-nli-fp32-v2"
 
-    def __init__(self, status: VerificationStatus) -> None:
+    def __init__(self, status: VerificationStatus, diagnostic: str) -> None:
         self._status = status
+        self._diagnostic = diagnostic
 
     def verify(self, request: VerificationRequest) -> VerificationResult:
-        return VerificationResult(status=self._status, verifier_id=self.verifier_id)
+        return VerificationResult(
+            status=self._status, verifier_id=self.verifier_id, diagnostic=self._diagnostic
+        )
 
 
 def create_semantic_verifier(settings: SemanticSettings | None = None) -> SemanticVerifier:
@@ -53,6 +56,13 @@ def create_semantic_verifier(settings: SemanticSettings | None = None) -> Semant
         try:
             backend, _metadata = load_minilm(resolved.snapshot, threads=resolved.threads)
         except MiniLMLoadError as error:
-            return _UnavailableVerifier(error.status)
+            code = (
+                "semantic_init_torch_interop_conflict"
+                if str(error.__cause__) == "torch_interop_configuration_conflict"
+                else "semantic_init_unavailable"
+                if error.status == VerificationStatus.UNAVAILABLE
+                else "semantic_init_error"
+            )
+            return _UnavailableVerifier(error.status, code)
         return GuardedMiniLMV2Verifier(backend)
     raise ValueError("DEEPINVESTIGATOR_SEMANTIC_BACKEND must be rules or guarded-minilm-v2")

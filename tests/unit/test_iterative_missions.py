@@ -48,7 +48,7 @@ def test_successive_dependent_rounds(tmp_path):
     mission = service(
         tmp_path, provider, iterative=True, default_budget=MissionBudget(max_steps=20)
     ).submit("inspect")
-    assert mission.status is MissionStatus.COMPLETED
+    assert mission.status is MissionStatus.COMPLETED, mission.error
     assert mission.tool_results[1].output["objective"] == "first next"
     assert mission.budget.tool_calls_used == 3
     assert [m.role for m in provider.requests[-1].messages] == [
@@ -76,6 +76,108 @@ def test_no_tools_needs_one_request(tmp_path):
     provider = ScriptedProvider([])
     assert service(tmp_path, provider, iterative=True).submit("inspect").status == "completed"
     assert len(provider.requests) == 1
+
+
+def test_ollama_style_finalization_receives_schema_without_tools(tmp_path):
+    provider = ScriptedProvider([[call()], [call("b", "dependent")]])
+    provider.structured_finalization = True
+    mission = service(
+        tmp_path,
+        provider,
+        iterative=True,
+        default_budget=MissionBudget(max_steps=10, max_retries=0),
+    ).submit("inspect")
+    assert mission.status is MissionStatus.COMPLETED
+    assert len(provider.requests) == 3
+    assert mission.budget.steps_used == 9
+    assert mission.tool_results[1].output["objective"] == "first next"
+    assert all(request.tools for request in provider.requests[:-1])
+    assert not provider.requests[-1].tools
+    assert provider.requests[-1].response_schema is not None
+
+
+def test_valid_assessment_reused_without_extra_request(tmp_path):
+    provider = ScriptedProvider([])
+    provider.structured_finalization = True
+    instance = service(tmp_path, provider, iterative=True)
+    mission = instance.submit("No evidence")
+    assert mission.status is MissionStatus.COMPLETED
+    assert len(provider.requests) == 1
+    assert instance._finalization_mode == "valid assessment reused"
+    assert mission.findings == []
+
+
+def test_valid_unsupported_assessment_still_fails_citation_check(tmp_path):
+    class UnsupportedProvider(ScriptedProvider):
+        def complete(self, request):
+            self.requests.append(request.model_copy(deep=True))
+            return CompletionResponse(
+                content='{"findings":[{"statement":"Unsupported","kind":"document",'
+                '"evidence_ids":["invented-id"]}]}'
+            )
+
+    provider = UnsupportedProvider([])
+    provider.structured_finalization = True
+    instance = service(tmp_path, provider, iterative=True)
+    mission = instance.submit("inspect")
+    assert len(provider.requests) == 1
+    assert not mission.findings
+    assert "Citation verification: invalid_input" in mission.errors[-1]
+
+
+def test_budget_blocks_provider_before_in_flight_or_round_increment(tmp_path):
+    provider = ScriptedProvider([])
+    provider.structured_finalization = True
+    mission = service(
+        tmp_path,
+        provider,
+        iterative=True,
+        default_budget=MissionBudget(max_steps=3, max_retries=0),
+    ).submit("inspect")
+    assert mission.status is MissionStatus.BUDGET_EXHAUSTED
+    assert not provider.requests
+    assert mission.execution.rounds == 0
+    assert mission.execution.in_flight is None
+
+
+def test_invalid_assessment_converts_with_trusted_tool_context(tmp_path):
+    class InvalidDraftProvider(ScriptedProvider):
+        def complete(self, request):
+            if len(self.requests) == 1:
+                self.requests.append(request.model_copy(deep=True))
+                return CompletionResponse(content='{"findings": []};')
+            return super().complete(request)
+
+    provider = InvalidDraftProvider([[call()]])
+    provider.structured_finalization = True
+    instance = service(tmp_path, provider, iterative=True)
+    mission = instance.submit("inspect")
+    assert mission.status is MissionStatus.COMPLETED
+    assert len(provider.requests) == 3
+    final = provider.requests[-1]
+    assert final.response_schema is not None and not final.tools
+    assert final.messages[-2].content == '{"findings": []};'
+    assert final.messages[-1].role is MessageRole.USER
+    assert "exact returned evidence_ids" in final.messages[-1].content
+    assert '"objective": "first"' in final.messages[3].content
+    assert instance._finalization_mode == "schema-only conversion"
+
+
+def test_finalization_reservation_skips_tool_without_in_flight_marker(tmp_path):
+    provider = ScriptedProvider([[call(), call("b")]])
+    provider.structured_finalization = True
+    instance = service(
+        tmp_path,
+        provider,
+        iterative=True,
+        default_budget=MissionBudget(max_steps=7, max_retries=0),
+    )
+    mission = instance.submit("inspect")
+    assert mission.status is MissionStatus.COMPLETED, mission.error
+    assert mission.budget.tool_calls_used == 1
+    assert mission.execution.in_flight is None
+    assert mission.execution.rounds == len(provider.requests) == 2
+    assert mission.tool_results[1].error == "Tool not executed: finalization capacity reserved"
 
 
 @pytest.mark.parametrize(

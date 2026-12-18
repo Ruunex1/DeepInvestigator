@@ -126,6 +126,8 @@ class MissionService:
         self._semantic_verifier = semantic_verifier or create_semantic_verifier()
         self._missions: dict[UUID, Mission] = {}
         self._cancel_requested: set[UUID] = set()
+        self._verification_records: list[dict[str, object]] = []
+        self._finalization_mode: str = "no finalization due to operational failure"
 
     def create(self, objective: str) -> Mission:
         mission = Mission(objective=objective, budget=self._default_budget.model_copy(deep=True))
@@ -138,6 +140,8 @@ class MissionService:
         return self.run(self.create(objective).id)
 
     def run(self, mission_id: UUID) -> Mission:
+        self._verification_records = []
+        self._finalization_mode = "no finalization due to operational failure"
         mission = self.get(mission_id)
         if mission.status is MissionStatus.CANCELLED:
             return mission
@@ -356,10 +360,17 @@ class MissionService:
         return mission.report
 
     def _complete(
-        self, messages: list[ChatMessage], mission: Mission, *, tools: bool, started: float
+        self,
+        messages: list[ChatMessage],
+        mission: Mission,
+        *,
+        tools: bool,
+        started: float,
+        budget_checked: bool = False,
     ) -> CompletionResponse:
         for attempt in range(mission.budget.max_retries + 1):
-            self._check_budget(mission, started)
+            if attempt or not budget_checked:
+                self._check_budget(mission, started)
             response = None
             try:
                 provider_started = monotonic()
@@ -483,6 +494,26 @@ class MissionService:
         while progress.final is None:
             while progress.pending:
                 self._check_budget(mission, started)
+                if getattr(self._provider, "structured_finalization", False) and (
+                    mission.budget.steps_used >= mission.budget.max_steps - 3
+                    or mission.budget.tool_calls_used >= mission.budget.max_tool_calls
+                ):
+                    call = progress.pending.pop(0)
+                    result = ToolResult(
+                        tool_name=call.name,
+                        status=ToolResultStatus.FAILURE,
+                        error="Tool not executed: finalization capacity reserved",
+                    )
+                    mission.tool_results.append(result)
+                    progress.messages.append(
+                        ChatMessage(
+                            role=MessageRole.TOOL,
+                            content=json.dumps(result.model_dump(mode="json"), sort_keys=True),
+                            tool_call_id=call.id,
+                        )
+                    )
+                    self._save(mission)
+                    continue
                 if mission.budget.tool_calls_used >= mission.budget.max_tool_calls:
                     raise TimeoutError("Tool-call budget exhausted")
                 self._advance(mission, InvestigationStage.EXECUTE_TOOL, started)
@@ -526,16 +557,26 @@ class MissionService:
                 progress.pending.pop(0)
                 progress.in_flight = None
                 self._save(mission)
+            if getattr(self._provider, "structured_finalization", False) and (
+                progress.rounds >= progress.max_rounds - 1
+                or mission.budget.steps_used >= mission.budget.max_steps - 4
+            ):
+                progress.final = self._finalize_iterative(progress, mission, started)
+                self._save(mission)
+                continue
             if progress.rounds >= progress.max_rounds:
                 raise TimeoutError("Round budget exhausted")
             self._check_budget(mission, started)
             if len(progress.messages) >= 32:
                 raise TimeoutError("Conversation capacity exhausted")
             self._advance(mission, InvestigationStage.SELECT_TOOL, started)
+            self._check_budget(mission, started)
             progress.in_flight = "provider"
             progress.rounds += 1
             self._save(mission)
-            response = self._complete(progress.messages, mission, tools=True, started=started)
+            response = self._complete(
+                progress.messages, mission, tools=True, started=started, budget_checked=True
+            )
             seen_ids = {call.id for message in progress.messages for call in message.tool_calls}
             if any(call.id in seen_ids for call in response.tool_calls):
                 raise ProviderError("Tool-call identifier reused across rounds")
@@ -554,10 +595,58 @@ class MissionService:
             )
             progress.pending = response.tool_calls.copy()
             if not response.tool_calls:
-                progress.final = response
+                if getattr(self._provider, "structured_finalization", False):
+                    progress.in_flight = None
+                    self._save(mission)
+                    try:
+                        FindingsOutput.model_validate_json(response.content)
+                    except ValidationError:
+                        progress.final = self._finalize_iterative(progress, mission, started)
+                    else:
+                        progress.final = response
+                        self._finalization_mode = "valid assessment reused"
+                else:
+                    progress.final = response
             progress.in_flight = None
             self._save(mission)
         return progress.final
+
+    def _finalize_iterative(
+        self, progress: ExecutionProgress, mission: Mission, started: float
+    ) -> CompletionResponse:
+        """Spend the reserved completion round on bounded schema-only conversion."""
+        if progress.rounds >= progress.max_rounds:
+            raise TimeoutError("Round budget exhausted before finalization")
+        self._check_budget(mission, started)
+        if mission.budget.steps_used > mission.budget.max_steps - 3:
+            raise TimeoutError("Step budget exhausted before finalization")
+        progress.messages.append(
+            ChatMessage(
+                role=MessageRole.USER,
+                content=(
+                    "Finalize the preceding draft and trusted tool evidence as atomic findings. "
+                    "Use exact returned evidence_ids. For analytics and visual_anomaly, include "
+                    "claim.type, analytics scope=observed_sample, and claim.observation copied "
+                    "from the matching trusted observation without evidence_id. Distinguish total "
+                    "count from valid_count and missing_count. Omit unsupported or causal claims. "
+                    'Return {"findings": []} only if no supported finding can be formulated. '
+                    "Do not invent evidence or repair unsupported claims."
+                ),
+            )
+        )
+        mission.stage = InvestigationStage.ASSESS_EVIDENCE
+        progress.in_flight = "provider"
+        progress.rounds += 1
+        self._save(mission)
+        final = self._complete(
+            progress.messages, mission, tools=False, started=started, budget_checked=True
+        )
+        if final.tool_calls:
+            raise ProviderError("Finalization returned tool calls")
+        self._finalization_mode = "schema-only conversion"
+        progress.in_flight = None
+        self._save(mission)
+        return final
 
     def _record_provider_response(self, mission: Mission, response: CompletionResponse) -> None:
         """Persist non-sensitive provider metadata for mission observability."""
@@ -591,6 +680,14 @@ class MissionService:
                 checked = verify_typed_claim(
                     finding, [by_id[key] for key in finding.evidence_ids if key in by_id]
                 )
+                self._verification_records.append(
+                    {
+                        "evidence_ids": finding.evidence_ids,
+                        "statement": finding.statement,
+                        "status": checked.status,
+                        "route": "typed",
+                    }
+                )
                 diagnostics[checked.status] = diagnostics.get(checked.status, 0) + 1
                 if checked.finding is not None:
                     accepted.append(checked.finding)
@@ -601,6 +698,14 @@ class MissionService:
                 and finding.claim.statement != finding.statement
             ):
                 diagnostics["invalid_input"] = diagnostics.get("invalid_input", 0) + 1
+                self._verification_records.append(
+                    {
+                        "evidence_ids": finding.evidence_ids,
+                        "statement": finding.statement,
+                        "status": "invalid_input",
+                        "route": "semantic",
+                    }
+                )
                 continue
             if any(
                 (provenance := by_id[key].provenance) is not None
@@ -608,6 +713,14 @@ class MissionService:
                 for key in finding.evidence_ids
             ):
                 counts["insufficient_evidence"] += 1
+                self._verification_records.append(
+                    {
+                        "evidence_ids": finding.evidence_ids,
+                        "statement": finding.statement,
+                        "status": "insufficient_evidence",
+                        "route": "semantic",
+                    }
+                )
                 continue
             try:
                 request = VerificationRequest(
@@ -622,17 +735,61 @@ class MissionService:
                     raise ValueError("Invalid semantic verifier result")
                 validate_verification(request, result)
                 if result.status is VerificationStatus.COMPLETED and result.verdict is not None:
+                    self._verification_records.append(
+                        {
+                            "evidence_ids": finding.evidence_ids,
+                            "statement": finding.statement,
+                            "status": result.verdict.value,
+                            "route": "semantic",
+                            "diagnostic": result.diagnostic,
+                        }
+                    )
                     if result.verdict is SemanticVerdict.SUPPORTED:
                         accepted.append(finding)
                     counts[result.verdict.value] += 1
                 elif result.status is VerificationStatus.COMPLETED:
                     counts["error"] += 1
+                    self._verification_records.append(
+                        {
+                            "evidence_ids": finding.evidence_ids,
+                            "statement": finding.statement,
+                            "status": "error",
+                            "route": "semantic",
+                        }
+                    )
                 else:
                     counts[result.status.value] += 1
+                    self._verification_records.append(
+                        {
+                            "evidence_ids": finding.evidence_ids,
+                            "statement": finding.statement,
+                            "status": result.status.value,
+                            "route": "semantic",
+                            "diagnostic": result.diagnostic,
+                        }
+                    )
             except TimeoutError:
                 counts["unavailable"] += 1
+                self._verification_records.append(
+                    {
+                        "evidence_ids": finding.evidence_ids,
+                        "statement": finding.statement,
+                        "status": "unavailable",
+                        "route": "semantic",
+                        "diagnostic": "semantic_execution_unavailable",
+                    }
+                )
             except Exception:
                 counts["error"] += 1
+                self._verification_records.append(
+                    {
+                        "evidence_ids": finding.evidence_ids,
+                        "statement": finding.statement,
+                        "status": "error",
+                        "route": "semantic",
+                        "diagnostic": "semantic_execution_exception",
+                    }
+                )
         emit(
             "semantic.verification.completed",
             verifier_id=verifier_id,

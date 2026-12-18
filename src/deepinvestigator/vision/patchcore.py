@@ -14,6 +14,7 @@ from typing import Any, Protocol
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
 
+from deepinvestigator.torch_runtime import configure_cpu_torch
 from deepinvestigator.vision.detector import (
     AnomalyMap,
     DetectionResult,
@@ -172,6 +173,7 @@ def local_resnet(weights: Path, expected_sha256: str) -> FeatureExtractor:
     if digest != expected_sha256:
         raise ValueError("weight SHA256 mismatch")
     torch, _ = dependencies()
+    configure_cpu_torch(torch, threads=4)
     try:
         resnet18 = importlib.import_module("torchvision.models").resnet18
     except (ImportError, RuntimeError, OSError) as error:
@@ -230,7 +232,7 @@ class PatchCoreDetector:
             raise ValueError("image exceeds bounded map allocation")
         torch, np = dependencies()
         # Explicit opt-in runtime policy, never on module import.
-        torch.set_num_threads(4)
+        configure_cpu_torch(torch, threads=4)
         array = (
             np.array(
                 image.convert("RGB").resize((224, 224), Image.Resampling.BILINEAR), dtype=np.float32
@@ -248,7 +250,7 @@ class PatchCoreDetector:
         if not re.fullmatch(r"[0-9a-f]{64}", fit_split_fingerprint):
             raise ValueError("invalid fit split fingerprint")
         torch, _ = dependencies()
-        torch.set_num_threads(4)
+        configure_cpu_torch(torch, threads=4)
         with torch.inference_mode():
             candidates = reservoir(
                 (self.descriptors(image) for image in images), self.config.reservoir_size
