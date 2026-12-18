@@ -1,4 +1,4 @@
-# M5-R6e closure audit — multimodal integration
+# M5-R6e closure audit â€” multimodal integration
 
 Base: main 8e66c06; branch feat/m5-r6e-multimodal-integration. Evaluation was recorded before publication; see the publication manifest.
 R6e is complete within its **scripted integration scope**, subject to the final
