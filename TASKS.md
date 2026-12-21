@@ -10,11 +10,13 @@ status, evidence, and next actions here whenever I work on the repository.
 - `[x]` Complete (with verification noted)
 - `[!]` Blocked (with the reason noted)
 
-## Current focus — M5 evaluation and reliability
+## Current focus — M7 portfolio and demonstration
 
-M5-R1 freezes a deterministic development baseline of the actual mission
-workflow. M5 remains incomplete; M5-R2 should address evidence integration and
-grounding after review. See the [M5-R1 report](docs/branch-reports/m5-r1-mission-evaluation.md).
+M0–M6 are closed within their documented scopes. M5 evaluation includes a
+closed partial reserved-final real-generative campaign, not validated
+autonomous investigation or production readiness. See the
+[R7 final report](evals/reports/real_multimodal_r7_final_partial.md). M7 now
+focuses on clear presentation and reproducible demonstration of existing work.
 
 ## M0 — Bootstrap
 
@@ -196,10 +198,13 @@ completion of the broader M5 evaluation goals or validation of a real LLM.
 
 ## M7 — Portfolio handoff
 
-- [ ] Complete concise project README, architecture diagram, and local reproducibility guide.
-- [ ] Record a demo video based on public or synthetic data.
-- [ ] Add a case study, threat model, cost discussion, and known limitations.
-- [ ] Verify that another engineer can reproduce the core demo from a fresh clone.
+- [x] M7.1: complete a read-only portfolio readiness audit and identify the evidence boundaries.
+- [x] M7.2: publish a professional English README and preserve detailed setup notes in a linked guide; relative links, commands, claims, UTF-8, Markdown structure, and whitespace checked without running the demo.
+- [x] M7.3: publish as-built architecture and workflow Mermaid diagrams; source paths, feature defaults, links, claims, UTF-8, and whitespace reviewed. Rendering remains unverified without a local Mermaid renderer.
+- [x] M7.4: validate the locked Mock quickstart in a clean tracked-source export with M7 documentation overlaid; document observed output, scripted evidence walkthrough, local API checks, and limitations in [demo guide](docs/demo.md). This was not a literal fresh clone. Temporary resources were removed.
+- [x] M7.5: publish [portfolio evaluation summary](docs/evaluation-summary.md) with separate component, scripted, real-generative and infrastructure tiers, measured trade-offs, source links and explicit limitations; validate claims, links, UTF-8, Markdown and whitespace without new evaluation.
+- [x] M7.6: publish [career and interview guide](docs/interview-guide.md) with scoped pitches, resume/LinkedIn copy, 25 implementation-grounded Q&A, failure analysis and a clearly proposed roadmap; verify claims, links, UTF-8, Markdown and whitespace.
+- [ ] M7.7: verify the fresh-clone demo, documentation, limitations, and final release.
 
 ## Change log
 

@@ -16,6 +16,71 @@ findings parsing, structural citation checks and semantic verifier as legacy
 execution. Selection requests do not impose a findings schema because they may
 request tools; the existing system policy specifies JSON on finalization.
 
+## As-built mission execution and verification
+
+This diagram covers the current default and opt-in paths. The default Mock
+provider normally calls `echo_objective` and produces no document evidence;
+document, analytics and visual evidence require their respective native tools
+and configuration. Solid arrows are normal control flow; dashed checkpoint
+arrows show persistence points, not separate services.
+
+```mermaid
+flowchart TD
+    Submit["POST mission: objective"] --> Create["Create mission and local JSON checkpoint"]
+    Create --> Plan["Validate request; fixed plan"]
+    Plan --> Budget["Check step, token, time and tool budgets"]
+    Budget -->|available| Policy{"Execution policy"}
+    Budget -->|exhausted| Partial["Partial report; no unverified findings"]
+
+    Policy -->|default| Once["One tool-enabled selection completion"]
+    Policy -->|opt-in iterative| Round["Bounded tool-enabled round"]
+    Once -->|no tool calls| Final["Final model response"]
+    Round -->|no tool calls| Final
+    Once -->|tool calls| ToolBudget["Check and charge tool attempts"]
+    Round -->|tool calls| ToolBudget
+    ToolBudget -->|exhausted| Partial
+    ToolBudget -->|available| Execute["Execute allow-listed typed tool"]
+    Execute --> Collect["Collect native evidence IDs and provenance when supported"]
+    Collect -->|default| Assess["Assess evidence; save stage"]
+    Collect -->|iterative| Save["Persist result, evidence and cursor"]
+    Assess --> NoTool["No-tool final completion"]
+    Save --> Budget
+    NoTool --> Final
+
+    Final --> Parse["Parse candidate findings"]
+    Parse -->|valid| Citation["Structural citation resolution"]
+    Parse -->|malformed| Withheld["Withhold candidate; record limitation"]
+    Citation -->|missing or unresolved| Withheld
+    Citation -->|resolves| Route{"Claim modality"}
+    Route -->|document| Semantic["Semantic check on cited excerpts"]
+    Route -->|analytics or visual| Typed["Typed snapshot vs native evidence"]
+    Semantic -->|supported| Accepted["Accepted finding"]
+    Typed -->|supported, normalized observation| Accepted
+    Semantic -->|contradicted or insufficient| Withheld
+    Typed -->|contradicted, unsupported or invalid| Withheld
+    Semantic -->|error or unavailable| Failure["Operational verifier failure; withhold"]
+    Typed -->|error| Failure
+    Accepted --> Report["Deterministic summary, evidence and limitations"]
+    Withheld --> Report
+    Failure --> Report
+    Partial --> Report
+    Report --> Persist["Persist mission and report checkpoint"]
+
+    Round -.-> Marker["Iterative pre-call in-flight marker"]
+    ToolBudget -.-> Marker
+    Save -.-> Persist
+```
+
+If the default selection returns no tool calls, that response is reused for
+finalization; after tool calls, it requests a no-tool completion. Optional
+iteration appends tool results and can select another round until it finalizes
+or hits a budget. A structured-finalization provider may spend a reserved
+schema-only completion; it is not guaranteed to produce a valid finding.
+Budget checks are cooperative and do not interrupt an in-flight call.
+Pre-call markers and saved cursors prevent replay of already-persisted tool
+results, but ambiguous in-flight work fails closed: the system does **not**
+promise exactly-once execution or guaranteed recovery.
+
 ## Bounds and accounting
 
 The round limit includes the final no-tool selection request, but not retries.
@@ -59,5 +124,8 @@ existing interruption/resume controls still apply. Legacy checkpoints have no
 conversation cursor and retain historical restart behavior. Retained findings
 continue through both structural and semantic revalidation.
 
-No analytics/PatchCore integration, live inference, cloud operations, dataset
-changes or frozen evaluation report updates are included.
+The original R6e.1 workflow change did not add analytics or PatchCore. Their
+later opt-in native integration and deterministic claim checks are documented
+in [multimodal composition](multimodal-mission-composition.md) and
+[modality verification](modality-verification.md). This diagram describes the
+current implementation; it does not imply live Bedrock validation.
