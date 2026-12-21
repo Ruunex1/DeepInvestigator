@@ -106,6 +106,20 @@ The [portfolio evaluation summary](docs/evaluation-summary.md) compares these ev
 
 ## Cloud deployment and DevOps
 
+```mermaid
+flowchart TB
+    Repo["GitHub repository"] --> CI["CI: Python, Docker, Terraform validation"]
+    Repo -->|manual dispatch on main| CD["CD: quality gate and OIDC/STS role"]
+    CD --> Image["Build, publish and verify ECR digest"]
+    Image --> Task["Temporary ECS Fargate Mock/S3 smoke task"]
+    Task --> S3["Private S3 PDFs"]
+    Task --> Logs["CloudWatch JSON logs"]
+    Task --> Stop["CD: stop task and verify cleanup"]
+    Terraform["Terraform: separate local-state management"] -.-> Shared["Shared ECR, S3, cluster, IAM, network and logs"]
+```
+
+CI does **not** trigger CD; Terraform manages shared development resources separately rather than running on every deployment. The [detailed AWS architecture](docs/architecture/aws-deployment.md) distinguishes deployment, IAM and runtime data paths.
+
 The optional AWS development path uses read-only S3 PDF input, ECR images, temporary ECS Fargate tasks, CloudWatch logs, and Terraform-adopted infrastructure. Python, Docker, and backend-free Terraform checks run in CI. A manually dispatched GitHub Actions workflow uses OIDC temporary credentials to publish an image by digest, run one bounded Mock/S3 smoke task, inspect logs, and request cleanup. The successful run and its limitations are documented in the [CI/CD closure](docs/branch-reports/m6-8d-cicd-closure.md); infrastructure scope is in the [Terraform guide](infra/terraform/README.md).
 
 Cloud smoke tests used **Mock inference**. Live Bedrock inference remains blocked by authorization. Temporary task success does not establish production availability, scalability, cross-task checkpoint durability, or comprehensive security validation. No AWS resources are required for local use.
@@ -138,5 +152,5 @@ Python 3.12 and uv; FastAPI and Pydantic; provider-neutral LLM contracts with Mo
 - **Start and configure:** [portfolio demonstration](docs/demo.md), [development and experimental setup](docs/development-guide.md), [task tracker](TASKS.md), [data card and licensing](docs/data_card.md).
 - **Architecture and evidence:** [modular-monolith ADR](docs/adr/0001-modular-monolith-local-first.md), [iterative workflow](docs/architecture/iterative-mission-workflow.md), [multimodal composition](docs/architecture/multimodal-mission-composition.md), [modality-specific verification](docs/architecture/modality-verification.md).
 - **Results:** [portfolio evaluation summary](docs/evaluation-summary.md), [PatchCore](docs/branch-reports/m5-r6a-industrial-anomaly-detection.md), [retrieval comparison](docs/branch-reports/m5-r4c-cross-encoder-reranking.md), [analytics](docs/branch-reports/m5-r6d-structured-analytics.md), [scripted integration](evals/reports/multimodal_dev_v1.md), [partial real-generative final](evals/reports/real_multimodal_r7_final_partial.md).
-- **Delivery:** [Docker validation](docs/branch-reports/m6-4a-docker.md), [Terraform adoption](docs/branch-reports/m6-7c-terraform-adoption.md), [CI/CD smoke closure](docs/branch-reports/m6-8d-cicd-closure.md).
+- **Delivery:** [AWS Cloud and CI/CD architecture](docs/architecture/aws-deployment.md), [Docker validation](docs/branch-reports/m6-4a-docker.md), [Terraform adoption](docs/branch-reports/m6-7c-terraform-adoption.md), [CI/CD smoke closure](docs/branch-reports/m6-8d-cicd-closure.md).
 - **Career and interviews:** [project pitches, resume material and technical Q&A](docs/interview-guide.md).
